@@ -1,0 +1,95 @@
+{
+  "auth": {
+    "login": {
+      "title": "Welcome Back",
+      "submit": "Log in",
+      "no_account": "Don't have an account yet?",
+      "sign_up": "Sign up",
+      "forgot_password": "Forgot password?",
+      "reset": "Reset",
+      "has_account": "Already have an account?",
+      "sign_in": "Login"
+    },
+    "register": {
+      "title": "Create your new account",
+      "desc": "And take back your documents to their sweet home.",
+      "has_account": "Already have an account?",
+      "sign_in": "Sign in",
+      "privacy": "By signing up, you agree to our",
+      "privacy_link": "Terms & Privacy"
+    },
+    "recovery": {
+      "verify_title": "Send password reset code",
+      "verify_desc": "We'll send a 4-digit reset code to your email or phone number.",
+      "title": "Reset Password",
+      "remember_password": "Remember your password?",
+      "sign_in": "Sign in",
+      "new_password": "New Password",
+      "confirm_new_password": "Confirm New Password",
+      "submit": "Reset Password"
+    },
+    "complete_profile": {
+      "title": "Get Started with doclast",
+      "welcome": "We are very happy to see you here, please tell us a little more about yourself so that we can help you better together from now on.",
+      "invitation_title": "Complete Your Registration",
+      "invitation_welcome": "You've been invited to join doclast. Please complete your profile to get started.",
+      "workspace_name": "Workspace Name",
+      "workspace_slug": "Workspace slug",
+      "workspace_slug_help": "Custom URL-friendly identifier for your workspace",
+      "submit": "Complete Profile"
+    },
+    "invitation": {
+      "title": "Verifying Invitation",
+      "desc": "Please wait while we verify your invitation link...",
+      "token_required": "Invitation token is required",
+      "invalid_token": "Invalid or expired invitation link"
+    },
+    "verify_code": {
+      "title": "Verify Your Contact",
+      "code": "Verification Code",
+      "change_email": "Change your email",
+      "change_contact": "Change email or phone number",
+      "desc": "We've sent a 4-digit verification code to {contact}.",
+      "input_label": "Verification code input",
+      "digit_label": "Digit {index}"
+    },
+    "social": {
+      "google": "Continue with Google",
+      "or": "or"
+    },
+    "callback": {
+      "title": "Completing Login...",
+      "loading": "Please wait while we complete your login...",
+      "error": "Failed to complete Google login",
+      "no_token": "No token provided",
+      "back_to_login": "Back to Login"
+    },
+    "profile": {
+      "personal_info": {
+        "title": "Personal Information",
+        "desc": "Update your personal information"
+      },
+      "contact": {
+        "email_title": "Change email",
+        "phone_title": "Change phone number",
+        "email_desc": "Enter your new email address.<br>We will send a verification code before saving it.",
+        "phone_desc": "Enter your new phone number.<br>We will send a verification code before saving it.",
+        "code_desc": "Enter the verification code we sent to {value}.",
+        "value_label": "New value",
+        "code_label": "Verification code",
+        "code_sent": "Verification code sent",
+        "updated": "Profile contact updated",
+        "not_set": "Not set"
+      },
+      "password": {
+        "title": "Change Password",
+        "desc": "Update your password to keep your account secure"
+      },
+      "change_password": "Change Password",
+      "password_changed": "Password changed successfully"
+    },
+    "errors": {
+      "password_mismatch": "Passwords do not match"
+    }
+  }
+}

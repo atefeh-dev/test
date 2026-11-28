@@ -1,0 +1,104 @@
+# Decisions
+
+Short records of why the architecture looks the way it does. Each has the context, the decision and what it costs.
+
+## 1. One codebase, several products
+
+**Context.** Doclast and Zoonkan share most concepts, a single backend is developed continuously, and a Taxonomy product may follow. Separate repositories duplicate work and drift.
+**Decision.** One repository. A new product is a folder in `src/products`.
+**Consequences.** Shared fixes reach every product. The cost is discipline: boundaries must be enforced, or the codebase turns into one tangled application.
+
+## 2. Compose modules at build time, not with runtime flags
+
+**Context.** The previous approach shipped all code to every product and only switched features on or off. That bloats bundles and lets disabled code stay coupled.
+**Decision.** A product's manifest imports the modules it wants; nothing else imports modules. Unimported modules never enter the bundle. Flags remain only for small variants.
+**Consequences.** Real exclusion, verified by a production-build test. Differences larger than a flag must become modules.
+
+## 3. Modules are factories with typed options
+
+**Decision.** `export default function auth(options)` returns a definition; options are typed per module and set in the manifest.
+**Consequences.** Product configuration is colocated with inclusion and type-checked. No global config registry or string keys.
+
+## 4. Route areas and navigation contributions
+
+**Decision.** The shell provides `public` and `panel`; modules declare further areas and contribute routes and navigation items. The shell renders contributions and knows no module.
+**Consequences.** Modules never reference each other's URLs, and removing a module removes its routes and menu entries.
+
+## 5. Hooks instead of reverse imports
+
+**Decision.** When module B must react to A but A cannot know B, A exposes a hook (`onSessionEnded`) and B subscribes in `setup`.
+**Consequences.** Dependencies stay one-directional. The cost is an implicit link, so hooks are part of the public API and documented.
+
+## 6. Data modules are separate from screen modules
+
+**Decision.** `dynamic-list` holds types, API, store and shared input components; `record` and `dynamic-list-admin` hold screens.
+**Consequences.** The form engine can require the data without bundling record screens. More modules, but each is optional on its own.
+
+## 7. Boundaries are enforced by tests and lint
+
+**Decision.** ESLint gives editor feedback; `architecture.test.ts` checks every import against the layer matrix and each module's `requires`; product tests build the real bundle.
+**Consequences.** A boundary break fails CI. Rules live in code, not in a wiki page that drifts.
+
+## 8. Hash router by default
+
+**Decision.** Hash history, switchable with `VITE_ROUTER_MODE=history`.
+**Consequences.** URLs match backend-generated links today (invitations, Google callback). Switch once the backend links change.
+
+## 9. Products are selected by Vite mode and an alias
+
+**Decision.** `--mode <id>` sets the `@product` alias, `publicDir`, env file and output directory.
+**Consequences.** One build command per product, per-product assets and env, and no runtime product detection.
+
+## 10. The design system incubates inside the repository
+
+**Decision.** `src/ui` is isolated and written as if it were a package; extraction happens at a milestone.
+**Consequences.** No publishing pipeline before there is anything to publish, and a cheap move later because the boundary already holds.
+
+## 11. Design-system styles live in cascade layers
+
+**Decision.** `@layer ui.tokens, ui.base, ui.components`; product themes are unlayered.
+**Consequences.** Products override anything without specificity battles. Requires modern browsers with layer support.
+
+## 12. No UI framework
+
+**Decision.** No component library is imposed; the team builds its own components, styles and tokens.
+**Consequences.** Full control over RTL, Persian typography and branding, at the cost of building the components.
+
+## 13. Locale, direction, calendar and theme are runtime settings
+
+**Decision.** They live in one store and are applied to `<html>`. Direction is derived from the locale. Products supply defaults.
+**Consequences.** Users switch language and theme without a rebuild, and components rely on attributes rather than configuration.
+
+## 14. Views are bare until the design arrives
+
+**Decision.** Logic lives in composables; views are unstyled semantic HTML.
+**Consequences.** Functionality can be built and tested now; design swaps templates later without touching logic.
+
+## 15. The API client has no UI in it
+
+**Decision.** The client returns data, throws `ApiError` and signals session expiry through a hook. Messages are shown by views.
+**Consequences.** Errors are shown once, consistently, and the client is trivially testable with a fake adapter.
+
+## 16. Form behavior is a pure function of schema and answers
+
+**Context.** The previous engine mutated visibility state incrementally and depended on which group was edited last, so the same answers could produce different visibility.
+**Decision.** `computeVisibility(schema, answers)` recomputes everything from scratch. Answers are updated immutably; the fill composable only holds the current answers and navigation progress.
+**Consequences.** Behavior is deterministic and testable without UI, and screens (document wizard, public form, builder preview) share one implementation. Recomputation on each change is cheap for realistic form sizes.
+
+## 17. Editing a form schema is a separate module from filling a form
+
+**Context.** Filling forms is needed by documents and public forms; editing schemas is needed only by the template builder.
+**Decision.** `form` holds the model and the fill engine; `form-editor` holds the schema operations, validation and editor components; `template` holds the template data and API; `template-manager` holds the screens.
+**Consequences.** A product that only generates documents does not ship the builder. The cost is four modules for one feature area, each with a clear reason to be optional.
+
+## 18. Optional sections of a screen are contributed through registries
+
+**Context.** The last step of the document wizard offers e-mail sending in the previous app, but a product may not support it (it depends on a mail capability that not every product has).
+**Decision.** `document-manager` owns a registry of sections for that step. Modules such as a future `document-email` register a component in `setup`; the step renders whatever is registered.
+**Consequences.** The wizard does not import optional features, and a product without them ships none of their code. The contract is the component's props (`documentId`, `instanceId`).
+
+## 19. Wizard progress is local state and sequential
+
+**Context.** The previous wizard kept progress in several global stores and updated it without waiting for the server.
+**Decision.** `useDocumentWizard` holds the loaded document, step and progress locally; progress only moves forward, and each step change waits for the save it depends on.
+**Consequences.** No state leaks between documents, failures are shown where they happen, and the rules are plain functions in `src/modules/document/wizard.ts`.

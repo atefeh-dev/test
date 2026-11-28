@@ -1,0 +1,96 @@
+{
+  "form_editor": {
+    "move_up": "انتقال به بالا",
+    "move_down": "انتقال به پایین",
+    "delete": "حذف",
+    "remove": "حذف",
+    "steps": {
+      "title": "مراحل",
+      "new": "مرحله جدید",
+      "default_title": "مرحله جدید",
+      "delete_confirm": "حذف این مرحله؟",
+      "config": "پیکربندی مرحله",
+      "step_title": "عنوان",
+      "desc": "توضیحات",
+      "repeatable": "قابل تکرار"
+    },
+    "items": {
+      "title": "موارد",
+      "empty": "این مرحله هنوز موردی ندارد",
+      "add": "افزودن مورد",
+      "type": "نوع مورد",
+      "edit": "ویرایش",
+      "logic": "منطق",
+      "delete_confirm": "حذف این مورد؟"
+    },
+    "types": {
+      "text": "متن",
+      "note": "یادداشت",
+      "number": "عدد",
+      "list": "فهرست",
+      "dynamic_list": "فهرست پویا",
+      "payment": "پرداخت",
+      "checkbox": "چک باکس",
+      "date": "تاریخ"
+    },
+    "item": {
+      "title": "برچسب",
+      "key": "کلید",
+      "required": "الزامی",
+      "readonly": "فقط خواندنی",
+      "hide_by_default": "مخفی به صورت پیش‌فرض",
+      "textarea": "نمایش به صورت textarea",
+      "min_length": "حداقل طول",
+      "max_length": "حداکثر طول",
+      "min_value": "حداقل مقدار",
+      "max_value": "حداکثر مقدار",
+      "display_type": "نوع نمایش",
+      "display_types": {
+        "dropdown": "کشویی",
+        "radio": "رادیو",
+        "checkbox": "چک باکس"
+      },
+      "list_items": "موارد فهرست",
+      "value": "مقدار",
+      "label": "برچسب",
+      "add_list_item": "افزودن مورد",
+      "dynamic_list": "فهرست پویا",
+      "select_dynamic_list": "فهرست پویا انتخاب نشده است",
+      "select_fields": "انتخاب فیلدها"
+    },
+    "logic": {
+      "title": "منطق شرطی",
+      "none": "هیچ شرطی تعریف نشده است. یک شرط اضافه کنید تا فیلدها یا مراحل را بر اساس مقدار این فیلد نمایش یا مخفی کنید.",
+      "add_condition": "افزودن شرط",
+      "remove_condition": "حذف شرط",
+      "eq": "برابر است",
+      "neq": "برابر نیست",
+      "yes": "بله",
+      "no": "خیر",
+      "add_action": "افزودن عملیات",
+      "action_types": {
+        "hide_step": "مخفی کردن مرحله",
+        "show_step": "نمایش مرحله",
+        "hide_item": "مخفی کردن مورد",
+        "show_item": "نمایش مورد"
+      }
+    },
+    "signatures": {
+      "title": "امضاها",
+      "empty": "هیچ امضایی تعریف نشده است",
+      "add": "افزودن امضا",
+      "types": {
+        "field": "فیلد",
+        "record": "رکورد"
+      }
+    },
+    "issues": {
+      "title_required": "هر مورد به یک برچسب نیاز دارد",
+      "duplicate_key": "کلیدها باید یکتا باشند",
+      "length_invalid": "محدودیت طول باید عدد صحیح و حداقل ۱ باشد",
+      "length_range": "حداکثر طول نمی‌تواند از حداقل طول کمتر باشد",
+      "number_invalid": "حداقل و حداکثر باید عدد باشند",
+      "number_range": "حداکثر مقدار نمی‌تواند از حداقل مقدار کمتر باشد"
+    }
+  }
+}

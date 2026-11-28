@@ -1,0 +1,96 @@
+{
+  "form_editor": {
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "delete": "Delete",
+    "remove": "Remove",
+    "steps": {
+      "title": "Steps",
+      "new": "New step",
+      "default_title": "New step",
+      "delete_confirm": "Delete this step?",
+      "config": "Step configuration",
+      "step_title": "Title",
+      "desc": "Description",
+      "repeatable": "Repeatable"
+    },
+    "items": {
+      "title": "Items",
+      "empty": "This step has no items yet",
+      "add": "Add item",
+      "type": "Item type",
+      "edit": "Edit",
+      "logic": "Logic",
+      "delete_confirm": "Delete this item?"
+    },
+    "types": {
+      "text": "Text",
+      "note": "Note",
+      "number": "Number",
+      "list": "List",
+      "dynamic_list": "Dynamic List",
+      "payment": "Payment",
+      "checkbox": "Checkbox",
+      "date": "Date"
+    },
+    "item": {
+      "title": "Label",
+      "key": "Key",
+      "required": "Required",
+      "readonly": "Readonly",
+      "hide_by_default": "Hide by default",
+      "textarea": "Display as textarea",
+      "min_length": "Min Length",
+      "max_length": "Max Length",
+      "min_value": "Min Value",
+      "max_value": "Max Value",
+      "display_type": "Display Type",
+      "display_types": {
+        "dropdown": "Dropdown",
+        "radio": "Radio",
+        "checkbox": "Checkbox"
+      },
+      "list_items": "List Items",
+      "value": "Value",
+      "label": "Label",
+      "add_list_item": "Add Item",
+      "dynamic_list": "Dynamic List",
+      "select_dynamic_list": "Dynamic list not selected",
+      "select_fields": "Select Fields"
+    },
+    "logic": {
+      "title": "Conditional Logic",
+      "none": "No conditions defined. Add a condition to show or hide fields or steps based on this field’s value.",
+      "add_condition": "Add Condition",
+      "remove_condition": "Remove condition",
+      "eq": "Equals",
+      "neq": "Not Equals",
+      "yes": "Yes",
+      "no": "No",
+      "add_action": "Add Action",
+      "action_types": {
+        "hide_step": "Hide Step",
+        "show_step": "Show Step",
+        "hide_item": "Hide Item",
+        "show_item": "Show Item"
+      }
+    },
+    "signatures": {
+      "title": "Signatures",
+      "empty": "No signatures defined",
+      "add": "Add signature",
+      "types": {
+        "field": "Field",
+        "record": "Record"
+      }
+    },
+    "issues": {
+      "title_required": "Every item needs a label",
+      "duplicate_key": "Keys must be unique",
+      "length_invalid": "Length limits must be whole numbers of at least 1",
+      "length_range": "Maximum length cannot be smaller than minimum length",
+      "number_invalid": "Min and max must be numbers",
+      "number_range": "Maximum value cannot be smaller than minimum value"
+    }
+  }
+}

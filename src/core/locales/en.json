@@ -1,0 +1,64 @@
+{
+  "label": {
+    "email": "Email",
+    "email_or_phone": "Email or phone number",
+    "phone": "Phone number",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "static_label": "# of {label}",
+    "password": {
+      "current": "Current Password",
+      "label": "Password",
+      "new": "New Password",
+      "confirm": "Confirm Password",
+      "new_confirm": "Confirm New Password"
+    }
+  },
+  "button": {
+    "continue": "Continue",
+    "next": "Next",
+    "previous": "Previous",
+    "back": "Back",
+    "edit": "Edit",
+    "delete": "Delete",
+    "create": "Create",
+    "update": "Update",
+    "cancel": "Cancel",
+    "change": "Change",
+    "set": "Set",
+    "select": "Select",
+    "selected": "Selected",
+    "detail": "Detail",
+    "add": "Add"
+  },
+  "error": {
+    "network": "Network error. Check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "nav": {
+    "home": "Home",
+    "profile": "Profile",
+    "sign_out": "Sign out"
+  },
+  "page": {
+    "home": "Home",
+    "not_found": "Page not found"
+  },
+  "message": {
+    "create_success": "Item created successfully",
+    "update_success": "Item updated successfully",
+    "delete_success": "Item deleted successfully"
+  },
+  "confirm": {
+    "yes": "Yes",
+    "no": "No",
+    "delete": "Delete this item?"
+  },
+  "table": {
+    "page": "Page {current} of {total}",
+    "loading": "Loading...",
+    "no_data": "No data available",
+    "no_results": "No results",
+    "actions": "Actions"
+  }
+}

@@ -1,0 +1,162 @@
+# Modules
+
+A module is a self-contained feature. It owns its screens, API calls, state and copy, and declares everything it needs from and contributes to the rest of the app.
+
+## Anatomy
+
+```
+src/modules/<id>/
+  index.ts         the module factory + its public API (the only file others may import)
+  names.ts         route name constants
+  routes.ts        route records, lazy-loaded views
+  api.ts           typed backend calls
+  types.ts         domain types
+  store.ts         Pinia store, if state is shared across screens
+  guards.ts        router guards, if any
+  composables/     logic used by views (one composable per file)
+  components/      components used by this module's views
+  views/           route components, kept thin
+  locales/         en.json, fa.json
+  *.test.ts        tests next to the code
+```
+
+Only create the files you need. `src/modules/admin` is a single `index.ts`.
+
+## The module definition
+
+`index.ts` exports a **factory** that returns a definition. The factory takes the module's options.
+
+```ts
+import { defineModule } from '@/core/module'
+
+export default function record() {
+  return defineModule({
+    id: 'record',
+    requires: ['workspace', 'dynamic-list'],
+    routes: { workspace: recordRoutes },
+    navigation: [() => /* one item per active list */],
+    locales: { en, fa },
+  })
+}
+```
+
+| Field            | Purpose                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Unique, equal to the folder name.                                                                                           |
+| `requires`       | Ids of the modules this one imports from or depends on. Checked at startup and by the architecture test.                    |
+| `areas`          | Declares route areas this module provides (see below).                                                                      |
+| `areaMeta`       | Adds route meta to an area (for example `requiresAuth`).                                                                    |
+| `routes`         | Route records, grouped by the area they are contributed to.                                                                 |
+| `navigation`     | Navigation items, or functions returning items for dynamic menus.                                                           |
+| `locales`        | Copy per language. Namespaces are unique per module (`dynamic_list`, `dynamic_list_admin`, `record`).                       |
+| `setup(context)` | Runs once at startup, in dependency order, with the router and product info. Register guards, API hooks and listeners here. |
+
+## Route areas
+
+An **area** is a named place in the route tree that modules contribute routes to. This keeps modules from knowing each other's URLs.
+
+| Area        | Provided by | Path                    | Notes                                                    |
+| ----------- | ----------- | ----------------------- | -------------------------------------------------------- |
+| `public`    | shell       | `/` (flat)              | Routes without the panel layout (login, 404).            |
+| `panel`     | shell       | `/`                     | Authenticated layout. `auth` marks it `requiresAuth`.    |
+| `workspace` | `workspace` | `/workspace/:workspace` | Child of `panel`. Feature modules add their routes here. |
+| `admin`     | `admin`     | `/admin`                | Child of `panel`. Master-only via `areaMeta`.            |
+
+A module can declare a new area with `areas: { name: { parent: 'panel', path: '…' } }`; other modules then contribute with `routes: { name: [...] }`. An area nobody contributes to produces no route. Contributing to an unknown area fails at startup.
+
+## Navigation
+
+A navigation item has an `id`, a placement (`main`, `admin` or `account`) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order` and a `visible` predicate.
+
+```ts
+navigation: [
+  {
+    id: 'workspace.dashboard',
+    label: 'workspace.dashboard.link',
+    placement: 'main',
+    order: 10,
+    to: () => {
+      const slug = useWorkspaceStore().selectedSlug
+      return slug ? { name: WorkspaceRoute.Dashboard, params: { workspace: slug } } : null
+    },
+  },
+]
+```
+
+A function in `navigation` is re-evaluated on every render, so menus built from data (one entry per dynamic list) stay current. The shell renders the placements; it knows no module.
+
+## Options
+
+Product-specific behavior is a typed option, set in the manifest and stored with `createModuleConfig`:
+
+```ts
+export const authConfig = createModuleConfig<AuthOptions>({
+  identifiers: ['email', 'phone'],
+  googleLogin: false,
+})
+// in setup:  authConfig.set(options)
+// anywhere:  authConfig.get().googleLogin
+```
+
+Use an option for a small variant (a label, an allowed login method). If a variant has its own screens, API calls or state, it is a module.
+
+## Public API
+
+Everything a module wants others to use is exported from its `index.ts`: the factory as `default`, plus named exports (stores, route names, types, helpers, shared components). Everything else is private. Other modules and products import only `@/modules/<id>`.
+
+## Talking to other modules
+
+Dependencies point one way, along `requires`. There are three ways to interact:
+
+1. **Import the public API** of a module you require, for example `useAuthStore` from `@/modules/auth`.
+2. **Contribute** routes, navigation or copy. The shell and the router assemble the result; you do not import the shell.
+3. **Hooks** invert a dependency. `auth` cannot import `workspace`, so `auth` exposes `onSessionEnded` and `workspace` subscribes:
+
+   ```ts
+   // workspace/index.ts, in setup
+   onSessionEnded(() => useWorkspaceStore().reset())
+   ```
+
+   Create hooks with `createHook` from `@/core/module`.
+
+4. **Registries** let a module offer a place that others plug into without being imported by it. `createRegistry` (from `@/core/module`) holds ordered entries; `document-manager` exposes `registerDocumentSection`, and the last wizard step renders whatever is registered. An optional module (for example e-mail sending) registers a component in its `setup`, and a product without it simply has no such section.
+
+If two modules need each other, that is a design smell: extract what they share into a third module they both require, or invert one direction with a hook.
+
+## Data modules and screen modules
+
+Split a feature along what a product might want independently:
+
+- **Data module**: types, API, store, pure logic, and reusable input components. No routes. Other modules (like the future form engine) can require it without pulling in screens.
+- **Screen module**: routes, views and navigation on top of a data module.
+- **Admin module**: management screens, mounted in the `admin` area and visible to masters only.
+
+Dynamic lists follow this: `dynamic-list` (data) → `record` (workspace screens) and `dynamic-list-admin` (admin screens). The form engine is a data module in the same sense: the template builder and the document screens will require it.
+
+## Current modules
+
+| Module               | Requires                                               | Contributes                                                                                                                                                                                                                           | Public API (selection)                                                     |
+| -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `auth`               | none                                                   | Login, register, recovery, complete profile, invitation, Google callback, profile; panel `requiresAuth`; account navigation; guards; API token and 401 handling. Options: `identifiers`, `googleLogin`.                               | `useAuthStore`, `AuthRoute`, `REDIRECT_QUERY`, `onSessionEnded`            |
+| `workspace`          | `auth`                                                 | `workspace` area, dashboard, overview navigation, guard that loads the workspace.                                                                                                                                                     | `useWorkspaceStore`, `WorkspaceRoute`                                      |
+| `admin`              | `auth`                                                 | `admin` area, master-only.                                                                                                                                                                                                            | `adminOnly`                                                                |
+| `dynamic-list`       | `auth`, `workspace`                                    | Data layer: list and field types, list and record API, cached store, field helpers, `DynamicListFieldInput`. Preloads lists. No routes.                                                                                               | `useDynamicListStore`, `recordApi`, `DynamicListFieldInput`, field helpers |
+| `form`               | `dynamic-list`                                         | Headless form engine: schema and answers model, rule-driven visibility, validation, labels, `useFormFill`, `FormItemInput`. No routes. See [Form engine](form-engine.md).                                                             | `useFormFill`, `computeVisibility`, `validateForm`, `FormItemInput`        |
+| `form-editor`        | `form`, `dynamic-list`                                 | Schema editing for the template builder: pure schema operations (steps, items, rules, signatures), validation, `useSchemaEditor`, bare `FormSchemaEditor`. No routes. See [Form engine](form-engine.md#editing-schemas).              | `FormSchemaEditor`, `useSchemaEditor`, `validateSchema`                    |
+| `template`           | `form`                                                 | Data layer for workspace templates: types, status values and the template API (list, show, create, update, delete, publish, save form schema). No routes.                                                                             | `templateApi`, `Template`                                                  |
+| `record`             | `workspace`, `dynamic-list`                            | Record index and create/edit screens under `records/:list`; one navigation entry per active list.                                                                                                                                     | `RecordRoute`                                                              |
+| `document`           | `form`, `template`                                     | Data layer for documents: types, API (list, detail, create from template, update, delete, save form data, export previews and downloads) and the wizard's progress rules. No routes.                                                  | `documentApi`, `DOCUMENT_STEPS`, `progressAfter`                           |
+| `dynamic-list-admin` | `admin`, `dynamic-list`                                | Master list management at `/admin/dynamic-lists`, fields manager and schema editor.                                                                                                                                                   | `DynamicListAdminRoute`                                                    |
+| `template-manager`   | `auth`, `workspace`, `template`, `form`, `form-editor` | Template list, create and detail screens under `templates` (details, form schema editor with an unsaved-changes prompt, publish). Navigation entry is shown to master users, as in the previous app.                                  | `TemplateRoute`                                                            |
+| `document-manager`   | `workspace`, `template`, `form`, `document`            | Document list, create (pick a public template) and the five-step wizard (details, fill, review, preview, document) under `documents`. Option: `fileNamePrefix`. Offers a registry other modules use to add sections to the last step. | `DocumentRoute`, `registerDocumentSection`                                 |
+
+Built in, outside `src/modules`: the **shell** (`src/app/shell`) provides the `public` and `panel` areas, home and 404; the **dev** module (`src/dev`) adds `/_dev/ui` in development only.
+
+## Testing a module
+
+- **Pure logic**: plain unit tests (`fields.test.ts`).
+- **Composables and stores**: mock the module's `api.ts`.
+- **Components**: mount with `@vue/test-utils` and a minimal i18n plugin.
+- **Wiring**: boot the real product against a fake backend (`records.integration.test.ts`, `admin.integration.test.ts`): replace `http.defaults.adapter` from `@/core/api/client`, mount with `bootstrap(product)`, drive the router and the DOM.
+
+The architecture and product tests pick a new module up automatically.

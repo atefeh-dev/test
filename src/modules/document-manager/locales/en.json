@@ -1,0 +1,127 @@
+{
+  "document": {
+    "title": "Documents",
+    "table": {
+      "title": "Documents",
+      "desc": "Manage your workspace documents",
+      "loading": "Loading documents...",
+      "no_documents": "No documents found",
+      "title_column": "Title",
+      "description": "Description",
+      "status": "Status",
+      "updated_at": "Updated At",
+      "view": "View",
+      "delete": "Delete",
+      "confirm_delete": "Are you sure you want to delete this document?",
+      "empty": {
+        "title": "No document created yet",
+        "desc": "Here you can manage every document you create and of course we’ll take care of them.",
+        "button": "Create your first document"
+      }
+    },
+    "create": {
+      "link": "New document",
+      "title": "Create Document"
+    },
+    "form": {
+      "title": "Name of your document",
+      "title_placeholder": "For example \"Accelerator Contract 2025\"",
+      "file_name": "File name to save",
+      "file_name_placeholder": "accelerator-contract-2025",
+      "description": "Description",
+      "description_placeholder": "Provide some details about what this document for ...",
+      "status": "Status",
+      "select_status": "Select status",
+      "template_change_locked": "You can't change template after creating.",
+      "change_template": "Change",
+      "select_template_title": "Select a template",
+      "select_template_desc": "Choose from our library of pre-built and verified templates to create your document",
+      "document_details_title": "Give your document some details",
+      "discard": "Discard",
+      "create": "Create",
+      "update": "Update",
+      "next": "Next",
+      "select": "Select",
+      "remove_group": "Remove",
+      "add_group": "Add another",
+      "save_and_review": "Save and review"
+    },
+    "show": {
+      "title": "Document Details",
+      "breadcrumb": {
+        "documents": "Documents",
+        "detail": "Detail",
+        "new": "New"
+      },
+      "tabs": {
+        "details": {
+          "title": "Details",
+          "desc": "Template and information"
+        },
+        "input_forms": {
+          "title": "Input forms",
+          "desc": "Based on template needs"
+        },
+        "review": {
+          "title": "Review",
+          "desc": "Overview inputs and edit",
+          "page_desc": "Please review your answers, you can edit them by press “Edit” or continue to preview your document"
+        },
+        "preview": {
+          "title": "Preview",
+          "desc": "See data in action",
+          "page_title": "Preview your generated document content",
+          "page_desc": "You can see your answers in action with template and generated content.",
+          "edit_warning": "You can edit and style the generated content but you can't save your new changed content",
+          "no_exports": "No exports available for this document.",
+          "rendering": "Rendering PDF preview...",
+          "render_error": "The PDF preview could not be rendered.",
+          "unsupported_export_type": "This export type is not editable in this preview yet.",
+          "section": "Section {number}"
+        },
+        "document": {
+          "title": "Document",
+          "desc": "Save or send for action",
+          "page_title": "Here are your documents",
+          "page_desc": "They need you action",
+          "export_section": {
+            "title": "Export documents",
+            "desc": "You can download it here"
+          },
+          "email_section": {
+            "title": "Email this (these) documents",
+            "desc": "You can send them to contacts"
+          },
+          "no_exports": "No exports available for this document.",
+          "export_status": {
+            "completed": "completed"
+          }
+        }
+      },
+      "verified": "Verified",
+      "selected_template": "Selected template",
+      "by": "By",
+      "back_to_documents": "Back to documents",
+      "status_label": "Status:",
+      "author_label": "Author:",
+      "edit_document_information": "Edit document information",
+      "template_updated_on": "This template updated on:",
+      "last_edit": "Last edit"
+    },
+    "exports": {
+      "download": "Download",
+      "downloading": "Downloading...",
+      "export": "Export",
+      "file_size": "File size"
+    },
+    "status": {
+      "draft": "Draft",
+      "completed": "Completed"
+    },
+    "review": {
+      "yes": "Yes",
+      "no": "No",
+      "empty": "-"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "dynamic_list": {
+    "field": {
+      "select_option": "انتخاب یک گزینه",
+      "add_value": "افزودن مقدار",
+      "remove_value": "حذف"
+    }
+  }
+}

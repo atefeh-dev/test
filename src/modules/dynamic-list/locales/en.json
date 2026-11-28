@@ -1,0 +1,9 @@
+{
+  "dynamic_list": {
+    "field": {
+      "select_option": "Select an option",
+      "add_value": "Add value",
+      "remove_value": "Remove"
+    }
+  }
+}

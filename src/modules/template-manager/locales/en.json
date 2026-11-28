@@ -1,0 +1,72 @@
+{
+  "template": {
+    "nav": "Templates",
+    "unsaved_confirm": "You have unsaved changes. Leave this page?",
+    "table": {
+      "title": "Templates",
+      "desc": "Manage your workspace templates",
+      "loading": "Loading templates...",
+      "no_templates": "No templates found",
+      "name": "Name",
+      "description": "Description",
+      "status": "Status",
+      "author": "Author",
+      "updated_at": "Updated At",
+      "view": "View",
+      "delete": "Delete",
+      "confirm_delete": "Are you sure you want to delete this template?",
+      "empty": {
+        "title": "No template created yet",
+        "desc": "Here you can manage every template you create and of course we’ll take care of them.",
+        "button": "Create your first template"
+      }
+    },
+    "create": {
+      "link": "New template",
+      "title": "Create Template",
+      "name": "Name",
+      "description": "Description",
+      "status": "Status"
+    },
+    "edit": {
+      "details_title": "Template details"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "disabled": "Disabled"
+    },
+    "show": {
+      "title": "Template Details",
+      "tabs": {
+        "detail": "Detail",
+        "form": "Form"
+      },
+      "publish": {
+        "button": "Publish",
+        "success": "Template published successfully",
+        "error": "Failed to publish template",
+        "confirm_update": "Are you sure you want to update the public form and exports?",
+        "modal": {
+          "title": "Publish Template",
+          "slug": "Slug",
+          "slug_help": "URL-friendly identifier for the template (e.g., sample-template)",
+          "show_in_front": "Show in front",
+          "is_main_page_form": "Is main page form"
+        }
+      }
+    },
+    "form_schema": {
+      "save": {
+        "success": "Form schema saved successfully",
+        "error": {
+          "missing_data": "Missing required data to save form schema",
+          "no_schema": "No schema data available to save",
+          "invalid_schema": "Please fix validation errors before saving",
+          "general": "An error occurred while saving the form schema"
+        },
+        "button": "Save form"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "workspace": {
+    "title": "Workspace",
+    "new": {
+      "link": "Add new workspace"
+    },
+    "dashboard": {
+      "link": "Overview",
+      "title": "Quick view of your data",
+      "desc": "Keep track of everything you’re working on"
+    },
+    "statistics": {
+      "companies": "Companies",
+      "people": "People",
+      "documents": "Documents",
+      "templates": "Templates"
+    }
+  }
+}

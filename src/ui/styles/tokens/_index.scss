@@ -1,0 +1,15 @@
+@use 'emit';
+@use 'primitives';
+@use 'semantic';
+
+@layer ui.tokens {
+  :root,
+  [data-theme='light'] {
+    @include emit.vars(primitives.$values);
+    @include emit.vars(semantic.$light);
+  }
+
+  [data-theme='dark'] {
+    @include emit.vars(semantic.$dark);
+  }
+}

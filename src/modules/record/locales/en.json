@@ -1,0 +1,16 @@
+{
+  "record": {
+    "new": "New Record",
+    "edit": "Edit Record",
+    "not_found": "Dynamic list not found",
+    "table": {
+      "title": "Name",
+      "created_at": "Created At"
+    },
+    "empty": {
+      "title": "No record of this type created yet",
+      "desc": "Here you can manage every record you create and of course we’ll take care of them.",
+      "button": "Create your first record"
+    }
+  }
+}
