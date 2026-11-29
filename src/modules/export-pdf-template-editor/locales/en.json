@@ -1,0 +1,29 @@
+{
+  "export_pdf_template": {
+    "source_pdf": "Source PDF",
+    "no_file": "No file selected",
+    "pages": "{count} pages",
+    "fields": "Fields",
+    "signatures": "Signatures",
+    "no_placements": "Nothing placed yet",
+    "select_field": "Field to place",
+    "select_signature": "Signature to place",
+    "choose": "Choose…",
+    "add_field": "Add field",
+    "add_signature": "Add signature",
+    "page": "Page",
+    "x": "Left (%)",
+    "y": "Top (%)",
+    "width": "Width (%)",
+    "font_size": "Font size",
+    "align": "Alignment",
+    "aligns": {
+      "left": "Left",
+      "center": "Center",
+      "right": "Right",
+      "justify": "Justify"
+    },
+    "background": "Background color",
+    "remove": "Remove"
+  }
+}

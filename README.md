@@ -17,7 +17,7 @@ npm run lint
 src/
   ui/         design-system incubator (isolated; extracted later)
   core/       platform runtime: module system, api client, settings, i18n
-  modules/    features, one folder each: auth, workspace, admin, dynamic-list, form, form-editor, template, record, dynamic-list-admin, template-manager, document, document-manager
+  modules/    features, one folder each: auth, workspace, admin, dynamic-list, form, form-editor, template, record, dynamic-list-admin, template-manager, template-export, template-export-manager, export-pdf-editor, export-pdf-template-editor, document, document-manager
   app/        the shell: bootstrap, panel layout, home and 404
   products/   one folder per product: manifest, theme, assets
 ```
@@ -56,4 +56,3 @@ Start with [`docs/README.md`](docs/README.md):
 - [Decisions](docs/decisions.md): why things are the way they are
 
 The design-system rules are in [`src/ui/README.md`](src/ui/README.md).
-# test

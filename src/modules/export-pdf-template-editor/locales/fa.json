@@ -1,0 +1,29 @@
+{
+  "export_pdf_template": {
+    "source_pdf": "فایل PDF مبدأ",
+    "no_file": "فایلی انتخاب نشده است",
+    "pages": "{count} صفحه",
+    "fields": "فیلدها",
+    "signatures": "امضاها",
+    "no_placements": "هنوز چیزی قرار داده نشده است",
+    "select_field": "فیلد برای قرار دادن",
+    "select_signature": "امضا برای قرار دادن",
+    "choose": "انتخاب کنید…",
+    "add_field": "افزودن فیلد",
+    "add_signature": "افزودن امضا",
+    "page": "صفحه",
+    "x": "فاصله از چپ (٪)",
+    "y": "فاصله از بالا (٪)",
+    "width": "عرض (٪)",
+    "font_size": "اندازه قلم",
+    "align": "تراز",
+    "aligns": {
+      "left": "چپ",
+      "center": "وسط",
+      "right": "راست",
+      "justify": "دوطرفه"
+    },
+    "background": "رنگ پس‌زمینه",
+    "remove": "حذف"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "template_export": {
+    "title": "Exports",
+    "new": "New export",
+    "confirm_delete": "Delete this export?",
+    "empty": "No exports yet",
+    "no_version": "This template has no active version",
+    "schema": "Schema",
+    "saved": "Export saved",
+    "save": "Save export",
+    "back_to_template": "Back to template",
+    "no_editor": "There is no editor for this export type yet",
+    "unsaved_confirm": "You have unsaved changes. Leave this page?",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "name": "Name",
+      "type": "Type",
+      "status": "Status"
+    },
+    "form": {
+      "new_title": "New export",
+      "edit_title": "Edit export",
+      "name": "Name",
+      "filename": "Export filename",
+      "filename_placeholder": "contract",
+      "description": "Description",
+      "type": "Type",
+      "types": {
+        "pdf": "PDF",
+        "pdf_template": "PDF Template"
+      },
+      "is_active": "Is Active",
+      "save": "Save"
+    }
+  }
+}

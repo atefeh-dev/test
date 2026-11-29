@@ -1,0 +1,39 @@
+{
+  "template_export": {
+    "title": "خروجی‌ها",
+    "new": "خروجی جدید",
+    "confirm_delete": "این خروجی حذف شود؟",
+    "empty": "هنوز خروجی‌ای وجود ندارد",
+    "no_version": "این قالب نسخه فعالی ندارد",
+    "schema": "طرح",
+    "saved": "خروجی ذخیره شد",
+    "save": "ذخیره خروجی",
+    "back_to_template": "بازگشت به قالب",
+    "no_editor": "هنوز ویرایشگری برای این نوع خروجی وجود ندارد",
+    "unsaved_confirm": "تغییرات ذخیره‌نشده دارید. از این صفحه خارج شوید؟",
+    "status": {
+      "active": "فعال",
+      "inactive": "غیرفعال"
+    },
+    "table": {
+      "name": "نام",
+      "type": "نوع",
+      "status": "وضعیت"
+    },
+    "form": {
+      "new_title": "خروجی جدید",
+      "edit_title": "ویرایش خروجی",
+      "name": "نام",
+      "filename": "نام فایل خروجی",
+      "filename_placeholder": "contract",
+      "description": "توضیحات",
+      "type": "نوع",
+      "types": {
+        "pdf": "PDF",
+        "pdf_template": "قالب PDF"
+      },
+      "is_active": "فعال است",
+      "save": "ذخیره"
+    }
+  }
+}
