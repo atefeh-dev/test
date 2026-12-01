@@ -1,0 +1,71 @@
+@use 'sass:map';
+
+// Text styles from the Figma library. `@include typography.text('label-compact')` in a component.
+$styles: (
+  'label-small': (
+    size: 14px,
+    weight: 500,
+    line: 20px,
+    tracking: -0.084px,
+  ),
+  'label-compact': (
+    size: 13px,
+    weight: 500,
+    line: 20px,
+    tracking: -0.078px,
+  ),
+  'label-x-small': (
+    size: 12px,
+    weight: 500,
+    line: 16px,
+    tracking: 0,
+  ),
+  'paragraph-x-small': (
+    size: 12px,
+    weight: 400,
+    line: 16px,
+    tracking: 0,
+  ),
+  'subheading-2x-small': (
+    size: 11px,
+    weight: 500,
+    line: 12px,
+    tracking: 0.22px,
+    uppercase: true,
+  ),
+  'caption-1': (
+    size: 11px,
+    weight: 400,
+    line: 14px,
+    tracking: 0,
+    family: caption,
+  ),
+);
+
+@mixin text($name) {
+  $style: map.get($styles, $name);
+
+  @if $style == null {
+    @error 'Unknown text style "#{$name}"';
+  }
+
+  @if map.get($style, family) == caption {
+    font-family: var(--ui-font-family-caption);
+  } @else {
+    font-family: var(--ui-font-family-sans);
+    font-feature-settings:
+      'ss11' 1,
+      'calt' 0,
+      'liga' 0;
+  }
+
+  font-size: map.get($style, size);
+  font-weight: map.get($style, weight);
+  line-height: map.get($style, line);
+  letter-spacing: map.get($style, tracking);
+  font-style: normal;
+
+  @if map.get($style, uppercase) {
+    text-transform: uppercase;
+  }
+}

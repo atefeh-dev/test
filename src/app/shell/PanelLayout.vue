@@ -1,33 +1,59 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { useNavigation } from '@/core/module'
+import { useNavigation, type ResolvedNavItem } from '@/core/module'
+import { useSettingsStore } from '@/core/settings/store'
+import { UiAppLayout, UiSidebarLayout } from '@/ui'
+import AdminPanel from './AdminPanel.vue'
+import AppSidebar from './AppSidebar.vue'
+import { useActiveNavigation } from './useActiveNavigation'
 
-const { t } = useI18n()
-const router = useRouter()
+const MANAGEMENT = 'management'
+
+const settings = useSettingsStore()
 const main = useNavigation('main')
 const admin = useNavigation('admin')
 const account = useNavigation('account')
-const groups = computed(() =>
-  [main.value, admin.value, account.value].filter((items) => items.length > 0),
-)
-const caption = (item: { label?: string; text?: string }) => item.text ?? t(item.label ?? '')
+
+const activeId = useActiveNavigation([main, admin, account])
+
+// Management is one entry in the footer that leads to the first admin page; the admin pages
+// themselves are listed in the submenu once the user is inside them.
+const inAdmin = computed(() => admin.value.some((item) => item.id === activeId.value))
+const management = computed<ResolvedNavItem[]>(() => {
+  const [first] = admin.value
+
+  return first ? [{ id: MANAGEMENT, icon: 'gear', label: 'nav.management', to: first.to }] : []
+})
+const footer = computed(() => [...management.value, ...account.value])
+// Inside the admin pages the rail is collapsed and Management is the entry that covers them.
+const railActiveId = computed(() => (inAdmin.value ? MANAGEMENT : activeId.value))
 </script>
 
 <template>
-  <header>
-    <nav v-for="(items, index) in groups" :key="index">
-      <template v-for="item in items" :key="item.id">
-        <RouterLink v-if="item.to" :to="item.to">{{ caption(item) }}</RouterLink>
-        <button v-else type="button" @click="item.action?.({ router })">{{ caption(item) }}</button>
-      </template>
-    </nav>
-  </header>
+  <UiAppLayout>
+    <template #sidebar>
+      <UiSidebarLayout v-if="inAdmin">
+        <AppSidebar
+          :main="main"
+          :footer="footer"
+          :active-id="railActiveId"
+          :collapsible="false"
+          collapsed
+        />
+        <AdminPanel :items="admin" :active-id="activeId" />
+      </UiSidebarLayout>
+      <AppSidebar
+        v-else
+        :main="main"
+        :footer="footer"
+        :active-id="activeId"
+        :collapsed="settings.sidebarCollapsed"
+        @toggle="settings.sidebarCollapsed = !settings.sidebarCollapsed"
+      />
+    </template>
 
-  <main>
     <RouterView v-slot="{ Component, route }">
       <component :is="Component" :key="route.fullPath" />
     </RouterView>
-  </main>
+  </UiAppLayout>
 </template>

@@ -120,3 +120,15 @@ Short records of why the architecture looks the way it does. Each has the contex
 **Context.** The previous editor for exports that place fields on an uploaded PDF drew the pages with a PDF renderer and let users drag fields. That surface depends on a rendering library and on the interface design, neither of which exists yet.
 **Decision.** The model (positions as fractions of the page, size and alignment limits, page limits, legacy field-id resolution, what is sent when saving) is implemented and tested now, with a numeric editor on top. The drag-and-drop surface will be a component of the design system that uses the same operations and supplies the page count.
 **Consequences.** The export type works end to end today and the data stays valid. One known gap: when a new file is uploaded the page count is not sent, because it needs the PDF to be read in the browser.
+
+## 23. Icons come from one icon set, behind one component
+
+**Context.** The sidebar and the components after it need icons, and `src/ui` was meant to depend on `vue` alone. Hand-copying SVG paths into the design system would duplicate a third party's data and drift from it.
+**Decision.** `src/ui` may depend on `vue` and `@phosphor-icons/vue`, and only `UiIcon/icons.ts` imports the latter. Components use `UiIcon` with a name from that registry. Whether a glyph mirrors in right-to-left lives in the registry (`DIRECTIONAL`), not at each call site.
+**Consequences.** Swapping the icon set is a change to one file, and the architecture test fails if anything else imports it. The cost is that `ui` is no longer dependency-free, which matters when it is extracted: the package lists the icon set as its dependency.
+
+## 24. The shell's layout is the Figma grid, and its regions come from navigation
+
+**Context.** The panel had a bare header and `main`. The design defines a 12-column grid with a 32 px safe area and 24 px gutters, and the content width depends on whether the sidebar is expanded (272 px), collapsed (80 px) or collapsed with a submenu (80 + 264 px).
+**Decision.** The grid and the three widths are tokens, and `UiAppLayout` applies them once, so columns are simply what the sidebar leaves. The shell fills the sidebar only from navigation items, which now carry an `icon`; it cannot import a module. The collapsed state lives in the settings store.
+**Consequences.** A module gets a place in the sidebar by contributing an item, with no layout code. Two design numbers changed to match the grid: the collapsed rail is 80 px (it was 60) and the rail plus submenu is 344 px (it was 333). They are `--ui-layout-*` tokens, so reverting either is one value. A Management entry replaces the always-visible admin links, and admin pages appear in the submenu.

@@ -16,6 +16,7 @@ export default function templateManager() {
         id: 'template-manager.index',
         label: 'template.nav',
         placement: 'main',
+        icon: 'stack',
         order: 40,
         visible: () => useAuthStore().isMaster,
         to: () => {
@@ -29,3 +30,5 @@ export default function templateManager() {
 }
 
 export { TemplateRoute } from './names'
+export { registerTemplateTab, templateTabs } from './tabs'
+export type { TemplateTab } from './tabs'

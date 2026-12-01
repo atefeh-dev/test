@@ -6,6 +6,7 @@ import {
   buildRoutes,
   createNavigation,
   NAVIGATION_KEY,
+  PRODUCT_NAME_KEY,
   resolveModules,
   type ProductDefinition,
 } from '@/core/module'
@@ -43,6 +44,7 @@ export async function bootstrap(product: ProductDefinition) {
   modules.forEach((module) => module.setup?.(context))
 
   app.provide(NAVIGATION_KEY, createNavigation(modules))
+  app.provide(PRODUCT_NAME_KEY, product.name)
   app.use(router)
   app.mount('#app')
 

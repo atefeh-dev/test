@@ -28,6 +28,10 @@ const definitions = Object.fromEntries(
   Object.entries(factories).map(([path, module]) => [path.split('/')[3]!, module.default()]),
 )
 
+// What src/ui may import besides its own files: Vue, and the icon set that UiIcon wraps.
+const UI_PACKAGES = ['vue', '@phosphor-icons/vue']
+const ICON_GATEWAY = '/src/ui/components/UiIcon/icons.ts'
+
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g
 
 const layerOf = (path: string): Layer => {
@@ -60,8 +64,11 @@ function violations(): string[] {
       if (!target) {
         const pkg = spec.startsWith('@')
           ? spec.split('/').slice(0, 2).join('/')
-          : spec.split('/')[0]
-        if (from === 'ui' && pkg !== 'vue') report('src/ui may only depend on vue')
+          : spec.split('/')[0]!
+        if (from === 'ui' && !UI_PACKAGES.includes(pkg))
+          report(`src/ui may only depend on ${UI_PACKAGES.join(' and ')}`)
+        else if (pkg === '@phosphor-icons/vue' && file !== ICON_GATEWAY)
+          report('icons come through UiIcon: only its icons.ts imports the icon set')
         continue
       }
 

@@ -17,6 +17,7 @@ export default function record() {
           id: `record.${list.slug}`,
           text: list.name,
           placement: 'main' as const,
+          icon: 'database' as const,
           order: 50,
           to: () => {
             const workspace = useWorkspaceStore().selectedSlug

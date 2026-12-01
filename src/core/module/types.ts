@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import type { RouteLocationRaw, RouteMeta, RouteRecordRaw, Router } from 'vue-router'
-import type { Calendar } from '@/ui'
+import type { Calendar, IconName } from '@/ui'
 import type { Locale } from '../i18n/locale'
 import type { Theme } from '../settings/types'
 
@@ -20,6 +20,8 @@ export type NavPlacement = 'main' | 'admin' | 'account'
 interface NavItemBase {
   id: string
   placement: NavPlacement
+  /** Shown beside the label, and alone when the sidebar is collapsed. */
+  icon: IconName
   order?: number
   to?: () => RouteLocationRaw | null
   action?: (context: { router: Router }) => void

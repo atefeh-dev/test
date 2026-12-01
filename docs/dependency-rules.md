@@ -4,7 +4,7 @@
 
 | Layer         | May import                                                                                     |
 | ------------- | ---------------------------------------------------------------------------------------------- |
-| `ui`          | nothing but `vue`; relative imports only                                                       |
+| `ui`          | `vue` and `@phosphor-icons/vue` (icons); relative imports only                                 |
 | `core`        | `ui` (through `@/ui`)                                                                          |
 | `modules`     | `core`, `ui`; another module only through `@/modules/<id>` and only if `<id>` is in `requires` |
 | `app`, `dev`  | `core`, `ui` (`app` may also load `dev`)                                                       |

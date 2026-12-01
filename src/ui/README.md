@@ -4,7 +4,7 @@ The design system lives here until it is extracted into its own package. It is w
 
 ## Rules
 
-- Imports **nothing** from the application: relative imports only, `vue` as the sole dependency. No router, store, i18n, API or domain terms.
+- Imports **nothing** from the application: relative imports only. Its only dependencies are `vue` and the icon set `@phosphor-icons/vue`, which only `UiIcon` uses. No router, store, i18n, API or domain terms.
 - Text comes through props and slots, never translation keys.
 - Direction, language and theme come from the environment: `lang`, `dir` and `data-theme` attributes. Use CSS logical properties and `start`/`end` placement.
 - Every component is public only through `src/ui/index.ts`. The rest of the app imports `@/ui`.

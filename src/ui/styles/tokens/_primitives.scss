@@ -1,1 +1,64 @@
-$values: ();
+@use 'sass:string';
+
+// Raw values. Components never use these directly: they go through _semantic.scss.
+// Names mirror the Figma variables (spacing-N, radius-N). Entries marked "step assigned"
+// come from Figma colors that are not on a published scale yet: the number only keeps the
+// scale ordered by lightness and can be renamed once the palette is defined.
+$values: (
+  // Spacing
+  'space-0': 0,
+  'space-2': 2px,
+  'space-4': 4px,
+  'space-6': 6px,
+  'space-7': 7px,
+  'space-8': 8px,
+  'space-10': 10px,
+  'space-12': 12px,
+  'space-14': 14px,
+  'space-16': 16px,
+  'space-24': 24px,
+  'space-32': 32px,
+  // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
+  // submenu take from the page, so the columns are whatever is left (86 / 64 / 70 px at 1440).
+  'layout-columns': 12,
+  'layout-gutter': var(--ui-space-24),
+  'layout-safe-area': var(--ui-space-32),
+  'layout-sidebar-width': 272px,
+  'layout-sidebar-width-collapsed': 80px,
+  'layout-submenu-width': 264px,
+  // Radius
+  'radius-4': 4px,
+  'radius-6': 6px,
+  'radius-8': 8px,
+  'radius-full': 9999px,
+  // Neutral
+  'color-neutral-0': #ffffff,
+  'color-neutral-25': #f7f7f7,
+  'color-neutral-200': #ebebeb,
+  'color-neutral-250': #e5e5e5,
+  // step assigned
+  'color-neutral-275': #d8d8d8,
+  // step assigned
+  'color-neutral-300': #d1d1d1,
+  'color-neutral-400': #a3a3a3,
+  'color-neutral-600': #5c5c5c,
+  'color-neutral-700': #404040,
+  // step assigned
+  'color-neutral-900': #262626,
+  // step assigned
+  'color-neutral-950': #171717,
+  'color-stone': #343330,
+  // Figma color style "stone"
+  // Blue
+  'color-blue-200': #aeddfd,
+  // step assigned
+  'color-blue-800': #0a3daf,
+  // step assigned
+  // Violet
+  'color-violet-600': #4539cc,
+  // Typography
+  'font-family-sans': string.unquote("'Inter', system-ui, sans-serif"),
+  'font-family-caption': string.unquote(
+      "'Geist Variable', 'Geist', 'Inter Variable', system-ui, sans-serif"
+    )
+);

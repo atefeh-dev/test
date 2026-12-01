@@ -1,2 +1,57 @@
-$light: ();
+// Meaning. Names follow the Figma variable they come from (noted at the end of each line).
+// Dark: the Figma file defines no dark mode for these roles yet, so $dark stays empty and the
+// light values apply in every theme until the design provides them.
+$light: (
+  // Surfaces
+  'color-bg-weak': var(--ui-color-neutral-25),
+  // bg/weak-25
+  'color-bg-white': var(--ui-color-neutral-0),
+  // bg/white-0, bg/primary-alt
+  'color-bg-soft': var(--ui-color-neutral-200),
+  // bg/soft-200
+  'color-bg-quaternary': var(--ui-color-neutral-250),
+  // bg/quaternary
+  'color-bg-disabled': var(--ui-color-neutral-275),
+  // bg/disabled
+  'color-bg-brand-subtle': var(--ui-color-blue-200),
+  // bg/brand-subtle
+  'color-bg-faded': var(--ui-color-neutral-200),
+  // state/faded/light
+  // Strokes
+  'color-stroke-soft': var(--ui-color-neutral-200),
+  // stroke/soft-200
+  'color-stroke-sub': var(--ui-color-neutral-300),
+  // stroke/sub-300
+  'color-border-secondary': var(--ui-color-neutral-275),
+  // border/secondary
+  'color-border-inverted': var(--ui-color-neutral-0),
+  // border/inverted
+  // Text
+  'color-text-strong': var(--ui-color-neutral-950),
+  // text/strong-950
+  'color-text-secondary': var(--ui-color-neutral-700),
+  // text/secondary
+  'color-text-sub': var(--ui-color-neutral-600),
+  // text/sub-600
+  'color-text-soft': var(--ui-color-neutral-400),
+  // text/soft-400
+  'color-text-disabled': var(--ui-color-neutral-300),
+  // text/disabled-300
+  'color-text-info-strong': var(--ui-color-blue-800),
+  // text/info-strong
+  'color-text-faded': var(--ui-color-neutral-900),
+  // state/faded/dark
+  // Icons
+  'color-icon-strong': var(--ui-color-stone),
+  // stone
+  'color-icon-sub': var(--ui-color-neutral-600),
+  // icon/sub-600
+  'color-icon-soft': var(--ui-color-neutral-400),
+  // icon/soft-400
+  // Brand and interaction
+  'color-brand-primary': var(--ui-color-violet-600),
+  // Brand/Doclast/Primary
+  'color-focus-ring': var(--ui-color-violet-600)
+);
+
 $dark: ();

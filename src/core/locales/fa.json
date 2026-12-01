@@ -38,7 +38,12 @@
   "nav": {
     "home": "صفحه اصلی",
     "profile": "پروفایل",
-    "sign_out": "خروج"
+    "sign_out": "خروج",
+    "main": "منوی اصلی",
+    "account": "حساب کاربری",
+    "management": "مدیریت",
+    "collapse_sidebar": "بستن نوار کناری",
+    "expand_sidebar": "باز کردن نوار کناری"
   },
   "page": {
     "home": "صفحه اصلی",

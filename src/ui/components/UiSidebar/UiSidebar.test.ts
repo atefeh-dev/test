@@ -1,0 +1,93 @@
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
+import { UiSidebar, UiSidebarGroup, UiSidebarHeader, UiSidebarItem } from '.'
+
+const item = () =>
+  h(
+    UiSidebarItem,
+    { href: '#a', icon: 'gear' },
+    { default: () => 'Settings', trailing: () => 'New' },
+  )
+
+const sidebar = (collapsed: boolean, content = item) =>
+  mount(UiSidebar, { props: { collapsed }, slots: { default: content } })
+
+describe('UiSidebarItem', () => {
+  it('is a link with an href, a button without, and renders `as` when given', () => {
+    const link = mount(UiSidebarItem, { attrs: { href: '#a' }, slots: { default: 'A' } })
+    const button = mount(UiSidebarItem, { slots: { default: 'B' } })
+    const custom = mount(UiSidebarItem, { props: { as: 'div' }, slots: { default: 'C' } })
+
+    expect(link.element.tagName).toBe('A')
+    expect(button.element.tagName).toBe('BUTTON')
+    expect(button.attributes('type')).toBe('button')
+    expect(custom.element.tagName).toBe('DIV')
+  })
+
+  it('shows its label and trailing content outside a collapsed sidebar', () => {
+    const wrapper = sidebar(false)
+
+    expect(wrapper.find('.ui-sidebar-item__label').text()).toBe('Settings')
+    expect(wrapper.find('.ui-sidebar-item__trailing').text()).toBe('New')
+  })
+
+  it('keeps only an accessible name inside a collapsed sidebar', () => {
+    const wrapper = sidebar(true)
+
+    expect(wrapper.find('.ui-sidebar-item__label').exists()).toBe(false)
+    expect(wrapper.find('.ui-sidebar-item__trailing').exists()).toBe(false)
+    expect(wrapper.find('.ui-visually-hidden').text()).toBe('Settings')
+    expect(wrapper.find('.ui-sidebar-item--collapsed').exists()).toBe(true)
+  })
+})
+
+describe('UiSidebarGroup', () => {
+  const group = (collapsed: boolean, open: boolean) =>
+    sidebar(collapsed, () =>
+      h(
+        UiSidebarGroup,
+        { icon: 'database', label: 'Records', open },
+        { default: () => h('p', 'Body'), actions: () => h('i', 'Action') },
+      ),
+    )
+
+  it('toggles through v-model:open and reflects it in aria-expanded', async () => {
+    const wrapper = mount(UiSidebarGroup, {
+      props: { icon: 'database', label: 'Records', open: false },
+      slots: { default: '<p>Body</p>' },
+    })
+    const toggle = wrapper.find('button')
+
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('p').exists()).toBe(false)
+
+    await toggle.trigger('click')
+
+    expect(wrapper.emitted('update:open')).toEqual([[true]])
+
+    await wrapper.setProps({ open: true })
+
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('p').exists()).toBe(true)
+  })
+
+  it('renders only its icon, never its body or actions, in a collapsed sidebar', () => {
+    const wrapper = group(true, true)
+
+    expect(wrapper.find('.ui-sidebar-group__body').exists()).toBe(false)
+    expect(wrapper.find('.ui-sidebar-group__actions').exists()).toBe(false)
+    expect(wrapper.find('.ui-sidebar-group__label').exists()).toBe(false)
+    expect(wrapper.find('.ui-visually-hidden').text()).toBe('Records')
+  })
+})
+
+describe('UiSidebarHeader', () => {
+  it('hides its actions in a collapsed sidebar, so callers need not', () => {
+    const header = () =>
+      h(UiSidebarHeader, null, { default: () => 'Brand', actions: () => h('b', 'Act') })
+
+    expect(sidebar(false, header).find('.ui-sidebar-header__actions').exists()).toBe(true)
+    expect(sidebar(true, header).find('.ui-sidebar-header__actions').exists()).toBe(false)
+  })
+})

@@ -5,6 +5,7 @@ import type { ModuleDefinition, NavItem, NavPlacement } from './types'
 
 export interface ResolvedNavItem {
   id: string
+  icon: NavItem['icon']
   label?: string
   text?: string
   to?: RouteLocationRaw
@@ -41,6 +42,7 @@ export function createNavigation(modules: readonly ModuleDefinition[]): Navigati
           return [
             {
               id: item.id,
+              icon: item.icon,
               label: item.label,
               text: item.text,
               to: to ?? undefined,

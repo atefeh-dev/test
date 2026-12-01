@@ -103,6 +103,7 @@ describe('createNavigation', () => {
             id: 'late',
             label: 'late',
             placement: 'main',
+            icon: 'gear',
             order: 20,
             to: () => ({ path: '/late' }),
           },
@@ -110,11 +111,12 @@ describe('createNavigation', () => {
             id: 'early',
             label: 'early',
             placement: 'main',
+            icon: 'gear',
             order: 10,
             to: () => ({ path: '/early' }),
           },
-          { id: 'hidden', label: 'hidden', placement: 'main', to: () => null },
-          { id: 'sign-out', label: 'out', placement: 'account', action: () => {} },
+          { id: 'hidden', label: 'hidden', placement: 'main', icon: 'gear', to: () => null },
+          { id: 'sign-out', label: 'out', placement: 'account', icon: 'gear', action: () => {} },
         ],
       }),
     ])
@@ -123,8 +125,12 @@ describe('createNavigation', () => {
     expect(navigation.items('account').map((item) => item.id)).toEqual(['sign-out'])
     expect(() =>
       createNavigation([
-        mod('a', { navigation: [{ id: 'x', label: 'x', placement: 'main', action: () => {} }] }),
-        mod('b', { navigation: [{ id: 'x', label: 'x', placement: 'main', action: () => {} }] }),
+        mod('a', {
+          navigation: [{ id: 'x', label: 'x', placement: 'main', icon: 'gear', action: () => {} }],
+        }),
+        mod('b', {
+          navigation: [{ id: 'x', label: 'x', placement: 'main', icon: 'gear', action: () => {} }],
+        }),
       ]),
     ).toThrow(/duplicated/)
   })
@@ -139,13 +145,15 @@ describe('createNavigation', () => {
             names.map((name) => ({
               id: `list.${name}`,
               text: name,
-              placement: 'main' as const,
+              placement: 'main',
+              icon: 'gear' as const,
               to: () => ({ path: `/${name}` }),
             })),
           {
             id: 'gated',
             label: 'gated',
             placement: 'admin',
+            icon: 'gear',
             action: () => {},
             visible: () => allowed,
           },

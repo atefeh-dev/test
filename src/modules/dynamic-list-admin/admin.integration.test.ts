@@ -106,14 +106,17 @@ afterAll(() => Cookies.remove('doc_ack'))
 
 describe('dynamic list administration, end to end', () => {
   it('shows the admin entry to master users and lists the master lists', async () => {
-    await until(() =>
-      [...document.querySelectorAll('nav a')].some(
-        (a) => a.textContent?.trim() === 'Master Dynamic Lists',
-      ),
-    )
+    const link = (text: string) =>
+      [...document.querySelectorAll('nav a')].find((a) => a.textContent?.trim() === text)
+
+    await until(() => link('Management'))
+    expect(link('Master Dynamic Lists')).toBeUndefined()
 
     await router.push({ name: DynamicListAdminRoute.Index })
     await until(() => document.querySelector('tbody tr'))
+
+    // Inside the admin area the submenu lists its pages and marks the current one.
+    expect(link('Master Dynamic Lists')?.getAttribute('aria-current')).toBe('page')
 
     const cells = [...document.querySelectorAll('tbody td')].map((td) => td.textContent?.trim())
     expect(cells.slice(0, 2)).toEqual(['People', 'people'])

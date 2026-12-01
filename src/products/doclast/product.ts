@@ -5,10 +5,14 @@ import document from '@/modules/document'
 import documentManager from '@/modules/document-manager'
 import dynamicList from '@/modules/dynamic-list'
 import dynamicListAdmin from '@/modules/dynamic-list-admin'
+import exportPdfEditor from '@/modules/export-pdf-editor'
+import exportPdfTemplateEditor from '@/modules/export-pdf-template-editor'
 import form from '@/modules/form'
 import formEditor from '@/modules/form-editor'
 import record from '@/modules/record'
 import template from '@/modules/template'
+import templateExport from '@/modules/template-export'
+import templateExportManager from '@/modules/template-export-manager'
 import templateManager from '@/modules/template-manager'
 import workspace from '@/modules/workspace'
 
@@ -27,7 +31,11 @@ export default defineProduct({
     template(),
     record(),
     dynamicListAdmin(),
+    templateExport(),
     templateManager(),
+    templateExportManager(),
+    exportPdfEditor(),
+    exportPdfTemplateEditor(),
     documentManager({ fileNamePrefix: 'doclast-' }),
   ],
 })

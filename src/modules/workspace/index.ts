@@ -18,6 +18,7 @@ export default function workspace() {
         id: 'workspace.dashboard',
         label: 'workspace.dashboard.link',
         placement: 'main',
+        icon: 'squares-four',
         order: 10,
         to: () => {
           const slug = useWorkspaceStore().selectedSlug

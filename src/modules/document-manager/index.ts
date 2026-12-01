@@ -16,6 +16,7 @@ export default function documentManager(options: Partial<DocumentManagerOptions>
         id: 'document-manager.index',
         label: 'document.title',
         placement: 'main',
+        icon: 'files',
         order: 30,
         to: () => {
           const workspace = useWorkspaceStore().selectedSlug

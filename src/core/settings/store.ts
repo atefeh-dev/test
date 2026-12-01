@@ -22,6 +22,7 @@ interface StoredSettings {
   locale?: unknown
   theme?: unknown
   calendar?: unknown
+  sidebarCollapsed?: unknown
 }
 
 const readStored = (): StoredSettings => {
@@ -38,18 +39,24 @@ export const useSettingsStore = defineStore('settings', () => {
   const locale = ref<Locale>(isLocale(stored.locale) ? stored.locale : defaults.locale)
   const theme = ref<Theme>(isTheme(stored.theme) ? stored.theme : defaults.theme)
   const calendar = ref<Calendar>(isCalendar(stored.calendar) ? stored.calendar : defaults.calendar)
+  const sidebarCollapsed = ref(stored.sidebarCollapsed === true)
   const direction = computed(() => directionOf(locale.value))
 
-  watch([locale, theme, calendar], () => {
+  watch([locale, theme, calendar, sidebarCollapsed], () => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ locale: locale.value, theme: theme.value, calendar: calendar.value }),
+        JSON.stringify({
+          locale: locale.value,
+          theme: theme.value,
+          calendar: calendar.value,
+          sidebarCollapsed: sidebarCollapsed.value,
+        }),
       )
     } catch {
       // storage unavailable (private mode / quota): settings stay in memory
     }
   })
 
-  return { locale, theme, calendar, direction }
+  return { locale, theme, calendar, sidebarCollapsed, direction }
 })

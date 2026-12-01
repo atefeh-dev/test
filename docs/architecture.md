@@ -22,7 +22,7 @@ flowchart TD
     C --> U
 ```
 
-- **`ui`** knows nothing about the application. It depends on `vue` only.
+- **`ui`** knows nothing about the application. It depends on `vue` and the icon set (`@phosphor-icons/vue`) only.
 - **`core`** is the platform runtime. It knows how to compose modules, but knows no module by name.
 - **`modules`** are features. Each declares what it needs, what it contributes, and what other modules may use.
 - **`app`** is the shell. It boots the runtime with a product and renders the contributed navigation.

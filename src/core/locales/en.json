@@ -38,7 +38,12 @@
   "nav": {
     "home": "Home",
     "profile": "Profile",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "main": "Main menu",
+    "account": "Account",
+    "management": "Management",
+    "collapse_sidebar": "Collapse sidebar",
+    "expand_sidebar": "Expand sidebar"
   },
   "page": {
     "home": "Home",

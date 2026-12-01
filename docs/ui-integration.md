@@ -5,7 +5,7 @@ The UI layer is being built after the foundational modules. This document descri
 ## Where things stand
 
 - **Module views are bare**: semantic HTML, no classes, no styling, no UI library. All behavior is in composables. They are placeholders for the real interfaces.
-- **`src/ui` is the design-system incubator**: a small, isolated foundation with the structure, but no design values yet: layered styles, empty token maps, formatting utilities, one reference component (`UiVisuallyHidden`), and a playground at `/_dev/ui`. Its rules are in `src/ui/README.md`.
+- **`src/ui` is the design-system incubator**: isolated, with layered styles, tokens taken from the Figma library, formatting utilities, a first set of components (icon, avatar, badge, status dot, segmented control, visually-hidden helper and the sidebar) and a playground at `/_dev/ui`. Its rules are in `src/ui/README.md`.
 - **Products can theme it** through `src/products/<id>/theme.scss`.
 
 No UI framework is used or imposed. Components, styles and tokens are built here.
@@ -75,11 +75,23 @@ Steps for a screen: build or reuse the `ui` components it needs (with playground
 
 ## Layouts and the shell
 
-The panel layout (`src/app/shell/PanelLayout.vue`) already renders navigation from data: `useNavigation('main' | 'admin' | 'account')` returns resolved items (`label` or `text`, `to`, `action`). When the real layout arrives:
+The panel layout (`src/app/shell/PanelLayout.vue`) composes the page from contributed navigation and knows no module:
 
-- A layout component in `ui` (header, sidebar, content region) takes slots and plain props; it knows no module and no router.
-- `PanelLayout.vue` composes it and passes the navigation items in. Links are rendered by resolving `RouterLink` at runtime, so `ui` does not import vue-router.
+- **`UiAppLayout`** (in `ui`) is the page: a sidebar slot and a content area that is the Figma grid. The grid is made of tokens (`--ui-layout-columns`, `-gutter`, `-safe-area`, and the widths of the sidebar, the collapsed sidebar and the submenu). The sidebar takes its width, the columns share the rest, and a page spans all 12 columns unless it places itself with `grid-column`. A new page never redraws the grid.
+- **`AppSidebar`** renders the `main` items, with the `account` items and a Management entry at the bottom, as a `UiSidebar`. Collapsed or expanded is `useSettingsStore().sidebarCollapsed`, saved with the other settings.
+- **Inside an admin page** the layout switches to the "sidebar and submenu" form: the rail is collapsed and `AdminPanel` lists the `admin` items next to it.
+- **`NavEntry`** is the one place that turns a contributed item into a `UiSidebarItem` (router link or action button, translated caption, current page). The current page is the most specific item whose route covers the URL.
 - Modules keep contributing navigation items; nothing in a module changes when the layout does. The same applies to the authentication layout.
+
+## The sidebar
+
+There is one sidebar in the codebase: the `UiSidebar` family in `src/ui/components/UiSidebar`. Its parts (header, item, group, section, panel, …) take slots and plain props, know no module and no router, and are public through `@/ui`.
+
+- **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays as visually hidden text). A caller never repeats that condition on a part.
+- **Links.** `UiSidebarItem` renders an `a` when it has an `href`, else a `button`. Pass `as` (for example the resolved `RouterLink`) for router links, so `ui` does not import vue-router.
+- **Icons** come from the `UiIcon` registry, which also decides which glyphs mirror in right-to-left.
+- **Widths** (272 px expanded, 80 px collapsed, 264 px submenu) are layout tokens taken from the Figma grid, read by the parts. They are not repeated in any component.
+- **No second sidebar.** The shell composes these parts and feeds them navigation items. A module contributes navigation items; it never renders its own sidebar. The files in `UiSidebar/demo` only reproduce the Figma frames for the playground and are not a starting point for real screens.
 
 ## Reusing behavior
 

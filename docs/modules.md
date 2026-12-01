@@ -66,7 +66,7 @@ A module can declare a new area with `areas: { name: { parent: 'panel', path: 'â
 
 ## Navigation
 
-A navigation item has an `id`, a placement (`main`, `admin` or `account`) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order` and a `visible` predicate.
+A navigation item has an `id`, a placement (`main`, `admin` or `account`), an `icon` (a name from the `UiIcon` registry: the collapsed sidebar shows nothing else) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order` and a `visible` predicate.
 
 ```ts
 navigation: [
@@ -74,6 +74,7 @@ navigation: [
     id: 'workspace.dashboard',
     label: 'workspace.dashboard.link',
     placement: 'main',
+    icon: 'squares-four',
     order: 10,
     to: () => {
       const slug = useWorkspaceStore().selectedSlug
@@ -83,7 +84,7 @@ navigation: [
 ]
 ```
 
-A function in `navigation` is re-evaluated on every render, so menus built from data (one entry per dynamic list) stay current. The shell renders the placements; it knows no module.
+A function in `navigation` is re-evaluated on every render, so menus built from data (one entry per dynamic list) stay current. The shell renders the placements; it knows no module. `main` fills the sidebar, `account` and a Management entry (shown when there are `admin` items) sit at its bottom, and `admin` items are listed in a submenu once the user is on one of them.
 
 ## Options
 

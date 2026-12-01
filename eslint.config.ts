@@ -42,7 +42,7 @@ export default defineConfigWithVueTs(
       { group: ['@/*', '@product/*'], message: 'src/ui is isolated: use relative imports only.' },
       {
         group: ['pinia', 'vue-router', 'vue-i18n', 'axios', 'js-cookie'],
-        message: 'src/ui may only depend on vue.',
+        message: 'src/ui may only depend on vue and @phosphor-icons/vue.',
       },
     ),
   },
