@@ -10,13 +10,17 @@ const props = withDefaults(
     as?: string | Component
     variant?: 'product' | 'list' | 'nested' | 'profile' | 'account'
     tone?: 'default' | 'brand'
+    /** Visual state for a selected row or a static state preview. Hover also works through pointer input. */
+    active?: boolean
+    hover?: boolean
+    disabled?: boolean
     /** Icon color. The design uses both: the standard `sub` and the darker `strong`. */
     iconTone?: 'sub' | 'strong'
     icon?: IconName
     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
     spread?: boolean
   }>(),
-  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false },
+  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, hover: false, disabled: false },
 )
 
 const attrs = useAttrs()
@@ -25,12 +29,19 @@ const collapsed = useCollapsed()
 // `attrs` is not reactive, so this is a function (re-read on every render), not a computed.
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
 const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
+const onClick = (event: MouseEvent) => {
+  if (props.disabled) event.preventDefault()
+}
 </script>
 
 <template>
   <component
     :is="tag()"
     :type="tag() === 'button' ? 'button' : undefined"
+    :disabled="tag() === 'button' ? disabled : undefined"
+    :aria-disabled="disabled ? 'true' : undefined"
+    :aria-current="active ? 'page' : undefined"
+    @click="onClick"
     :class="[
       'ui-sidebar-item',
       `ui-sidebar-item--${variant}`,
@@ -39,12 +50,14 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
         'ui-sidebar-item--icon-strong': iconTone === 'strong',
         'ui-sidebar-item--spread': spread,
         'ui-sidebar-item--collapsed': collapsed,
+        'ui-sidebar-item--preview-hover': hover,
+        'ui-sidebar-item--disabled': disabled,
       },
     ]"
   >
     <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" /></slot>
     <UiVisuallyHidden v-if="collapsed"><slot /></UiVisuallyHidden>
-    <span v-else class="ui-sidebar-item__label"><slot /></span>
+    <span class="ui-sidebar-item__label" :aria-hidden="collapsed ? 'true' : undefined"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
     </span>
@@ -70,6 +83,10 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
     border-radius: var(--ui-radius-8);
     background: none;
     color: var(--ui-color-text-sub);
+    transition:
+      inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 140ms ease,
+      color 140ms ease;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -80,9 +97,22 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
       outline-offset: -2px;
     }
 
+    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile),
+    &--preview-hover:not(.ui-sidebar-item--profile) {
+      background: var(--ui-color-bg-white);
+      color: #5c5c5c;
+    }
+
     &[aria-current='page'] {
-      background: var(--ui-color-bg-soft);
-      color: var(--ui-color-text-strong);
+      background: var(--ui-color-bg-white);
+      color: #171717;
+    }
+
+    &--disabled,
+    &:disabled,
+    &[aria-disabled='true'] {
+      color: #d1d1d1;
+      cursor: not-allowed;
     }
 
     .ui-icon {
@@ -90,8 +120,15 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
     }
 
     &__label {
+      flex: 0 1 auto;
       min-inline-size: 0;
-      overflow-wrap: anywhere;
+      max-inline-size: 240px;
+      overflow: hidden;
+      white-space: nowrap;
+      opacity: 1;
+      transition:
+        max-inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 140ms ease 70ms;
     }
 
     &__trailing {
@@ -156,15 +193,27 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
 
     // Icon-only form inside the narrow rail.
     &--collapsed {
-      --_icon: var(--ui-color-icon-soft);
+      inline-size: 100%;
+      align-self: stretch;
 
-      inline-size: auto;
-      align-self: flex-start;
+      .ui-sidebar-item__label {
+        max-inline-size: 0;
+        opacity: 0;
+        // Let the label fade before its width contracts so it never looks clipped.
+        transition:
+          max-inline-size 300ms cubic-bezier(0.22, 1, 0.36, 1) 35ms,
+          opacity 100ms ease-out;
+      }
+
+      transition:
+        inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 140ms ease,
+        color 140ms ease;
     }
 
     &--collapsed.ui-sidebar-item--list {
       align-self: stretch;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
     &--collapsed.ui-sidebar-item--account {
@@ -172,6 +221,14 @@ const iconSize = computed(() => (props.variant === 'list' || props.variant === '
 
       background: var(--ui-color-bg-white);
       box-shadow: inset 0 0 0 1px var(--ui-color-stroke-soft);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-sidebar-item,
+    .ui-sidebar-item__label {
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
     }
   }
 }

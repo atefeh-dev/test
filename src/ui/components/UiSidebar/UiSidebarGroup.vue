@@ -9,6 +9,9 @@ defineProps<{ icon: IconName; label: string }>()
 const open = defineModel<boolean>('open', { default: false })
 const collapsed = useCollapsed()
 const bodyId = useId()
+const toggle = () => {
+  if (!collapsed?.value) open.value = !open.value
+}
 </script>
 
 <template>
@@ -17,9 +20,9 @@ const bodyId = useId()
       <button
         type="button"
         class="ui-sidebar-group__toggle"
-        :aria-expanded="open"
-        :aria-controls="bodyId"
-        @click="open = !open"
+        :aria-expanded="collapsed ? false : open"
+        :aria-controls="collapsed ? undefined : bodyId"
+        @click="toggle"
       >
         <UiIcon :name="icon" :size="18" />
         <UiVisuallyHidden v-if="collapsed">{{ label }}</UiVisuallyHidden>
@@ -33,7 +36,12 @@ const bodyId = useId()
         <slot name="actions" />
       </div>
     </div>
-    <div v-if="open && !collapsed" :id="bodyId" class="ui-sidebar-group__body">
+    <div
+      v-if="open && !collapsed"
+      :id="bodyId"
+      class="ui-sidebar-group__body"
+      :class="{ 'ui-sidebar-group__body--collapsed': collapsed }"
+    >
       <slot />
     </div>
   </div>
@@ -98,10 +106,10 @@ const bodyId = useId()
       flex-direction: column;
       gap: var(--ui-space-2);
       padding-inline-start: var(--ui-space-24);
-    }
 
-    &--collapsed &__header {
-      justify-content: center;
+      &--collapsed {
+        visibility: hidden;
+      }
     }
   }
 }

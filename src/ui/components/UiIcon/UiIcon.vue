@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { DIRECTIONAL, ICONS, type IconName } from './icons'
 
-withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 20 })
+type IconWeight = 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone'
+
+withDefaults(defineProps<{ name: IconName; size?: number; weight?: IconWeight }>(), {
+  size: 20,
+  weight: 'regular',
+})
 </script>
 
 <template>
@@ -10,7 +15,7 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 20 })
     class="ui-icon"
     :class="{ 'ui-icon--directional': DIRECTIONAL.has(name) }"
     :size="size"
-    weight="regular"
+    :weight="weight"
     aria-hidden="true"
     focusable="false"
   />

@@ -23,25 +23,30 @@ const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean }>(), {
   collapsed: false,
 })
 
-const isCollapsed = ref(props.collapsed)
+const emit = defineEmits<{ 'update:collapsed': [collapsed: boolean] }>()
+
+const isCollapsed = computed(() => props.collapsed)
 const rank = (mode: Mode) => MODES.indexOf(mode)
 const at = (from: Mode) => rank(props.mode) >= rank(from)
 const items = computed(() => PRODUCT_ITEMS.filter((item) => at(item.from)))
 const records = ref(true)
 
 const toggleCollapse = () => {
-  isCollapsed.value = !isCollapsed.value
+  emit('update:collapsed', !props.collapsed)
 }
 </script>
 
 <template>
-  <UiSidebar label="Main" :collapsed="isCollapsed">
+  <UiSidebar
+    label="Main"
+    :collapsed="isCollapsed"
+    :monochrome-when-collapsed="mode === 'administrator'"
+  >
     <UiSidebarHeader>
       <UiSidebarSwitcher label="Adobe">
         <template #leading><img :src="tile" alt="" width="20" height="20" /></template>
       </UiSidebarSwitcher>
       <template v-if="mode !== 'administrator'" #actions>
-        <UiSidebarAction icon="notification" label="Notifications" />
         <UiSidebarAction icon="sidebar-simple" label="Collapse sidebar" @click="toggleCollapse" />
       </template>
     </UiSidebarHeader>
@@ -49,7 +54,13 @@ const toggleCollapse = () => {
     <UiSidebarDivider :height="8" />
 
     <UiSidebarSection>
-      <UiSidebarItem href="#start" tone="brand" icon="hand-waving">Start Here</UiSidebarItem>
+      <UiSidebarItem
+        href="#start"
+        :tone="mode === 'administrator' ? 'default' : 'brand'"
+        icon="hand-waving"
+      >
+        Start Here
+      </UiSidebarItem>
       <UiSidebarItem v-if="at('business')" href="#assigned" spread>
         <template #icon><UiAvatar :src="avatar" /></template>
         Assigned to me
@@ -67,10 +78,12 @@ const toggleCollapse = () => {
         :icon="item.icon"
         :icon-tone="STRONG_ICONS[mode].includes(item.id) ? 'strong' : 'sub'"
         :spread="mode === 'administrator'"
+        :active="mode === 'lite' && item.id === 'templates'"
+        :disabled="mode === 'lite' && item.id === 'automation'"
       >
         {{ item.label }}
         <template v-if="mode === 'lite' && item.id === 'automation'" #trailing>
-          <UiBadge tone="outline" shape="pill">Limited</UiBadge>
+          <UiBadge tone="soon" shape="pill">Soon</UiBadge>
         </template>
         <template v-else-if="mode === 'administrator' && item.id === 'forms'" #trailing>
           <UiBadge tone="info">6 New</UiBadge>
@@ -128,12 +141,6 @@ const toggleCollapse = () => {
       >
         Management
       </UiSidebarItem>
-      <UiSidebarAction
-        v-if="isCollapsed && mode !== 'administrator'"
-        icon="sidebar-simple"
-        label="Expand sidebar"
-        @click="toggleCollapse"
-      />
       <BrandFooter />
     </template>
   </UiSidebar>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import type { ResolvedNavItem } from '@/core/module'
@@ -22,10 +22,11 @@ const props = withDefaults(
     footer: ResolvedNavItem[]
     activeId: string | null
     collapsed?: boolean
+    monochromeWhenCollapsed?: boolean
     /** Offers the buttons that collapse and expand the sidebar. */
     collapsible?: boolean
   }>(),
-  { collapsed: false, collapsible: true },
+  { collapsed: false, monochromeWhenCollapsed: false, collapsible: true },
 )
 
 const emit = defineEmits<{ toggle: [] }>()
@@ -35,17 +36,30 @@ const product = useProductName()
 
 // The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
 const collapseButton = ref<InstanceType<typeof UiSidebarAction>>()
-const expandButton = ref<InstanceType<typeof UiSidebarAction>>()
+
+watch(
+  () => props.collapsed,
+  async (collapsed) => {
+    if (!collapsed) {
+      await nextTick()
+      collapseButton.value?.$el.focus()
+    }
+  },
+)
 
 async function toggle() {
   emit('toggle')
   await nextTick()
-  ;(props.collapsed ? expandButton : collapseButton).value?.$el.focus()
+  if (!props.collapsed) collapseButton.value?.$el.focus()
 }
 </script>
 
 <template>
-  <UiSidebar :label="product" :collapsed="collapsed">
+  <UiSidebar
+    :label="product"
+    :collapsed="collapsed"
+    :monochrome-when-collapsed="monochromeWhenCollapsed"
+  >
     <UiSidebarHeader>
       <UiSidebarItem
         :as="RouterLink"
@@ -86,13 +100,6 @@ async function toggle() {
           variant="account"
         />
       </UiSidebarSection>
-      <UiSidebarAction
-        v-if="collapsed && collapsible"
-        ref="expandButton"
-        icon="sidebar-simple"
-        :label="t('nav.expand_sidebar')"
-        @click="toggle"
-      />
     </template>
   </UiSidebar>
 </template>

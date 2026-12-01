@@ -3,6 +3,7 @@
 import {
   PhAddressBookTabs,
   PhBooks,
+  PhBookOpenText,
   PhBriefcase,
   PhBuildingOffice,
   PhCaretDown,
@@ -12,6 +13,7 @@ import {
   PhChartLineUp,
   PhClipboard,
   PhClipboardText,
+  PhChatText,
   PhCreditCard,
   PhDatabase,
   PhEnvelopeSimple,
@@ -39,11 +41,13 @@ import {
   PhToggleLeft,
   PhTranslate,
   PhUserSquare,
+  PhUsersThree,
 } from '@phosphor-icons/vue'
 
 export const ICONS = {
   'address-book-tabs': PhAddressBookTabs,
   books: PhBooks,
+  'book-open-text': PhBookOpenText,
   briefcase: PhBriefcase,
   'building-office': PhBuildingOffice,
   'caret-down': PhCaretDown,
@@ -53,6 +57,7 @@ export const ICONS = {
   'chart-line-up': PhChartLineUp,
   clipboard: PhClipboard,
   'clipboard-text': PhClipboardText,
+  'chat-text': PhChatText,
   'credit-card': PhCreditCard,
   database: PhDatabase,
   'envelope-simple': PhEnvelopeSimple,
@@ -80,6 +85,7 @@ export const ICONS = {
   'toggle-left': PhToggleLeft,
   translate: PhTranslate,
   'user-square': PhUserSquare,
+  'users-three': PhUsersThree,
 } as const
 
 export type IconName = keyof typeof ICONS

@@ -42,6 +42,9 @@
     "main": "منوی اصلی",
     "account": "حساب کاربری",
     "management": "مدیریت",
+    "administration": "مدیریت سامانه",
+    "records": "رکوردها",
+    "page_navigation": "پیمایش صفحه",
     "collapse_sidebar": "بستن نوار کناری",
     "expand_sidebar": "باز کردن نوار کناری"
   },

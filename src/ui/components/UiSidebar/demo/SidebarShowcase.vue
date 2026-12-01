@@ -1,20 +1,79 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+import {
+  UiAppLayout,
+  UiPageNavigation,
+  type UiPageNavigationAction,
+  type UiPageNavigationCrumb,
+} from '@/ui'
 import SidebarRail from './SidebarRail.vue'
 import type { Mode } from './data'
+import tile from './workspace-tile.svg'
 
-defineProps<{ mode: Mode; collapsed?: boolean }>()
+const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean }>(), {
+  collapsed: false,
+})
+
+const collapsed = ref(props.collapsed)
+watch(
+  () => props.collapsed,
+  (value) => (collapsed.value = value),
+)
+
+const crumbs: UiPageNavigationCrumb[] = [
+  { label: 'Adobe', image: tile },
+  { label: 'Records', icon: 'database' },
+  { label: 'People', icon: 'users-three', current: true },
+]
+const actions: UiPageNavigationAction[] = [
+  { id: 'instruction', label: 'Instruction', icon: 'book-open-text' },
+  { id: 'ask', label: 'Ask', icon: 'chat-text' },
+]
+
+const toggle = () => {
+  collapsed.value = !collapsed.value
+}
 </script>
 
 <template>
   <div class="sidebar-showcase">
-    <SidebarRail :mode="mode" :collapsed="collapsed" />
+    <UiAppLayout>
+      <template #sidebar>
+        <SidebarRail
+          :mode="mode"
+          :collapsed="collapsed"
+          @update:collapsed="collapsed = $event"
+        />
+      </template>
+      <UiPageNavigation
+        :items="crumbs"
+        :actions="actions"
+        :collapsed="collapsed"
+        label="Page navigation"
+        @toggle="toggle"
+      />
+      <div class="sidebar-showcase__page" aria-hidden="true" />
+    </UiAppLayout>
   </div>
 </template>
 
 <style>
+.playground__grid:has(.sidebar-showcase) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sidebar-showcase {
+  inline-size: 1168px;
   block-size: 900px;
-  inline-size: max-content;
-  margin-inline-end: auto;
+}
+
+.sidebar-showcase .ui-app-layout {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: clip;
+}
+
+.sidebar-showcase__page {
+  min-block-size: 0;
 }
 </style>

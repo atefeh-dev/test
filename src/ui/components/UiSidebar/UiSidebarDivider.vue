@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const props = withDefaults(defineProps<{ height?: 4 | 8 }>(), { height: 4 })
+const props = withDefaults(defineProps<{ height?: 4 | 8 }>(), { height: 8 })
+const dividerHeight = computed(() => props.height)
 
 // The 1px line sits at the vertical middle of the frame, on a pixel boundary.
-const y = computed(() => (props.height === 8 ? 3.5 : 2))
+const y = computed(() => (dividerHeight.value === 8 ? 3.5 : 2))
 </script>
 
 <template>
   <svg
     class="ui-sidebar-divider"
     width="100%"
-    :height="height"
+    :height="dividerHeight"
     aria-hidden="true"
     focusable="false"
   >
@@ -34,8 +35,5 @@ const y = computed(() => (props.height === 8 ? 3.5 : 2))
     }
   }
 
-  .ui-sidebar--collapsed .ui-sidebar-divider {
-    --_inset: 0px;
-  }
 }
 </style>
