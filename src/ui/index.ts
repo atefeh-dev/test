@@ -1,4 +1,6 @@
 export { UiVisuallyHidden } from './components/UiVisuallyHidden'
+export { UiAppBanner } from './components/UiAppBanner'
+export type { UiAppBannerStatus, UiAppBannerVariant } from './components/UiAppBanner'
 export { UiAppLayout } from './components/UiAppLayout'
 export { UiAvatar } from './components/UiAvatar'
 export { UiBadge } from './components/UiBadge'

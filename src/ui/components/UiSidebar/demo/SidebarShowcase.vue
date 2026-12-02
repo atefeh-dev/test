@@ -21,7 +21,7 @@ watch(
 )
 
 const crumbs: UiPageNavigationCrumb[] = [
-  { label: 'Adobe', image: tile },
+  { label: 'Home', icon: 'building-office' },
   { label: 'Records', icon: 'database' },
   { label: 'People', icon: 'users-three', current: true },
 ]
@@ -46,11 +46,13 @@ const toggle = () => {
         />
       </template>
       <UiPageNavigation
+        :brand="{ label: 'Adobe', image: tile }"
         :items="crumbs"
         :actions="actions"
         :collapsed="collapsed"
         label="Page navigation"
         expand-label="Expand sidebar"
+        collapse-label="Collapse sidebar"
         @toggle="toggle"
       />
       <div class="sidebar-showcase__page" aria-hidden="true" />

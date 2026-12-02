@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, useAttrs, type Component } from 'vue'
+import { computed, ref, useAttrs, type Component } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { useCollapsed } from './context'
+import UiSidebarTooltip from './UiSidebarTooltip.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -23,12 +24,32 @@ const props = withDefaults(
 
 const attrs = useAttrs()
 const collapsed = useCollapsed()
+const hovered = ref(false)
+const tooltipTarget = ref<HTMLElement | null>(null)
+const tooltipLabel = ref('')
 
 // `attrs` is not reactive, so this is a function (re-read on every render), not a computed.
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
 const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
+const iconWeight = computed(() =>
+  (props.variant === 'list' || props.variant === 'nested') &&
+  (props.active || (props.variant === 'nested' && hovered.value))
+    ? 'duotone'
+    : 'regular',
+)
 const onClick = (event: MouseEvent) => {
   if (props.disabled) event.preventDefault()
+}
+const onHover = (event: MouseEvent | FocusEvent) => {
+  hovered.value = true
+  const target = event.currentTarget as HTMLElement
+  tooltipTarget.value = target
+  tooltipLabel.value = target.querySelector('.ui-sidebar-item__label')?.textContent?.trim() ?? ''
+}
+const onLeave = () => {
+  hovered.value = false
+  tooltipTarget.value = null
+  tooltipLabel.value = ''
 }
 </script>
 
@@ -40,9 +61,14 @@ const onClick = (event: MouseEvent) => {
     :aria-disabled="disabled ? 'true' : undefined"
     :aria-current="active ? 'page' : undefined"
     @click="onClick"
+    @mouseenter="onHover"
+    @mouseleave="onLeave"
+    @focusin="onHover"
+    @focusout="onLeave"
     :class="[
       'ui-sidebar-item',
       `ui-sidebar-item--${variant}`,
+      { 'ui-sidebar-item--hover-pill': collapsed && hovered },
       {
         'ui-sidebar-item--brand': tone === 'brand',
         'ui-sidebar-item--icon-strong': iconTone === 'strong',
@@ -52,12 +78,24 @@ const onClick = (event: MouseEvent) => {
       },
     ]"
   >
-    <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" /></slot>
+    <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" :weight="iconWeight" /></slot>
     <span class="ui-sidebar-item__label"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
     </span>
+    <UiIcon
+      v-if="variant === 'nested' && !collapsed"
+      class="ui-sidebar-item__hover-caret"
+      name="caret-right"
+      :size="10"
+      aria-hidden="true"
+    />
   </component>
+  <UiSidebarTooltip
+    :label="tooltipLabel"
+    :target="tooltipTarget"
+    :visible="Boolean(collapsed && hovered && variant !== 'profile' && variant !== 'account' && !disabled)"
+  />
 </template>
 
 <style lang="scss">
@@ -93,13 +131,52 @@ const onClick = (event: MouseEvent) => {
       outline-offset: -2px;
     }
 
-    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile) {
-      background: var(--ui-color-bg-white);
+    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile):not(.ui-sidebar-item--brand):not(.ui-sidebar-item--list):not(.ui-sidebar-item--nested) {
+      --_icon: var(--ui-color-icon-sub);
+
+      background: var(--ui-color-bg-soft);
       color: var(--ui-color-text-sub);
     }
 
+    &--brand:hover:not(:disabled):not([aria-disabled='true']) {
+      --_icon: var(--ui-color-bg-white);
+
+      background: var(--ui-color-brand-dark);
+      color: var(--ui-color-bg-white);
+    }
+
+    &--list:hover:not(:disabled):not([aria-disabled='true']) {
+      --_icon: var(--ui-color-icon-sub);
+
+      background: transparent;
+      color: var(--ui-color-text-sub);
+    }
+
+    &--nested:hover:not(:disabled):not([aria-disabled='true']) {
+      --_icon: var(--ui-color-icon-strong);
+
+      background: transparent;
+      color: var(--ui-color-text-strong);
+
+      .ui-sidebar-item__label {
+        @include typography.text('label-x-small-emphasized');
+      }
+
+      .ui-sidebar-item__hover-caret {
+        opacity: 1;
+      }
+    }
+
+    &--nested:focus-visible {
+      .ui-sidebar-item__hover-caret {
+        opacity: 1;
+      }
+    }
+
     &[aria-current='page'] {
-      background: var(--ui-color-bg-white);
+      --_icon: var(--ui-color-icon-sub);
+
+      background: var(--ui-color-bg-soft);
       color: var(--ui-color-text-strong);
     }
 
@@ -133,6 +210,12 @@ const onClick = (event: MouseEvent) => {
       gap: inherit;
     }
 
+    &__hover-caret {
+      flex: none;
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+
     &--spread &__trailing {
       margin-inline-start: auto;
     }
@@ -163,10 +246,15 @@ const onClick = (event: MouseEvent) => {
     }
 
     &--nested {
+      block-size: 22px;
       gap: var(--ui-space-7);
       padding-block: var(--ui-space-2);
       padding-inline: 0;
       @include typography.text('label-x-small');
+
+      .ui-sidebar-item__label {
+        flex: 0 1 auto;
+      }
     }
 
     &--profile {

@@ -18,6 +18,7 @@ $values: (
   'space-16': 16px,
   'space-24': 24px,
   'space-32': 32px,
+  'space-48': 48px,
   // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
   // submenu take from the page, so the columns are whatever is left (86 / 64 / 70 px at 1440).
   'layout-columns': 12,
@@ -26,6 +27,7 @@ $values: (
   'layout-sidebar-width': 272px,
   'layout-sidebar-width-collapsed': 60px,
   'layout-submenu-width': 264px,
+  'layout-app-banner-height': 44px,
   // Radius
   'radius-4': 4px,
   'radius-6': 6px,
@@ -54,8 +56,18 @@ $values: (
   // step assigned
   'color-blue-800': #0a3daf,
   // step assigned
+  // Orange
+  'color-orange-500': #fa7319,
+  // step assigned
+  // Filled app banner status bases
+  'color-error-base': #fb3748,
+  'color-success-base': #1fc16b,
+  'color-information-base': #335cff,
+  'color-faded-base': #7b7b7b,
   // Violet
   'color-violet-600': #4539cc,
+  // Figma theme purple dark used for the Start Here hover surface.
+  'color-purple-dark': #5b2cc9,
   // Typography
   'font-family-sans': string.unquote("'Inter', system-ui, sans-serif"),
   'font-family-caption': string.unquote(

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navCaption, useNavigation, useProductName, type ResolvedNavItem } from '@/core/module'
 import { useSettingsStore } from '@/core/settings/store'
@@ -29,15 +29,18 @@ const management = computed<ResolvedNavItem[]>(() => {
   return first ? [{ id: MANAGEMENT, icon: 'gear', label: 'nav.management', to: first.to }] : []
 })
 const footer = computed(() => [...management.value, ...account.value])
-// Inside the admin pages the rail is collapsed and Management is the entry that covers them.
+// Inside the admin pages, Management is the current destination in the main sidebar.
 const railActiveId = computed(() => (inAdmin.value ? MANAGEMENT : activeId.value))
 const pageNavigationItems = computed<UiPageNavigationCrumb[]>(() => {
   const item = activeItem.value
   const label = item ? navCaption(item, t) : t('page.home')
   const page = { label, icon: item?.icon ?? 'squares-four', current: true }
 
+  if (!item) return [page]
+
   if (inAdmin.value)
     return [
+      { label: t('page.home'), icon: 'building-office' },
       { label: t('nav.administration'), icon: 'gear' },
       { label: t('nav.management'), icon: 'squares-four' },
       page,
@@ -46,47 +49,45 @@ const pageNavigationItems = computed<UiPageNavigationCrumb[]>(() => {
   // The page's section comes from the module that contributed the item; the shell names none.
   const group = item?.group ? [{ label: t(item.group.label), icon: item.group.icon }] : []
 
-  return [{ label: productName.value, icon: 'building-office' }, ...group, page]
+  return [{ label: t('page.home'), icon: 'building-office' }, ...group, page]
 })
 
-const sidebar = ref<InstanceType<typeof AppSidebar>>()
-const pageNavigation = ref<InstanceType<typeof UiPageNavigation>>()
-
-// The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
-async function setSidebarCollapsed(collapsed: boolean) {
-  settings.sidebarCollapsed = collapsed
-  await nextTick()
-  ;(collapsed ? pageNavigation : sidebar).value?.focusToggle()
-}
+const toggleSidebar = () => (settings.sidebarCollapsed = !settings.sidebarCollapsed)
 </script>
 
 <template>
   <UiAppLayout>
     <template #sidebar>
       <UiSidebarLayout v-if="inAdmin">
-        <AppSidebar :main="main" :footer="footer" :active-id="railActiveId" rail />
+        <AppSidebar
+          :main="main"
+          :footer="footer"
+          :active-id="railActiveId"
+          :collapsed="settings.sidebarCollapsed"
+          monochrome-when-collapsed
+        />
         <Transition name="ui-sidebar-panel">
           <AdminPanel :items="admin" :active-id="activeId" />
         </Transition>
       </UiSidebarLayout>
       <AppSidebar
         v-else
-        ref="sidebar"
         :main="main"
         :footer="footer"
         :active-id="activeId"
         :collapsed="settings.sidebarCollapsed"
-        @toggle="setSidebarCollapsed(!settings.sidebarCollapsed)"
       />
     </template>
 
     <UiPageNavigation
-      ref="pageNavigation"
+      :brand="{ label: productName, icon: 'building-office' }"
       :items="pageNavigationItems"
-      :collapsed="!inAdmin && settings.sidebarCollapsed"
+      attached
+      :collapsed="settings.sidebarCollapsed"
       :expand-label="t('nav.expand_sidebar')"
+      :collapse-label="t('nav.collapse_sidebar')"
       :label="t('nav.page_navigation')"
-      @toggle="setSidebarCollapsed(false)"
+      @toggle="toggleSidebar"
     />
 
     <RouterView v-slot="{ Component, route }">

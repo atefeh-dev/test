@@ -4,7 +4,7 @@ import UiPageNavigation from './UiPageNavigation.vue'
 import tile from '../UiSidebar/demo/workspace-tile.svg'
 
 const items: UiPageNavigationCrumb[] = [
-  { label: 'Adobe', image: tile },
+  { label: 'Home', icon: 'building-office' },
   { label: 'Records', icon: 'database' },
   { label: 'People', icon: 'users-three', current: true },
 ]
@@ -22,23 +22,29 @@ const actions: UiPageNavigationAction[] = [
 <template>
   <div class="page-navigation-demo">
     <UiPageNavigation
+      :brand="{ label: 'Adobe', image: tile }"
       :items="items"
       :actions="actions"
       label="Page navigation"
       expand-label="Expand sidebar"
+      collapse-label="Collapse sidebar"
     />
     <UiPageNavigation
+      :brand="{ label: 'Adobe', image: tile }"
       :items="items"
       :collapsed="true"
       label="Page navigation"
       expand-label="Expand sidebar"
+      collapse-label="Collapse sidebar"
       class="page-navigation-demo__collapsed"
     />
     <UiPageNavigation
+      :brand="{ label: 'Adobe', image: tile }"
       :items="adminItems"
       :actions="actions"
       label="Page navigation"
       expand-label="Expand sidebar"
+      collapse-label="Collapse sidebar"
       class="page-navigation-demo__admin"
     />
     <p>Page content</p>

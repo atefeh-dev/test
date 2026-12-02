@@ -48,8 +48,15 @@ $light: (
   // icon/sub-600
   'color-icon-soft': var(--ui-color-neutral-400),
   // icon/soft-400
+  // App banner status surfaces, from the Figma state base colors.
+  'color-banner-error': var(--ui-color-error-base),
+  'color-banner-warning': var(--ui-color-orange-500),
+  'color-banner-success': var(--ui-color-success-base),
+  'color-banner-information': var(--ui-color-information-base),
+  'color-banner-faded': var(--ui-color-faded-base),
   // Brand and interaction
   'color-brand-primary': var(--ui-color-violet-600),
+  'color-brand-dark': var(--ui-color-purple-dark),
   // Brand/Doclast/Primary
   'color-focus-ring': var(--ui-color-violet-600)
 );

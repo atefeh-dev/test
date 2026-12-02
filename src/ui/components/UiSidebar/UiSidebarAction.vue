@@ -42,6 +42,10 @@ const collapsed = useCollapsed()
       outline: 2px solid var(--ui-color-focus-ring);
       outline-offset: 2px;
     }
+
+    &:hover {
+      color: var(--ui-color-icon-sub);
+    }
   }
 }
 </style>

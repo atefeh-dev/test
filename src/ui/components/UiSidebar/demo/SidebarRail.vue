@@ -9,22 +9,16 @@ import {
   UiSidebarAction,
   UiSidebarDivider,
   UiSidebarGroup,
-  UiSidebarHeader,
   UiSidebarItem,
   UiSidebarSection,
-  UiSidebarSwitcher,
-  UiSidebarToggle,
 } from '..'
 import avatar from './avatar.svg'
-import BrandFooter from './BrandFooter.vue'
+import SidebarProfile from './SidebarProfile.vue'
 import { MODES, PRODUCT_ITEMS, RECORDS, STRONG_ICONS, type Mode } from './data'
-import tile from './workspace-tile.svg'
 
 const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean }>(), {
   collapsed: false,
 })
-
-const emit = defineEmits<{ 'update:collapsed': [collapsed: boolean] }>()
 
 const isCollapsed = computed(() => props.collapsed)
 const rank = (mode: Mode) => MODES.indexOf(mode)
@@ -32,9 +26,6 @@ const at = (from: Mode) => rank(props.mode) >= rank(from)
 const items = computed(() => PRODUCT_ITEMS.filter((item) => at(item.from)))
 const records = ref(true)
 
-const toggleCollapse = () => {
-  emit('update:collapsed', !props.collapsed)
-}
 </script>
 
 <template>
@@ -43,21 +34,10 @@ const toggleCollapse = () => {
     :collapsed="isCollapsed"
     :monochrome-when-collapsed="mode === 'administrator'"
   >
-    <UiSidebarHeader>
-      <UiSidebarSwitcher label="Adobe">
-        <template #leading><img :src="tile" alt="" width="20" height="20" /></template>
-      </UiSidebarSwitcher>
-      <template v-if="mode !== 'administrator'" #actions>
-        <UiSidebarToggle label="Collapse sidebar" @click="toggleCollapse" />
-      </template>
-    </UiSidebarHeader>
-
-    <UiSidebarDivider :height="8" />
-
     <UiSidebarSection>
       <UiSidebarItem
         href="#start"
-        :tone="mode === 'administrator' ? 'default' : 'brand'"
+        tone="brand"
         icon="hand-waving"
       >
         Start Here
@@ -142,7 +122,7 @@ const toggleCollapse = () => {
       >
         Management
       </UiSidebarItem>
-      <BrandFooter />
+      <SidebarProfile />
     </template>
   </UiSidebar>
 </template>

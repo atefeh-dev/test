@@ -11,7 +11,6 @@ import {
   UiSidebarSection,
 } from '..'
 import avatar from './avatar.svg'
-import BrandFooter from './BrandFooter.vue'
 import { ADMIN_PANELS, ADMIN_SECTIONS, type AdminSection } from './data'
 import SidebarRail from './SidebarRail.vue'
 
@@ -55,8 +54,6 @@ const current = ref(props.section)
             {{ item.label }}
           </UiSidebarItem>
         </UiSidebarSection>
-
-        <template #footer><BrandFooter /></template>
       </UiSidebarPanel>
     </UiSidebarLayout>
   </div>

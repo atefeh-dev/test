@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+const props = defineProps<{
+  label: string
+  target: HTMLElement | null
+  visible: boolean
+}>()
+
+const rtl = computed(() => Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'))
+const layout = computed(() => {
+  if (!props.target) return undefined
+
+  const rect = props.target.getBoundingClientRect()
+  const icon = props.target.querySelector<HTMLElement>('.ui-icon')
+  const iconRect = icon?.getBoundingClientRect()
+  const iconStart = iconRect ? iconRect.left : rect.left
+  const iconEnd = iconRect ? iconRect.right : rect.right
+  const iconWidth = iconRect?.width ?? 20
+  const iconGap = 8
+  const railOverlap = 8
+
+  return {
+    top: `${rect.top + rect.height / 2}px`,
+    left: rtl.value ? `${iconEnd + railOverlap}px` : `${iconStart - railOverlap}px`,
+    '--ui-sidebar-tooltip-label-offset': `${railOverlap + iconWidth + iconGap}px`,
+  }
+})
+</script>
+
+<template>
+  <Teleport to="body">
+    <Transition name="ui-sidebar-pill">
+      <span
+        v-if="visible && label && target"
+        class="ui-sidebar-tooltip"
+        :class="{ 'ui-sidebar-tooltip--rtl': rtl }"
+        :style="layout"
+        aria-hidden="true"
+      >
+        <span class="ui-sidebar-tooltip__label">{{ label }}</span>
+      </span>
+    </Transition>
+  </Teleport>
+</template>
+
+<style lang="scss">
+@use '../../styles/typography';
+
+@layer ui.components {
+  .ui-sidebar-tooltip {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    inline-size: max-content;
+    max-inline-size: min(240px, calc(100vw - 32px));
+    min-block-size: 36px;
+    padding: 8px 12px 8px var(--ui-sidebar-tooltip-label-offset);
+    transform: translateY(-50%);
+    border-radius: var(--ui-radius-8);
+    background: var(--ui-color-bg-soft);
+    color: var(--ui-color-text-strong);
+    pointer-events: none;
+    white-space: nowrap;
+    clip-path: inset(0 0 0 0 round var(--ui-radius-8));
+    @include typography.text('label-small');
+
+    &--rtl {
+      padding: 8px var(--ui-sidebar-tooltip-label-offset) 8px 12px;
+      transform: translate(-100%, -50%);
+    }
+
+    &__label {
+      opacity: 1;
+      transition: opacity 120ms ease-out 35ms;
+    }
+  }
+
+  .ui-sidebar-pill-enter-active,
+  .ui-sidebar-pill-leave-active {
+    transition:
+      clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease-out;
+  }
+
+  .ui-sidebar-pill-enter-from,
+  .ui-sidebar-pill-leave-to {
+    opacity: 0.96;
+    clip-path: inset(0 100% 0 var(--ui-sidebar-tooltip-label-offset) round var(--ui-radius-8));
+  }
+
+  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-enter-from,
+  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-leave-to {
+    clip-path: inset(0 var(--ui-sidebar-tooltip-label-offset) 0 100% round var(--ui-radius-8));
+  }
+
+  .ui-sidebar-pill-enter-from .ui-sidebar-tooltip__label,
+  .ui-sidebar-pill-leave-to .ui-sidebar-tooltip__label {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+
+  .ui-sidebar-item--hover-pill > .ui-icon,
+  .ui-sidebar-group__toggle--hover-pill > .ui-icon {
+    position: relative;
+    z-index: 1001;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-sidebar-pill-enter-active,
+    .ui-sidebar-pill-leave-active,
+    .ui-sidebar-tooltip__label {
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
+    }
+  }
+}
+</style>

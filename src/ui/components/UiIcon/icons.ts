@@ -22,6 +22,7 @@ import {
   PhHandWaving,
   PhHeadphones,
   PhInvoice,
+  PhInfo,
   PhListBullets,
   PhListPlus,
   PhNotification,
@@ -33,6 +34,7 @@ import {
   PhRepeat,
   PhScroll,
   PhShieldCheck,
+  PhSlidersHorizontal,
   PhShuffle,
   PhSidebarSimple,
   PhSignOut,
@@ -42,6 +44,9 @@ import {
   PhTranslate,
   PhUserSquare,
   PhUsersThree,
+  PhWarning,
+  PhWarningCircle,
+  PhX,
 } from '@phosphor-icons/vue'
 
 export const ICONS = {
@@ -66,6 +71,7 @@ export const ICONS = {
   'hand-waving': PhHandWaving,
   headphones: PhHeadphones,
   invoice: PhInvoice,
+  info: PhInfo,
   'list-bullets': PhListBullets,
   'list-plus': PhListPlus,
   notification: PhNotification,
@@ -77,6 +83,7 @@ export const ICONS = {
   repeat: PhRepeat,
   scroll: PhScroll,
   'shield-check': PhShieldCheck,
+  'sliders-horizontal': PhSlidersHorizontal,
   shuffle: PhShuffle,
   'sidebar-simple': PhSidebarSimple,
   'sign-out': PhSignOut,
@@ -86,6 +93,9 @@ export const ICONS = {
   translate: PhTranslate,
   'user-square': PhUserSquare,
   'users-three': PhUsersThree,
+  warning: PhWarning,
+  'warning-circle': PhWarningCircle,
+  x: PhX,
 } as const
 
 export type IconName = keyof typeof ICONS

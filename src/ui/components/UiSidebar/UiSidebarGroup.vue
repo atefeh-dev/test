@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { ref, useId } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { UiVisuallyHidden } from '../UiVisuallyHidden'
 import { useCollapsed } from './context'
+import UiSidebarTooltip from './UiSidebarTooltip.vue'
 
 defineProps<{ icon: IconName; label: string }>()
 
 const open = defineModel<boolean>('open', { default: false })
 const collapsed = useCollapsed()
 const bodyId = useId()
+const hovered = ref(false)
+const tooltipTarget = ref<HTMLElement | null>(null)
+const onHover = (event: MouseEvent | FocusEvent) => {
+  hovered.value = true
+  tooltipTarget.value = event.currentTarget as HTMLElement
+}
+const onLeave = () => {
+  hovered.value = false
+  tooltipTarget.value = null
+}
 const toggle = () => {
   if (!collapsed?.value) open.value = !open.value
 }
@@ -20,8 +31,13 @@ const toggle = () => {
       <button
         type="button"
         class="ui-sidebar-group__toggle"
+        :class="{ 'ui-sidebar-group__toggle--hover-pill': collapsed && hovered }"
         :aria-expanded="collapsed ? false : open"
         :aria-controls="collapsed ? undefined : bodyId"
+        @mouseenter="onHover"
+        @mouseleave="onLeave"
+        @focusin="onHover"
+        @focusout="onLeave"
         @click="toggle"
       >
         <UiIcon :name="icon" :size="18" />
@@ -39,6 +55,11 @@ const toggle = () => {
     <div v-if="open && !collapsed" :id="bodyId" class="ui-sidebar-group__body">
       <slot />
     </div>
+    <UiSidebarTooltip
+      :label="label"
+      :target="tooltipTarget"
+      :visible="Boolean(collapsed && hovered)"
+    />
   </div>
 </template>
 
@@ -52,7 +73,7 @@ const toggle = () => {
     flex-direction: column;
     gap: var(--ui-space-8);
     padding-block: var(--ui-space-4);
-    padding-inline: var(--ui-space-7) var(--ui-space-6);
+    padding-inline: var(--ui-space-7) var(--ui-space-8);
     overflow: clip;
     border-radius: var(--ui-radius-8);
     color: var(--ui-color-icon-soft);
@@ -65,6 +86,12 @@ const toggle = () => {
       display: flex;
       align-items: center;
       justify-content: space-between;
+
+      &:hover .ui-sidebar-group__actions,
+      &:focus-within .ui-sidebar-group__actions {
+        opacity: 1;
+        pointer-events: auto;
+      }
     }
 
     &__toggle {
@@ -96,8 +123,26 @@ const toggle = () => {
 
     &__actions {
       display: flex;
+      flex: none;
       align-items: center;
       gap: var(--ui-space-6);
+      color: var(--ui-color-icon-soft);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease;
+
+      .ui-sidebar-action {
+        color: var(--ui-color-icon-soft);
+
+        &:hover,
+        &:focus-visible {
+          color: var(--ui-color-icon-sub);
+
+          .ui-icon {
+            color: var(--ui-color-icon-sub);
+          }
+        }
+      }
     }
 
     &__body {
@@ -106,6 +151,12 @@ const toggle = () => {
       gap: var(--ui-space-2);
       padding-inline-start: var(--ui-space-24);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-sidebar-group__actions {
+    transition-duration: 0.01ms;
   }
 }
 </style>
