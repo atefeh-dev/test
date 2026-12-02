@@ -87,7 +87,8 @@ The panel layout (`src/app/shell/PanelLayout.vue`) composes the page from contri
 
 There is one sidebar in the codebase: the `UiSidebar` family in `src/ui/components/UiSidebar`. Its parts (header, item, group, section, panel, …) take slots and plain props, know no module and no router, and are public through `@/ui`.
 
-- **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays as visually hidden text). A caller never repeats that condition on a part.
+- **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays in the DOM, collapsed to no width, so it remains the accessible name). A caller never repeats that condition on a part.
+- **One toggle.** `UiSidebarToggle` is the single collapse/expand button. The sidebar header uses it to collapse; `UiPageNavigation` uses it to expand while the sidebar is collapsed, so the expand control is never in the sidebar. A place that needs another size or color restyles it from its own rule.
 - **Links.** `UiSidebarItem` renders an `a` when it has an `href`, else a `button`. Pass `as` (for example the resolved `RouterLink`) for router links, so `ui` does not import vue-router.
 - **Icons** come from the `UiIcon` registry, which also decides which glyphs mirror in right-to-left.
 - **Widths** (272 px expanded, 80 px collapsed, 264 px submenu) are layout tokens taken from the Figma grid, read by the parts. They are not repeated in any component.

@@ -2,7 +2,7 @@ export { createModuleConfig } from './config'
 export { defineModule, defineProduct } from './define'
 export { ModuleGraphError } from './errors'
 export { createHook } from './hook'
-export { createNavigation, NAVIGATION_KEY, useNavigation } from './navigation'
+export { createNavigation, NAVIGATION_KEY, navCaption, useNavigation } from './navigation'
 export type { Navigation, ResolvedNavItem } from './navigation'
 export { PRODUCT_NAME_KEY, useProductName } from './product'
 export { createRegistry } from './registry'
@@ -17,6 +17,7 @@ export type {
   NavItem,
   NavPlacement,
   NavSource,
+  NavText,
   ProductDefaults,
   ProductDefinition,
   ProductInfo,

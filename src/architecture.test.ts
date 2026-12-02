@@ -43,10 +43,10 @@ const scopeOf = (path: string) => path.split('/')[3]
 
 const importsOf = (code: string) => [...code.matchAll(IMPORT)].map((match) => match[1]!)
 
-function violations(): string[] {
+function violations(files: Record<string, string> = sources): string[] {
   const found: string[] = []
 
-  for (const [file, code] of Object.entries(sources)) {
+  for (const [file, code] of Object.entries(files)) {
     const from = layerOf(file)
 
     for (const spec of importsOf(code)) {
@@ -73,6 +73,12 @@ function violations(): string[] {
       }
 
       const to = layerOf(target)
+
+      // Within a layer an alias is fine, but src/ui must stay extractable: relative paths only.
+      if (from === 'ui' && spec.startsWith('@/')) {
+        report('src/ui is isolated: use relative imports only')
+        continue
+      }
 
       if (spec.startsWith('.') && to !== from) report('cross-layer imports must use the "@/" alias')
 
@@ -110,6 +116,18 @@ function violations(): string[] {
 describe('architecture', () => {
   it('respects the layer and module boundaries', () => {
     expect(violations()).toEqual([])
+  })
+
+  it('keeps src/ui on relative imports, even to itself', () => {
+    const files = {
+      '/src/ui/components/UiA/UiA.vue':
+        "import { UiIcon } from '@/ui'\nimport { UiB } from '../UiB'",
+      '/src/app/shell/Shell.vue': "import { UiIcon } from '@/ui'",
+    }
+
+    expect(violations(files)).toEqual([
+      '/src/ui/components/UiA/UiA.vue imports "@/ui": src/ui is isolated: use relative imports only',
+    ])
   })
 
   it('keeps import.meta.glob out of everything but the dev tools', () => {

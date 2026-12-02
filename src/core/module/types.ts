@@ -22,14 +22,18 @@ interface NavItemBase {
   placement: NavPlacement
   /** Shown beside the label, and alone when the sidebar is collapsed. */
   icon: IconName
+  /** The section the page belongs to; the page navigation shows it between the product and the page. */
+  group?: { label: string; icon: IconName }
   order?: number
   to?: () => RouteLocationRaw | null
   action?: (context: { router: Router }) => void
   visible?: () => boolean
 }
 
-export type NavItem = NavItemBase &
-  ({ label: string; text?: never } | { text: string; label?: never })
+/** A caption is a translation key (`label`) or literal text (`text`), never both. */
+export type NavText = { label: string; text?: never } | { text: string; label?: never }
+
+export type NavItem = NavItemBase & NavText
 
 export type NavSource = NavItem | (() => NavItem[])
 

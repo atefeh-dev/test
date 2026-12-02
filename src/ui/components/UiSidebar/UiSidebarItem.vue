@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, useAttrs, type Component } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
-import { UiVisuallyHidden } from '../UiVisuallyHidden'
 import { useCollapsed } from './context'
 
 const props = withDefaults(
@@ -10,9 +9,8 @@ const props = withDefaults(
     as?: string | Component
     variant?: 'product' | 'list' | 'nested' | 'profile' | 'account'
     tone?: 'default' | 'brand'
-    /** Visual state for a selected row or a static state preview. Hover also works through pointer input. */
+    /** Visual state for a selected row. */
     active?: boolean
-    hover?: boolean
     disabled?: boolean
     /** Icon color. The design uses both: the standard `sub` and the darker `strong`. */
     iconTone?: 'sub' | 'strong'
@@ -20,7 +18,7 @@ const props = withDefaults(
     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
     spread?: boolean
   }>(),
-  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, hover: false, disabled: false },
+  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, disabled: false },
 )
 
 const attrs = useAttrs()
@@ -50,14 +48,12 @@ const onClick = (event: MouseEvent) => {
         'ui-sidebar-item--icon-strong': iconTone === 'strong',
         'ui-sidebar-item--spread': spread,
         'ui-sidebar-item--collapsed': collapsed,
-        'ui-sidebar-item--preview-hover': hover,
         'ui-sidebar-item--disabled': disabled,
       },
     ]"
   >
     <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" /></slot>
-    <UiVisuallyHidden v-if="collapsed"><slot /></UiVisuallyHidden>
-    <span class="ui-sidebar-item__label" :aria-hidden="collapsed ? 'true' : undefined"><slot /></span>
+    <span class="ui-sidebar-item__label"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
     </span>
@@ -97,21 +93,20 @@ const onClick = (event: MouseEvent) => {
       outline-offset: -2px;
     }
 
-    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile),
-    &--preview-hover:not(.ui-sidebar-item--profile) {
+    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile) {
       background: var(--ui-color-bg-white);
-      color: #5c5c5c;
+      color: var(--ui-color-text-sub);
     }
 
     &[aria-current='page'] {
       background: var(--ui-color-bg-white);
-      color: #171717;
+      color: var(--ui-color-text-strong);
     }
 
     &--disabled,
     &:disabled,
     &[aria-disabled='true'] {
-      color: #d1d1d1;
+      color: var(--ui-color-text-disabled);
       cursor: not-allowed;
     }
 
@@ -193,8 +188,14 @@ const onClick = (event: MouseEvent) => {
 
     // Icon-only form inside the narrow rail.
     &--collapsed {
+      // Keep the row's leading edge and padding identical to the expanded rail.
+      // Centering a 28px row during collapse makes its icon travel across the rail.
       inline-size: 100%;
+      block-size: 28px;
       align-self: stretch;
+      justify-content: flex-start;
+      gap: var(--ui-space-6);
+      padding: var(--ui-space-4);
 
       .ui-sidebar-item__label {
         max-inline-size: 0;
@@ -211,13 +212,25 @@ const onClick = (event: MouseEvent) => {
         color 140ms ease;
     }
 
+    // List rows have their own padding; their leading icons keep the expanded-state x position.
     &--collapsed.ui-sidebar-item--list {
+      inline-size: 100%;
+      block-size: 24px;
       align-self: stretch;
       justify-content: flex-start;
+      gap: var(--ui-space-7);
+      padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) var(--ui-space-7);
     }
 
     &--collapsed.ui-sidebar-item--account {
       --_icon: var(--ui-color-icon-sub);
+
+      inline-size: 32px;
+      block-size: 32px;
+      align-self: center;
+      justify-content: flex-start;
+      gap: var(--ui-space-6);
+      padding: var(--ui-space-6);
 
       background: var(--ui-color-bg-white);
       box-shadow: inset 0 0 0 1px var(--ui-color-stroke-soft);

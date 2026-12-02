@@ -13,6 +13,7 @@ import {
   UiSidebarItem,
   UiSidebarSection,
   UiSidebarSwitcher,
+  UiSidebarToggle,
 } from '..'
 import avatar from './avatar.svg'
 import BrandFooter from './BrandFooter.vue'
@@ -47,7 +48,7 @@ const toggleCollapse = () => {
         <template #leading><img :src="tile" alt="" width="20" height="20" /></template>
       </UiSidebarSwitcher>
       <template v-if="mode !== 'administrator'" #actions>
-        <UiSidebarAction icon="sidebar-simple" label="Collapse sidebar" @click="toggleCollapse" />
+        <UiSidebarToggle label="Collapse sidebar" @click="toggleCollapse" />
       </template>
     </UiSidebarHeader>
 

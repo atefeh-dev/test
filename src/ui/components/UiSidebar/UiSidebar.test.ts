@@ -32,13 +32,13 @@ describe('UiSidebarItem', () => {
     expect(wrapper.find('.ui-sidebar-item__trailing').text()).toBe('New')
   })
 
-  it('keeps only an accessible name inside a collapsed sidebar', () => {
+  it('keeps its label as the one accessible name, and drops trailing content, when collapsed', () => {
     const wrapper = sidebar(true)
 
-    expect(wrapper.find('.ui-sidebar-item__label').exists()).toBe(false)
-    expect(wrapper.find('.ui-sidebar-item__trailing').exists()).toBe(false)
-    expect(wrapper.find('.ui-visually-hidden').text()).toBe('Settings')
     expect(wrapper.find('.ui-sidebar-item--collapsed').exists()).toBe(true)
+    expect(wrapper.findAll('.ui-sidebar-item__label')).toHaveLength(1)
+    expect(wrapper.find('a').text()).toBe('Settings')
+    expect(wrapper.find('.ui-sidebar-item__trailing').exists()).toBe(false)
   })
 })
 

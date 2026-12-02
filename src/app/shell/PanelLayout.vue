@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useNavigation, useProductName, type ResolvedNavItem } from '@/core/module'
+import { navCaption, useNavigation, useProductName, type ResolvedNavItem } from '@/core/module'
 import { useSettingsStore } from '@/core/settings/store'
-import { UiAppLayout, UiPageNavigation, UiSidebarLayout } from '@/ui'
+import { UiAppLayout, UiPageNavigation, UiSidebarLayout, type UiPageNavigationCrumb } from '@/ui'
 import AdminPanel from './AdminPanel.vue'
 import AppSidebar from './AppSidebar.vue'
 import { useActiveNavigation } from './useActiveNavigation'
@@ -17,7 +17,8 @@ const main = useNavigation('main')
 const admin = useNavigation('admin')
 const account = useNavigation('account')
 
-const activeId = useActiveNavigation([main, admin, account])
+const activeItem = useActiveNavigation([main, admin, account])
+const activeId = computed(() => activeItem.value?.id ?? null)
 
 // Management is one entry in the footer that leads to the first admin page; the admin pages
 // themselves are listed in the submenu once the user is inside them.
@@ -30,64 +31,62 @@ const management = computed<ResolvedNavItem[]>(() => {
 const footer = computed(() => [...management.value, ...account.value])
 // Inside the admin pages the rail is collapsed and Management is the entry that covers them.
 const railActiveId = computed(() => (inAdmin.value ? MANAGEMENT : activeId.value))
-const activeItem = computed(() =>
-  [...main.value, ...admin.value, ...account.value].find((item) => item.id === activeId.value),
-)
-const pageNavigationItems = computed(() => {
+const pageNavigationItems = computed<UiPageNavigationCrumb[]>(() => {
   const item = activeItem.value
-  const label = item?.text ?? (item?.label ? t(item.label) : t('page.home'))
-  const page = { label, icon: item?.icon ?? 'squares-four', current: true as const }
+  const label = item ? navCaption(item, t) : t('page.home')
+  const page = { label, icon: item?.icon ?? 'squares-four', current: true }
 
   if (inAdmin.value)
     return [
-      { label: t('nav.administration'), icon: 'gear' as const },
-      { label: t('nav.management'), icon: 'squares-four' as const },
+      { label: t('nav.administration'), icon: 'gear' },
+      { label: t('nav.management'), icon: 'squares-four' },
       page,
     ]
 
-  if (item?.id.startsWith('record.'))
-    return [
-      { label: productName.value, icon: 'building-office' as const },
-      { label: t('nav.records'), icon: 'database' as const },
-      page,
-    ]
+  // The page's section comes from the module that contributed the item; the shell names none.
+  const group = item?.group ? [{ label: t(item.group.label), icon: item.group.icon }] : []
 
-  return [{ label: productName.value, icon: 'building-office' as const }, page]
+  return [{ label: productName.value, icon: 'building-office' }, ...group, page]
 })
+
+const sidebar = ref<InstanceType<typeof AppSidebar>>()
+const pageNavigation = ref<InstanceType<typeof UiPageNavigation>>()
+
+// The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
+async function setSidebarCollapsed(collapsed: boolean) {
+  settings.sidebarCollapsed = collapsed
+  await nextTick()
+  ;(collapsed ? pageNavigation : sidebar).value?.focusToggle()
+}
 </script>
 
 <template>
   <UiAppLayout>
     <template #sidebar>
       <UiSidebarLayout v-if="inAdmin">
-        <AppSidebar
-          :main="main"
-          :footer="footer"
-          :active-id="railActiveId"
-          monochrome-when-collapsed
-          :collapsible="false"
-          collapsed
-        />
-        <Transition name="ui-admin-sidebar-panel">
+        <AppSidebar :main="main" :footer="footer" :active-id="railActiveId" rail />
+        <Transition name="ui-sidebar-panel">
           <AdminPanel :items="admin" :active-id="activeId" />
         </Transition>
       </UiSidebarLayout>
       <AppSidebar
         v-else
+        ref="sidebar"
         :main="main"
         :footer="footer"
         :active-id="activeId"
         :collapsed="settings.sidebarCollapsed"
-        @toggle="settings.sidebarCollapsed = !settings.sidebarCollapsed"
+        @toggle="setSidebarCollapsed(!settings.sidebarCollapsed)"
       />
     </template>
 
     <UiPageNavigation
+      ref="pageNavigation"
       :items="pageNavigationItems"
       :collapsed="!inAdmin && settings.sidebarCollapsed"
       :expand-label="t('nav.expand_sidebar')"
       :label="t('nav.page_navigation')"
-      @toggle="settings.sidebarCollapsed = false"
+      @toggle="setSidebarCollapsed(false)"
     />
 
     <RouterView v-slot="{ Component, route }">
@@ -95,34 +94,3 @@ const pageNavigationItems = computed(() => {
     </RouterView>
   </UiAppLayout>
 </template>
-
-<style lang="scss">
-@layer ui.components {
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-enter-active,
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-leave-active {
-    overflow: clip;
-    transition:
-      inline-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 160ms ease-out;
-  }
-
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-enter-from,
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-leave-to {
-    inline-size: 0;
-    opacity: 0;
-  }
-
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-enter-to,
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-leave-from {
-    inline-size: var(--ui-layout-submenu-width);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-enter-active,
-  .ui-sidebar-layout > .ui-sidebar-panel.ui-admin-sidebar-panel-leave-active {
-    transition-duration: 0.01ms;
-  }
-}
-</style>

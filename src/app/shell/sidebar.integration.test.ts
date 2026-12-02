@@ -143,7 +143,7 @@ describe('the sidebar for a regular user in Doclast', () => {
     await until(() => document.querySelector('.ui-sidebar--collapsed'))
 
     expect(texts('.ui-sidebar__menu nav a')).toEqual(names)
-    expect(document.querySelector('.ui-sidebar__menu nav a .ui-sidebar-item__label')).toBeNull()
+    expect(document.querySelector('.ui-sidebar__menu nav a.ui-sidebar-item--collapsed')).not.toBeNull()
     expect(button(en.nav.collapse_sidebar)).toBeNull()
     expect(JSON.parse(localStorage.getItem('app.settings')!).sidebarCollapsed).toBe(true)
 

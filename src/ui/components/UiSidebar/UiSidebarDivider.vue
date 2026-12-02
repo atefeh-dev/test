@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useCollapsed } from './context'
 
 const props = withDefaults(defineProps<{ height?: 4 | 8 }>(), { height: 8 })
-const dividerHeight = computed(() => props.height)
+const collapsed = useCollapsed()
 
 // The 1px line sits at the vertical middle of the frame, on a pixel boundary.
-const y = computed(() => (dividerHeight.value === 8 ? 3.5 : 2))
+const y = computed(() => (props.height === 8 ? 3.5 : 2))
 </script>
 
 <template>
   <svg
     class="ui-sidebar-divider"
+    :class="{ 'ui-sidebar-divider--collapsed': collapsed }"
     width="100%"
-    :height="dividerHeight"
+    :height="height"
     aria-hidden="true"
     focusable="false"
   >
@@ -32,6 +34,12 @@ const y = computed(() => (dividerHeight.value === 8 ? 3.5 : 2))
 
     line {
       stroke: var(--ui-color-stroke-soft);
+    }
+
+    &--collapsed {
+      inline-size: 31px;
+      block-size: 8px;
+      margin-inline: auto;
     }
   }
 

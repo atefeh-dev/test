@@ -1,12 +1,22 @@
 <script setup lang="ts">
+import { useCollapsed } from './context'
+
 withDefaults(defineProps<{ variant?: 'items' | 'lists' | 'account'; as?: string }>(), {
   variant: 'items',
   as: 'div',
 })
+const collapsed = useCollapsed()
 </script>
 
 <template>
-  <component :is="as" :class="['ui-sidebar-section', `ui-sidebar-section--${variant}`]">
+  <component
+    :is="as"
+    :class="[
+      'ui-sidebar-section',
+      `ui-sidebar-section--${variant}`,
+      { 'ui-sidebar-section--collapsed': collapsed },
+    ]"
+  >
     <slot />
   </component>
 </template>
@@ -31,6 +41,10 @@ withDefaults(defineProps<{ variant?: 'items' | 'lists' | 'account'; as?: string 
     // Entries pinned to the bottom of the rail (the account), with no inset around them.
     &--account {
       gap: var(--ui-space-4);
+    }
+
+    &--collapsed {
+      align-items: center;
     }
   }
 }

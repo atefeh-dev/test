@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import type { ResolvedNavItem } from '@/core/module'
@@ -7,26 +7,26 @@ import { useProductName } from '@/core/module'
 import { AppRoute } from '@/core/router/names'
 import {
   UiSidebar,
-  UiSidebarAction,
   UiSidebarDivider,
   UiSidebarHeader,
   UiSidebarItem,
   UiSidebarSection,
+  UiSidebarToggle,
 } from '@/ui'
 import NavEntry from './NavEntry.vue'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     main: ResolvedNavItem[]
     /** Entries pinned to the bottom: management and the account. */
     footer: ResolvedNavItem[]
     activeId: string | null
+    /** The user's choice, saved in the settings. */
     collapsed?: boolean
-    monochromeWhenCollapsed?: boolean
-    /** Offers the buttons that collapse and expand the sidebar. */
-    collapsible?: boolean
+    /** The icon-only rail beside the submenu: always collapsed, with nothing to toggle. */
+    rail?: boolean
   }>(),
-  { collapsed: false, monochromeWhenCollapsed: false, collapsible: true },
+  { collapsed: false, rail: false },
 )
 
 const emit = defineEmits<{ toggle: [] }>()
@@ -34,32 +34,15 @@ const emit = defineEmits<{ toggle: [] }>()
 const { t } = useI18n()
 const product = useProductName()
 
-// The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
-const collapseButton = ref<InstanceType<typeof UiSidebarAction>>()
+const collapseButton = ref<InstanceType<typeof UiSidebarToggle>>()
 
-watch(
-  () => props.collapsed,
-  async (collapsed) => {
-    if (!collapsed) {
-      await nextTick()
-      collapseButton.value?.$el.focus()
-    }
-  },
-)
-
-async function toggle() {
-  emit('toggle')
-  await nextTick()
-  if (!props.collapsed) collapseButton.value?.$el.focus()
-}
+// The collapse button leaves the page when the sidebar collapses and returns when it expands;
+// whoever owns that state hands focus to it (see PanelLayout).
+defineExpose({ focusToggle: () => collapseButton.value?.$el.focus() })
 </script>
 
 <template>
-  <UiSidebar
-    :label="product"
-    :collapsed="collapsed"
-    :monochrome-when-collapsed="monochromeWhenCollapsed"
-  >
+  <UiSidebar :label="product" :collapsed="rail || collapsed">
     <UiSidebarHeader>
       <UiSidebarItem
         :as="RouterLink"
@@ -69,12 +52,11 @@ async function toggle() {
       >
         {{ product }}
       </UiSidebarItem>
-      <template v-if="collapsible" #actions>
-        <UiSidebarAction
+      <template v-if="!rail" #actions>
+        <UiSidebarToggle
           ref="collapseButton"
-          icon="sidebar-simple"
           :label="t('nav.collapse_sidebar')"
-          @click="toggle"
+          @click="emit('toggle')"
         />
       </template>
     </UiSidebarHeader>

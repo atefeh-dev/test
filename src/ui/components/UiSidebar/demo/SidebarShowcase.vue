@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { UiAppLayout } from '../../UiAppLayout'
 import {
-  UiAppLayout,
   UiPageNavigation,
   type UiPageNavigationAction,
   type UiPageNavigationCrumb,
-} from '@/ui'
+} from '../../UiPageNavigation'
 import SidebarRail from './SidebarRail.vue'
 import type { Mode } from './data'
 import tile from './workspace-tile.svg'
@@ -50,6 +50,7 @@ const toggle = () => {
         :actions="actions"
         :collapsed="collapsed"
         label="Page navigation"
+        expand-label="Expand sidebar"
         @toggle="toggle"
       />
       <div class="sidebar-showcase__page" aria-hidden="true" />

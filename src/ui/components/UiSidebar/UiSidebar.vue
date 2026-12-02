@@ -78,71 +78,11 @@ provide(
       gap: var(--ui-space-14);
     }
 
-    // The Figma collapsed rail keeps 14px padding, leaving a 32px content column.
+    // The Figma collapsed rail keeps the 14px padding, leaving a 32px content column.
     &--collapsed {
       inline-size: var(--ui-layout-sidebar-width-collapsed);
-      padding: var(--ui-space-14);
       // Collapse eases out quickly, then settles gently. Expand keeps the established timing.
       transition: inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1);
-
-      .ui-sidebar-header {
-        justify-content: center;
-        padding: var(--ui-space-6) 0;
-      }
-
-      .ui-sidebar-switcher {
-        margin-inline: auto;
-      }
-
-      .ui-sidebar-section {
-        align-items: center;
-      }
-
-      .ui-sidebar-item--collapsed {
-        // Keep the row's leading edge and padding identical to the expanded rail.
-        // Centering a 28px row during collapse makes its icon travel across the rail.
-        inline-size: 100%;
-        block-size: 28px;
-        align-self: stretch;
-        justify-content: flex-start;
-        gap: var(--ui-space-6);
-        padding: var(--ui-space-4);
-      }
-
-      // List rows (Pinned, Binders, Financials) have their own stretch rule; reset it
-      // to the content column so their leading icons keep their expanded-state x position.
-      .ui-sidebar-item--collapsed.ui-sidebar-item--list {
-        inline-size: 100%;
-        block-size: 24px;
-        align-self: stretch;
-        justify-content: flex-start;
-        gap: var(--ui-space-7);
-        padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) var(--ui-space-7);
-      }
-
-      .ui-sidebar-item--collapsed.ui-sidebar-item--account {
-        inline-size: 32px;
-        block-size: 32px;
-        align-self: center;
-        justify-content: flex-start;
-        gap: var(--ui-space-6);
-        padding: var(--ui-space-6);
-      }
-
-      .ui-sidebar-group {
-        inline-size: 100%;
-      }
-
-      .ui-sidebar-divider {
-        inline-size: 31px;
-        block-size: 8px;
-        margin-inline: auto;
-      }
-    }
-
-    // The expand button is the footer's only action: it sits centered in the narrow rail.
-    &--collapsed &__footer > .ui-sidebar-action {
-      align-self: center;
     }
 
     // Administrator references use grayscale avatars and workspace tiles in the narrow rail.

@@ -66,7 +66,7 @@ A module can declare a new area with `areas: { name: { parent: 'panel', path: 'â
 
 ## Navigation
 
-A navigation item has an `id`, a placement (`main`, `admin` or `account`), an `icon` (a name from the `UiIcon` registry: the collapsed sidebar shows nothing else) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order` and a `visible` predicate.
+A navigation item has an `id`, a placement (`main`, `admin` or `account`), an `icon` (a name from the `UiIcon` registry: the collapsed sidebar shows nothing else) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order`, a `visible` predicate and a `group` (`{ label, icon }`, the section the page belongs to, which the page navigation shows between the product and the page; the shell never infers it from ids).
 
 ```ts
 navigation: [

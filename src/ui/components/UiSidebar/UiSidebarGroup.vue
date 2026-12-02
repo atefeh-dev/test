@@ -36,12 +36,7 @@ const toggle = () => {
         <slot name="actions" />
       </div>
     </div>
-    <div
-      v-if="open && !collapsed"
-      :id="bodyId"
-      class="ui-sidebar-group__body"
-      :class="{ 'ui-sidebar-group__body--collapsed': collapsed }"
-    >
+    <div v-if="open && !collapsed" :id="bodyId" class="ui-sidebar-group__body">
       <slot />
     </div>
   </div>
@@ -61,6 +56,10 @@ const toggle = () => {
     overflow: clip;
     border-radius: var(--ui-radius-8);
     color: var(--ui-color-icon-soft);
+
+    &--collapsed {
+      inline-size: 100%;
+    }
 
     &__header {
       display: flex;
@@ -106,10 +105,6 @@ const toggle = () => {
       flex-direction: column;
       gap: var(--ui-space-2);
       padding-inline-start: var(--ui-space-24);
-
-      &--collapsed {
-        visibility: hidden;
-      }
     }
   }
 }

@@ -9,7 +9,11 @@ const collapsed = useCollapsed()
 </script>
 
 <template>
-  <button type="button" class="ui-sidebar-switcher">
+  <button
+    type="button"
+    class="ui-sidebar-switcher"
+    :class="{ 'ui-sidebar-switcher--collapsed': collapsed }"
+  >
     <span class="ui-sidebar-switcher__leading"><slot name="leading" /></span>
     <UiVisuallyHidden v-if="collapsed">{{ label }}</UiVisuallyHidden>
     <template v-else>
@@ -57,6 +61,10 @@ const collapsed = useCollapsed()
 
     &__label {
       white-space: nowrap;
+    }
+
+    &--collapsed {
+      margin-inline: auto;
     }
   }
 }

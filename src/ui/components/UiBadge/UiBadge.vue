@@ -74,8 +74,8 @@ withDefaults(
       padding-inline: var(--ui-space-6);
       border-radius: var(--ui-radius-full);
       background: var(--ui-color-bg-white);
-      color: var(--ui-color-text-disabled, #d1d1d1);
-      box-shadow: inset 0 0 0 1px var(--ui-color-text-disabled, #d1d1d1);
+      color: var(--ui-color-text-disabled);
+      box-shadow: inset 0 0 0 1px var(--ui-color-text-disabled);
       @include typography.text('subheading-2x-small');
     }
   }

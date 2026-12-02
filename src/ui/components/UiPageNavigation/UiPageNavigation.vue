@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
+import { UiSidebarToggle } from '../UiSidebar'
 
 export type UiPageNavigationCrumb = {
   label: string
@@ -14,28 +16,32 @@ const props = withDefaults(
     items: UiPageNavigationCrumb[]
     actions?: UiPageNavigationAction[]
     collapsed?: boolean
-    expandLabel?: string
-    label?: string
+    /** Accessible name of the button that expands the sidebar. */
+    expandLabel: string
+    /** Accessible name of the landmark. */
+    label: string
   }>(),
-  { actions: () => [], collapsed: false, expandLabel: 'Expand sidebar', label: 'Page navigation' },
+  { actions: () => [], collapsed: false },
 )
 
 const emit = defineEmits<{ toggle: []; action: [id: string] }>()
+
+const toggleButton = ref<InstanceType<typeof UiSidebarToggle>>()
+
+// The expand button only exists while collapsed, so whoever collapses the sidebar hands focus to it.
+defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
 </script>
 
 <template>
   <nav class="ui-page-navigation" :aria-label="props.label">
-    <button
+    <UiSidebarToggle
       v-if="collapsed"
+      ref="toggleButton"
       class="ui-page-navigation__toggle"
-      type="button"
-      :aria-label="props.expandLabel"
+      :label="props.expandLabel"
       aria-expanded="false"
       @click="emit('toggle')"
-    >
-      <UiIcon class="ui-page-navigation__toggle-icon ui-page-navigation__toggle-icon--regular" name="sidebar-simple" :size="20" />
-      <UiIcon class="ui-page-navigation__toggle-icon ui-page-navigation__toggle-icon--fill" name="sidebar-simple" :size="20" weight="fill" />
-    </button>
+    />
 
     <ol class="ui-page-navigation__breadcrumbs">
       <li v-for="(item, index) in items" :key="`${item.label}-${index}`" class="ui-page-navigation__crumb">
@@ -84,45 +90,14 @@ const emit = defineEmits<{ toggle: []; action: [id: string] }>()
     border-block-end: 1px solid var(--ui-color-stroke-soft);
     background: var(--ui-color-bg-white);
 
-    &__toggle {
-      display: grid;
-      flex: none;
-      place-items: center;
+    // Here the toggle is a 32px box in the bar, a little further from the edge.
+    .ui-page-navigation__toggle {
       inline-size: 32px;
       block-size: 32px;
       margin-inline-start: calc(-1 * var(--ui-space-4));
       margin-inline-end: var(--ui-space-6);
-      padding: 0;
-      border: 0;
       border-radius: var(--ui-radius-8);
-      background: transparent;
       color: var(--ui-color-icon-strong);
-      cursor: pointer;
-
-      &:hover,
-      &:focus-visible {
-        .ui-page-navigation__toggle-icon--regular {
-          opacity: 0;
-        }
-
-        .ui-page-navigation__toggle-icon--fill {
-          opacity: 1;
-        }
-      }
-
-      &-icon {
-        grid-area: 1 / 1;
-        transition: opacity 120ms ease-out;
-      }
-
-      &-icon--fill {
-        opacity: 0;
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
-      }
     }
 
     &__breadcrumbs {
@@ -216,14 +191,6 @@ const emit = defineEmits<{ toggle: []; action: [id: string] }>()
       &:focus-visible {
         outline: 2px solid var(--ui-color-focus-ring);
         outline-offset: 2px;
-      }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ui-page-navigation__toggle {
-      &-icon {
-        transition-duration: 0.01ms;
       }
     }
   }

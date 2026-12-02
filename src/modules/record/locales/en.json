@@ -11,6 +11,7 @@
       "title": "No record of this type created yet",
       "desc": "Here you can manage every record you create and of course we’ll take care of them.",
       "button": "Create your first record"
-    }
+    },
+    "group": "Records"
   }
 }

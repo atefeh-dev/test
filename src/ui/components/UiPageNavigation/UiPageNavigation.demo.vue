@@ -24,9 +24,23 @@ const actions: UiPageNavigationAction[] = [
     <UiPageNavigation
       :items="items"
       :actions="actions"
+      label="Page navigation"
+      expand-label="Expand sidebar"
     />
-    <UiPageNavigation :items="items" :collapsed="true" class="page-navigation-demo__collapsed" />
-    <UiPageNavigation :items="adminItems" :actions="actions" class="page-navigation-demo__admin" />
+    <UiPageNavigation
+      :items="items"
+      :collapsed="true"
+      label="Page navigation"
+      expand-label="Expand sidebar"
+      class="page-navigation-demo__collapsed"
+    />
+    <UiPageNavigation
+      :items="adminItems"
+      :actions="actions"
+      label="Page navigation"
+      expand-label="Expand sidebar"
+      class="page-navigation-demo__admin"
+    />
     <p>Page content</p>
   </div>
 </template>

@@ -1,0 +1,632 @@
+diff --git a/docs/modules.md b/docs/modules.md
+index ef96a99..eb569ed 100644
+--- a/docs/modules.md
++++ b/docs/modules.md
+@@ -66,7 +66,7 @@ A module can declare a new area with `areas: { name: { parent: 'panel', path: '
+ 
+ ## Navigation
+ 
+-A navigation item has an `id`, a placement (`main`, `admin` or `account`), an `icon` (a name from the `UiIcon` registry: the collapsed sidebar shows nothing else) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order` and a `visible` predicate.
++A navigation item has an `id`, a placement (`main`, `admin` or `account`), an `icon` (a name from the `UiIcon` registry: the collapsed sidebar shows nothing else) and either a `label` (translation key) or literal `text`. It can have a `to` function (return `null` to hide the item), an `action`, an `order`, a `visible` predicate and a `group` (`{ label, icon }`, the section the page belongs to, which the page navigation shows between the product and the page; the shell never infers it from ids).
+ 
+ ```ts
+ navigation: [
+diff --git a/docs/ui-integration.md b/docs/ui-integration.md
+index fef11fb..b623e3e 100644
+--- a/docs/ui-integration.md
++++ b/docs/ui-integration.md
+@@ -87,7 +87,7 @@ The panel layout (`src/app/shell/PanelLayout.vue`) composes the page from contri
+ 
+ There is one sidebar in the codebase: the `UiSidebar` family in `src/ui/components/UiSidebar`. Its parts (header, item, group, section, panel, …) take slots and plain props, know no module and no router, and are public through `@/ui`.
+ 
+-- **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays as visually hidden text). A caller never repeats that condition on a part.
++- **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays in the DOM, collapsed to no width, so it remains the accessible name). A caller never repeats that condition on a part.
+ - **Links.** `UiSidebarItem` renders an `a` when it has an `href`, else a `button`. Pass `as` (for example the resolved `RouterLink`) for router links, so `ui` does not import vue-router.
+ - **Icons** come from the `UiIcon` registry, which also decides which glyphs mirror in right-to-left.
+ - **Widths** (272 px expanded, 80 px collapsed, 264 px submenu) are layout tokens taken from the Figma grid, read by the parts. They are not repeated in any component.
+diff --git a/src/app/shell/AppSidebar.vue b/src/app/shell/AppSidebar.vue
+index 1114ad7..5427d75 100644
+--- a/src/app/shell/AppSidebar.vue
++++ b/src/app/shell/AppSidebar.vue
+@@ -1,5 +1,5 @@
+ <script setup lang="ts">
+-import { nextTick, ref, watch } from 'vue'
++import { ref } from 'vue'
+ import { useI18n } from 'vue-i18n'
+ import { RouterLink } from 'vue-router'
+ import type { ResolvedNavItem } from '@/core/module'
+@@ -15,7 +15,7 @@ import {
+ } from '@/ui'
+ import NavEntry from './NavEntry.vue'
+ 
+-const props = withDefaults(
++withDefaults(
+   defineProps<{
+     main: ResolvedNavItem[]
+     /** Entries pinned to the bottom: management and the account. */
+@@ -34,24 +34,11 @@ const emit = defineEmits<{ toggle: [] }>()
+ const { t } = useI18n()
+ const product = useProductName()
+ 
+-// The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
+ const collapseButton = ref<InstanceType<typeof UiSidebarAction>>()
+ 
+-watch(
+-  () => props.collapsed,
+-  async (collapsed) => {
+-    if (!collapsed) {
+-      await nextTick()
+-      collapseButton.value?.$el.focus()
+-    }
+-  },
+-)
+-
+-async function toggle() {
+-  emit('toggle')
+-  await nextTick()
+-  if (!props.collapsed) collapseButton.value?.$el.focus()
+-}
++// The collapse button leaves the page when the sidebar collapses and returns when it expands;
++// whoever owns that state hands focus to it (see PanelLayout).
++defineExpose({ focusToggle: () => collapseButton.value?.$el.focus() })
+ </script>
+ 
+ <template>
+@@ -74,7 +61,7 @@ async function toggle() {
+           ref="collapseButton"
+           icon="sidebar-simple"
+           :label="t('nav.collapse_sidebar')"
+-          @click="toggle"
++          @click="emit('toggle')"
+         />
+       </template>
+     </UiSidebarHeader>
+diff --git a/src/app/shell/PanelLayout.test.ts b/src/app/shell/PanelLayout.test.ts
+index 6ebec3d..0a6b142 100644
+--- a/src/app/shell/PanelLayout.test.ts
++++ b/src/app/shell/PanelLayout.test.ts
+@@ -26,6 +26,10 @@ const navigation = createNavigation([
+     navigation: [
+       item('dashboard', 'Dashboard', { to: () => ({ path: '/w/acme' }) }),
+       item('documents', 'Documents', { to: () => ({ path: '/w/acme/documents' }) }),
++      item('people', 'People', {
++        to: () => ({ path: '/w/acme/people' }),
++        group: { label: 'nav.account', icon: 'database' },
++      }),
+       item('lists', 'Master Lists', { placement: 'admin', to: () => ({ path: '/admin/lists' }) }),
+       item('sign-out', 'Sign out', { placement: 'account', action: signOut }),
+     ],
+@@ -76,6 +80,16 @@ describe('PanelLayout', () => {
+     expect(named(wrapper, 'Dashboard')?.attributes('aria-current')).toBeUndefined()
+   })
+ 
++  it('builds the page navigation from the item and the group its module gave it', async () => {
++    const plain = await mountAt('/w/acme/documents')
++
++    expect(plain.find('.ui-page-navigation').text()).toBe('Doclast/Documents')
++
++    const grouped = await mountAt('/w/acme/people')
++
++    expect(grouped.find('.ui-page-navigation').text()).toBe('Doclast/Account/People')
++  })
++
+   it('renders the page inside the grid and runs account actions', async () => {
+     const wrapper = await mountAt('/w/acme')
+ 
+diff --git a/src/app/shell/PanelLayout.vue b/src/app/shell/PanelLayout.vue
+index 94dc1b7..6bf4358 100644
+--- a/src/app/shell/PanelLayout.vue
++++ b/src/app/shell/PanelLayout.vue
+@@ -1,9 +1,9 @@
+ <script setup lang="ts">
+-import { computed } from 'vue'
++import { computed, nextTick, ref } from 'vue'
+ import { useI18n } from 'vue-i18n'
+ import { useNavigation, useProductName, type ResolvedNavItem } from '@/core/module'
+ import { useSettingsStore } from '@/core/settings/store'
+-import { UiAppLayout, UiPageNavigation, UiSidebarLayout } from '@/ui'
++import { UiAppLayout, UiPageNavigation, UiSidebarLayout, type UiPageNavigationCrumb } from '@/ui'
+ import AdminPanel from './AdminPanel.vue'
+ import AppSidebar from './AppSidebar.vue'
+ import { useActiveNavigation } from './useActiveNavigation'
+@@ -17,7 +17,8 @@ const main = useNavigation('main')
+ const admin = useNavigation('admin')
+ const account = useNavigation('account')
+ 
+-const activeId = useActiveNavigation([main, admin, account])
++const activeItem = useActiveNavigation([main, admin, account])
++const activeId = computed(() => activeItem.value?.id ?? null)
+ 
+ // Management is one entry in the footer that leads to the first admin page; the admin pages
+ // themselves are listed in the submenu once the user is inside them.
+@@ -30,30 +31,33 @@ const management = computed<ResolvedNavItem[]>(() => {
+ const footer = computed(() => [...management.value, ...account.value])
+ // Inside the admin pages the rail is collapsed and Management is the entry that covers them.
+ const railActiveId = computed(() => (inAdmin.value ? MANAGEMENT : activeId.value))
+-const activeItem = computed(() =>
+-  [...main.value, ...admin.value, ...account.value].find((item) => item.id === activeId.value),
+-)
+-const pageNavigationItems = computed(() => {
++const pageNavigationItems = computed<UiPageNavigationCrumb[]>(() => {
+   const item = activeItem.value
+   const label = item?.text ?? (item?.label ? t(item.label) : t('page.home'))
+-  const page = { label, icon: item?.icon ?? 'squares-four', current: true as const }
++  const page = { label, icon: item?.icon ?? 'squares-four', current: true }
+ 
+   if (inAdmin.value)
+     return [
+-      { label: t('nav.administration'), icon: 'gear' as const },
+-      { label: t('nav.management'), icon: 'squares-four' as const },
++      { label: t('nav.administration'), icon: 'gear' },
++      { label: t('nav.management'), icon: 'squares-four' },
+       page,
+     ]
+ 
+-  if (item?.id.startsWith('record.'))
+-    return [
+-      { label: productName.value, icon: 'building-office' as const },
+-      { label: t('nav.records'), icon: 'database' as const },
+-      page,
+-    ]
++  // The page's section comes from the module that contributed the item; the shell names none.
++  const group = item?.group ? [{ label: t(item.group.label), icon: item.group.icon }] : []
+ 
+-  return [{ label: productName.value, icon: 'building-office' as const }, page]
++  return [{ label: productName.value, icon: 'building-office' }, ...group, page]
+ })
++
++const sidebar = ref<InstanceType<typeof AppSidebar>>()
++const pageNavigation = ref<InstanceType<typeof UiPageNavigation>>()
++
++// The button that was pressed leaves the page, so keyboard focus moves to the one that replaces it.
++async function setSidebarCollapsed(collapsed: boolean) {
++  settings.sidebarCollapsed = collapsed
++  await nextTick()
++  ;(collapsed ? pageNavigation : sidebar).value?.focusToggle()
++}
+ </script>
+ 
+ <template>
+@@ -74,20 +78,22 @@ const pageNavigationItems = computed(() => {
+       </UiSidebarLayout>
+       <AppSidebar
+         v-else
++        ref="sidebar"
+         :main="main"
+         :footer="footer"
+         :active-id="activeId"
+         :collapsed="settings.sidebarCollapsed"
+-        @toggle="settings.sidebarCollapsed = !settings.sidebarCollapsed"
++        @toggle="setSidebarCollapsed(!settings.sidebarCollapsed)"
+       />
+     </template>
+ 
+     <UiPageNavigation
++      ref="pageNavigation"
+       :items="pageNavigationItems"
+       :collapsed="!inAdmin && settings.sidebarCollapsed"
+       :expand-label="t('nav.expand_sidebar')"
+       :label="t('nav.page_navigation')"
+-      @toggle="settings.sidebarCollapsed = false"
++      @toggle="setSidebarCollapsed(false)"
+     />
+ 
+     <RouterView v-slot="{ Component, route }">
+diff --git a/src/app/shell/sidebar.integration.test.ts b/src/app/shell/sidebar.integration.test.ts
+index bcaa061..d465875 100644
+--- a/src/app/shell/sidebar.integration.test.ts
++++ b/src/app/shell/sidebar.integration.test.ts
+@@ -143,7 +143,7 @@ describe('the sidebar for a regular user in Doclast', () => {
+     await until(() => document.querySelector('.ui-sidebar--collapsed'))
+ 
+     expect(texts('.ui-sidebar__menu nav a')).toEqual(names)
+-    expect(document.querySelector('.ui-sidebar__menu nav a .ui-sidebar-item__label')).toBeNull()
++    expect(document.querySelector('.ui-sidebar__menu nav a.ui-sidebar-item--collapsed')).not.toBeNull()
+     expect(button(en.nav.collapse_sidebar)).toBeNull()
+     expect(JSON.parse(localStorage.getItem('app.settings')!).sidebarCollapsed).toBe(true)
+ 
+diff --git a/src/app/shell/useActiveNavigation.ts b/src/app/shell/useActiveNavigation.ts
+index 8c72a66..4e5b791 100644
+--- a/src/app/shell/useActiveNavigation.ts
++++ b/src/app/shell/useActiveNavigation.ts
+@@ -3,16 +3,16 @@ import { useRoute, useRouter } from 'vue-router'
+ import type { ResolvedNavItem } from '@/core/module'
+ 
+ /**
+- * The id of the item whose page the user is on. An item also covers the pages below it
+- * (a document opened from the documents list), and when several match, the most specific wins
+- * (the workspace dashboard is a prefix of every page in the workspace).
++ * The item whose page the user is on. An item also covers the pages below it (a document opened
++ * from the documents list), and when several match, the most specific wins (the workspace
++ * dashboard is a prefix of every page in the workspace).
+  */
+ export function useActiveNavigation(lists: Ref<ResolvedNavItem[]>[]) {
+   const route = useRoute()
+   const router = useRouter()
+ 
+   return computed(() => {
+-    let active: { id: string; length: number } | null = null
++    let active: { item: ResolvedNavItem; length: number } | null = null
+ 
+     for (const item of lists.flatMap((list) => list.value)) {
+       if (!item.to) continue
+@@ -20,10 +20,9 @@ export function useActiveNavigation(lists: Ref<ResolvedNavItem[]>[]) {
+       const path = router.resolve(item.to).path.replace(/\/$/, '')
+       const covers = route.path === path || route.path.startsWith(`${path}/`)
+ 
+-      if (covers && path.length >= (active?.length ?? 0))
+-        active = { id: item.id, length: path.length }
++      if (covers && path.length >= (active?.length ?? 0)) active = { item, length: path.length }
+     }
+ 
+-    return active?.id ?? null
++    return active?.item ?? null
+   })
+ }
+diff --git a/src/core/locales/en.json b/src/core/locales/en.json
+index aa62758..005dadf 100644
+--- a/src/core/locales/en.json
++++ b/src/core/locales/en.json
+@@ -43,7 +43,6 @@
+     "account": "Account",
+     "management": "Management",
+     "administration": "Administration",
+-    "records": "Records",
+     "page_navigation": "Page navigation",
+     "collapse_sidebar": "Collapse sidebar",
+     "expand_sidebar": "Expand sidebar"
+diff --git a/src/core/locales/fa.json b/src/core/locales/fa.json
+index 2c30a31..6c81b7d 100644
+--- a/src/core/locales/fa.json
++++ b/src/core/locales/fa.json
+@@ -43,7 +43,6 @@
+     "account": "حساب کاربری",
+     "management": "مدیریت",
+     "administration": "مدیریت سامانه",
+-    "records": "رکوردها",
+     "page_navigation": "پیمایش صفحه",
+     "collapse_sidebar": "بستن نوار کناری",
+     "expand_sidebar": "باز کردن نوار کناری"
+diff --git a/src/core/module/navigation.ts b/src/core/module/navigation.ts
+index 49fc578..51f0506 100644
+--- a/src/core/module/navigation.ts
++++ b/src/core/module/navigation.ts
+@@ -6,6 +6,7 @@ import type { ModuleDefinition, NavItem, NavPlacement } from './types'
+ export interface ResolvedNavItem {
+   id: string
+   icon: NavItem['icon']
++  group?: NavItem['group']
+   label?: string
+   text?: string
+   to?: RouteLocationRaw
+@@ -43,6 +44,7 @@ export function createNavigation(modules: readonly ModuleDefinition[]): Navigati
+             {
+               id: item.id,
+               icon: item.icon,
++              group: item.group,
+               label: item.label,
+               text: item.text,
+               to: to ?? undefined,
+diff --git a/src/core/module/types.ts b/src/core/module/types.ts
+index 3a7f9b5..f5600a7 100644
+--- a/src/core/module/types.ts
++++ b/src/core/module/types.ts
+@@ -22,6 +22,8 @@ interface NavItemBase {
+   placement: NavPlacement
+   /** Shown beside the label, and alone when the sidebar is collapsed. */
+   icon: IconName
++  /** The section the page belongs to; the page navigation shows it between the product and the page. */
++  group?: { label: string; icon: IconName }
+   order?: number
+   to?: () => RouteLocationRaw | null
+   action?: (context: { router: Router }) => void
+diff --git a/src/modules/record/index.ts b/src/modules/record/index.ts
+index 5e1794a..c6be04c 100644
+--- a/src/modules/record/index.ts
++++ b/src/modules/record/index.ts
+@@ -18,6 +18,7 @@ export default function record() {
+           text: list.name,
+           placement: 'main' as const,
+           icon: 'database' as const,
++          group: { label: 'record.group', icon: 'database' as const },
+           order: 50,
+           to: () => {
+             const workspace = useWorkspaceStore().selectedSlug
+diff --git a/src/modules/record/locales/en.json b/src/modules/record/locales/en.json
+index 0ed4222..e40a9db 100644
+--- a/src/modules/record/locales/en.json
++++ b/src/modules/record/locales/en.json
+@@ -11,6 +11,7 @@
+       "title": "No record of this type created yet",
+       "desc": "Here you can manage every record you create and of course we’ll take care of them.",
+       "button": "Create your first record"
+-    }
++    },
++    "group": "Records"
+   }
+ }
+diff --git a/src/modules/record/locales/fa.json b/src/modules/record/locales/fa.json
+index 0ba85a8..92e16dd 100644
+--- a/src/modules/record/locales/fa.json
++++ b/src/modules/record/locales/fa.json
+@@ -11,6 +11,7 @@
+       "title": "رکوردی تابحال ایجاد نشده است",
+       "desc": "در اینجا می توانید هر رکوردی را که ایجاد می کنید مدیریت کنید و البته ما از آن ها مراقبت خواهیم کرد .",
+       "button": "اولین رکورد خود را ایجاد کنید"
+-    }
++    },
++    "group": "رکوردها"
+   }
+ }
+diff --git a/src/ui/components/UiBadge/UiBadge.vue b/src/ui/components/UiBadge/UiBadge.vue
+index 53b7b65..b87bc20 100644
+--- a/src/ui/components/UiBadge/UiBadge.vue
++++ b/src/ui/components/UiBadge/UiBadge.vue
+@@ -74,8 +74,8 @@ withDefaults(
+       padding-inline: var(--ui-space-6);
+       border-radius: var(--ui-radius-full);
+       background: var(--ui-color-bg-white);
+-      color: var(--ui-color-text-disabled, #d1d1d1);
+-      box-shadow: inset 0 0 0 1px var(--ui-color-text-disabled, #d1d1d1);
++      color: var(--ui-color-text-disabled);
++      box-shadow: inset 0 0 0 1px var(--ui-color-text-disabled);
+       @include typography.text('subheading-2x-small');
+     }
+   }
+diff --git a/src/ui/components/UiPageNavigation/UiPageNavigation.test.ts b/src/ui/components/UiPageNavigation/UiPageNavigation.test.ts
+new file mode 100644
+index 0000000..4dad974
+--- /dev/null
++++ b/src/ui/components/UiPageNavigation/UiPageNavigation.test.ts
+@@ -0,0 +1,46 @@
++import { mount } from '@vue/test-utils'
++import { describe, expect, it } from 'vitest'
++import { UiPageNavigation } from '.'
++
++const items = [{ label: 'Doclast' }, { label: 'Records' }, { label: 'People' }]
++
++describe('UiPageNavigation', () => {
++  it('lists the crumbs and marks the last one as the current page', () => {
++    const wrapper = mount(UiPageNavigation, { props: { items } })
++    const current = wrapper.findAll('[aria-current="page"]')
++
++    expect(wrapper.findAll('li')).toHaveLength(3)
++    expect(current).toHaveLength(1)
++    expect(current[0]!.text()).toBe('People')
++  })
++
++  it('offers the expand button only while collapsed, and hands focus to it on request', async () => {
++    const wrapper = mount(UiPageNavigation, {
++      props: { items, collapsed: false, expandLabel: 'Expand' },
++      attachTo: document.body,
++    })
++
++    expect(wrapper.find('button[aria-label="Expand"]').exists()).toBe(false)
++
++    await wrapper.setProps({ collapsed: true })
++    const button = wrapper.get('button[aria-label="Expand"]')
++    ;(wrapper.vm as unknown as { focusToggle: () => void }).focusToggle()
++
++    expect(document.activeElement).toBe(button.element)
++
++    await button.trigger('click')
++
++    expect(wrapper.emitted('toggle')).toHaveLength(1)
++    wrapper.unmount()
++  })
++
++  it('emits the id of the action that was pressed', async () => {
++    const wrapper = mount(UiPageNavigation, {
++      props: { items, actions: [{ id: 'ask', label: 'Ask', icon: 'chat-text' }] },
++    })
++
++    await wrapper.get('.ui-page-navigation__action').trigger('click')
++
++    expect(wrapper.emitted('action')).toEqual([['ask']])
++  })
++})
+diff --git a/src/ui/components/UiPageNavigation/UiPageNavigation.vue b/src/ui/components/UiPageNavigation/UiPageNavigation.vue
+index e2a95e6..eff6116 100644
+--- a/src/ui/components/UiPageNavigation/UiPageNavigation.vue
++++ b/src/ui/components/UiPageNavigation/UiPageNavigation.vue
+@@ -1,4 +1,5 @@
+ <script setup lang="ts">
++import { ref } from 'vue'
+ import { UiIcon, type IconName } from '../UiIcon'
+ 
+ export type UiPageNavigationCrumb = {
+@@ -21,12 +22,18 @@ const props = withDefaults(
+ )
+ 
+ const emit = defineEmits<{ toggle: []; action: [id: string] }>()
++
++const toggleButton = ref<HTMLButtonElement>()
++
++// The expand button only exists while collapsed, so whoever collapses the sidebar hands focus to it.
++defineExpose({ focusToggle: () => toggleButton.value?.focus() })
+ </script>
+ 
+ <template>
+   <nav class="ui-page-navigation" :aria-label="props.label">
+     <button
+       v-if="collapsed"
++      ref="toggleButton"
+       class="ui-page-navigation__toggle"
+       type="button"
+       :aria-label="props.expandLabel"
+diff --git a/src/ui/components/UiSidebar/UiSidebar.test.ts b/src/ui/components/UiSidebar/UiSidebar.test.ts
+index 491f021..f7bb2d1 100644
+--- a/src/ui/components/UiSidebar/UiSidebar.test.ts
++++ b/src/ui/components/UiSidebar/UiSidebar.test.ts
+@@ -32,13 +32,13 @@ describe('UiSidebarItem', () => {
+     expect(wrapper.find('.ui-sidebar-item__trailing').text()).toBe('New')
+   })
+ 
+-  it('keeps only an accessible name inside a collapsed sidebar', () => {
++  it('keeps its label as the one accessible name, and drops trailing content, when collapsed', () => {
+     const wrapper = sidebar(true)
+ 
+-    expect(wrapper.find('.ui-sidebar-item__label').exists()).toBe(false)
+-    expect(wrapper.find('.ui-sidebar-item__trailing').exists()).toBe(false)
+-    expect(wrapper.find('.ui-visually-hidden').text()).toBe('Settings')
+     expect(wrapper.find('.ui-sidebar-item--collapsed').exists()).toBe(true)
++    expect(wrapper.findAll('.ui-sidebar-item__label')).toHaveLength(1)
++    expect(wrapper.find('a').text()).toBe('Settings')
++    expect(wrapper.find('.ui-sidebar-item__trailing').exists()).toBe(false)
+   })
+ })
+ 
+diff --git a/src/ui/components/UiSidebar/UiSidebarDivider.vue b/src/ui/components/UiSidebar/UiSidebarDivider.vue
+index 68f03ca..7d4683b 100644
+--- a/src/ui/components/UiSidebar/UiSidebarDivider.vue
++++ b/src/ui/components/UiSidebar/UiSidebarDivider.vue
+@@ -2,17 +2,16 @@
+ import { computed } from 'vue'
+ 
+ const props = withDefaults(defineProps<{ height?: 4 | 8 }>(), { height: 8 })
+-const dividerHeight = computed(() => props.height)
+ 
+ // The 1px line sits at the vertical middle of the frame, on a pixel boundary.
+-const y = computed(() => (dividerHeight.value === 8 ? 3.5 : 2))
++const y = computed(() => (props.height === 8 ? 3.5 : 2))
+ </script>
+ 
+ <template>
+   <svg
+     class="ui-sidebar-divider"
+     width="100%"
+-    :height="dividerHeight"
++    :height="height"
+     aria-hidden="true"
+     focusable="false"
+   >
+diff --git a/src/ui/components/UiSidebar/UiSidebarGroup.vue b/src/ui/components/UiSidebar/UiSidebarGroup.vue
+index a3a78be..30e6a10 100644
+--- a/src/ui/components/UiSidebar/UiSidebarGroup.vue
++++ b/src/ui/components/UiSidebar/UiSidebarGroup.vue
+@@ -15,7 +15,7 @@ const toggle = () => {
+ </script>
+ 
+ <template>
+-  <div class="ui-sidebar-group" :class="{ 'ui-sidebar-group--collapsed': collapsed }">
++  <div class="ui-sidebar-group">
+     <div class="ui-sidebar-group__header">
+       <button
+         type="button"
+@@ -36,12 +36,7 @@ const toggle = () => {
+         <slot name="actions" />
+       </div>
+     </div>
+-    <div
+-      v-if="open && !collapsed"
+-      :id="bodyId"
+-      class="ui-sidebar-group__body"
+-      :class="{ 'ui-sidebar-group__body--collapsed': collapsed }"
+-    >
++    <div v-if="open && !collapsed" :id="bodyId" class="ui-sidebar-group__body">
+       <slot />
+     </div>
+   </div>
+@@ -106,10 +101,6 @@ const toggle = () => {
+       flex-direction: column;
+       gap: var(--ui-space-2);
+       padding-inline-start: var(--ui-space-24);
+-
+-      &--collapsed {
+-        visibility: hidden;
+-      }
+     }
+   }
+ }
+diff --git a/src/ui/components/UiSidebar/UiSidebarItem.vue b/src/ui/components/UiSidebar/UiSidebarItem.vue
+index 808d31d..0d5f302 100644
+--- a/src/ui/components/UiSidebar/UiSidebarItem.vue
++++ b/src/ui/components/UiSidebar/UiSidebarItem.vue
+@@ -1,7 +1,6 @@
+ <script setup lang="ts">
+ import { computed, useAttrs, type Component } from 'vue'
+ import { UiIcon, type IconName } from '../UiIcon'
+-import { UiVisuallyHidden } from '../UiVisuallyHidden'
+ import { useCollapsed } from './context'
+ 
+ const props = withDefaults(
+@@ -10,9 +9,8 @@ const props = withDefaults(
+     as?: string | Component
+     variant?: 'product' | 'list' | 'nested' | 'profile' | 'account'
+     tone?: 'default' | 'brand'
+-    /** Visual state for a selected row or a static state preview. Hover also works through pointer input. */
++    /** Visual state for a selected row. */
+     active?: boolean
+-    hover?: boolean
+     disabled?: boolean
+     /** Icon color. The design uses both: the standard `sub` and the darker `strong`. */
+     iconTone?: 'sub' | 'strong'
+@@ -20,7 +18,7 @@ const props = withDefaults(
+     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
+     spread?: boolean
+   }>(),
+-  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, hover: false, disabled: false },
++  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, disabled: false },
+ )
+ 
+ const attrs = useAttrs()
+@@ -50,14 +48,12 @@ const onClick = (event: MouseEvent) => {
+         'ui-sidebar-item--icon-strong': iconTone === 'strong',
+         'ui-sidebar-item--spread': spread,
+         'ui-sidebar-item--collapsed': collapsed,
+-        'ui-sidebar-item--preview-hover': hover,
+         'ui-sidebar-item--disabled': disabled,
+       },
+     ]"
+   >
+     <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" /></slot>
+-    <UiVisuallyHidden v-if="collapsed"><slot /></UiVisuallyHidden>
+-    <span class="ui-sidebar-item__label" :aria-hidden="collapsed ? 'true' : undefined"><slot /></span>
++    <span class="ui-sidebar-item__label"><slot /></span>
+     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
+       <slot name="trailing" />
+     </span>
+@@ -97,21 +93,20 @@ const onClick = (event: MouseEvent) => {
+       outline-offset: -2px;
+     }
+ 
+-    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile),
+-    &--preview-hover:not(.ui-sidebar-item--profile) {
++    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile) {
+       background: var(--ui-color-bg-white);
+-      color: #5c5c5c;
++      color: var(--ui-color-text-sub);
+     }
+ 
+     &[aria-current='page'] {
+       background: var(--ui-color-bg-white);
+-      color: #171717;
++      color: var(--ui-color-text-strong);
+     }
+ 
+     &--disabled,
+     &:disabled,
+     &[aria-disabled='true'] {
+-      color: #d1d1d1;
++      color: var(--ui-color-text-disabled);
+       cursor: not-allowed;
+     }
+ 
+diff --git a/src/ui/components/UiSidebar/demo/SidebarShowcase.vue b/src/ui/components/UiSidebar/demo/SidebarShowcase.vue
+index 04694a1..a90b8a5 100644
+--- a/src/ui/components/UiSidebar/demo/SidebarShowcase.vue
++++ b/src/ui/components/UiSidebar/demo/SidebarShowcase.vue
+@@ -1,11 +1,11 @@
+ <script setup lang="ts">
+ import { ref, watch } from 'vue'
++import { UiAppLayout } from '../../UiAppLayout'
+ import {
+-  UiAppLayout,
+   UiPageNavigation,
+   type UiPageNavigationAction,
+   type UiPageNavigationCrumb,
+-} from '@/ui'
++} from '../../UiPageNavigation'
+ import SidebarRail from './SidebarRail.vue'
+ import type { Mode } from './data'
+ import tile from './workspace-tile.svg'

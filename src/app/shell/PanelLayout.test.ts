@@ -26,6 +26,10 @@ const navigation = createNavigation([
     navigation: [
       item('dashboard', 'Dashboard', { to: () => ({ path: '/w/acme' }) }),
       item('documents', 'Documents', { to: () => ({ path: '/w/acme/documents' }) }),
+      item('people', 'People', {
+        to: () => ({ path: '/w/acme/people' }),
+        group: { label: 'nav.account', icon: 'database' },
+      }),
       item('lists', 'Master Lists', { placement: 'admin', to: () => ({ path: '/admin/lists' }) }),
       item('sign-out', 'Sign out', { placement: 'account', action: signOut }),
     ],
@@ -74,6 +78,16 @@ describe('PanelLayout', () => {
 
     expect(named(wrapper, 'Documents')?.attributes('aria-current')).toBe('page')
     expect(named(wrapper, 'Dashboard')?.attributes('aria-current')).toBeUndefined()
+  })
+
+  it('builds the page navigation from the item and the group its module gave it', async () => {
+    const plain = await mountAt('/w/acme/documents')
+
+    expect(plain.find('.ui-page-navigation').text()).toBe('Doclast/Documents')
+
+    const grouped = await mountAt('/w/acme/people')
+
+    expect(grouped.find('.ui-page-navigation').text()).toBe('Doclast/Account/People')
   })
 
   it('renders the page inside the grid and runs account actions', async () => {
