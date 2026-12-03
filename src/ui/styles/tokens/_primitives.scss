@@ -16,11 +16,12 @@ $values: (
   'space-12': 12px,
   'space-14': 14px,
   'space-16': 16px,
+  'space-20': 20px,
   'space-24': 24px,
   'space-32': 32px,
   'space-48': 48px,
   // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
-  // submenu take from the page, so the columns are whatever is left (86 / 64 / 70 px at 1440).
+  // submenu take from the page, so the columns are whatever is left (70 px at 1440 with the expanded sidebar).
   'layout-columns': 12,
   'layout-gutter': var(--ui-space-24),
   'layout-safe-area': var(--ui-space-32),
@@ -28,6 +29,7 @@ $values: (
   'layout-sidebar-width-collapsed': 60px,
   'layout-submenu-width': 264px,
   'layout-app-banner-height': 44px,
+  'layout-page-navigation-height': 60px,
   // Radius
   'radius-4': 4px,
   'radius-6': 6px,

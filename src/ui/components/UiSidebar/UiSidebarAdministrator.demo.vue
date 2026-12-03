@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import SidebarShowcase from './demo/SidebarShowcase.vue'
+import AdministratorShowcase from './demo/AdministratorShowcase.vue'
 </script>
 
 <template>
-  <SidebarShowcase mode="administrator" />
+  <AdministratorShowcase />
 </template>

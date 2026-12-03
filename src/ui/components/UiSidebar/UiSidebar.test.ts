@@ -19,10 +19,13 @@ describe('UiSidebarItem', () => {
     const button = mount(UiSidebarItem, { slots: { default: 'B' } })
     const custom = mount(UiSidebarItem, { props: { as: 'div' }, slots: { default: 'C' } })
 
-    expect(link.element.tagName).toBe('A')
-    expect(button.element.tagName).toBe('BUTTON')
-    expect(button.attributes('type')).toBe('button')
-    expect(custom.element.tagName).toBe('DIV')
+    const item = (wrapper: typeof link) => wrapper.find('.ui-sidebar-item')
+
+    expect(item(link).element.tagName).toBe('A')
+    expect(item(link).attributes('href')).toBe('#a')
+    expect(item(button).element.tagName).toBe('BUTTON')
+    expect(item(button).attributes('type')).toBe('button')
+    expect(item(custom).element.tagName).toBe('DIV')
   })
 
   it('shows its label and trailing content outside a collapsed sidebar', () => {

@@ -16,9 +16,11 @@ import avatar from './avatar.svg'
 import SidebarProfile from './SidebarProfile.vue'
 import { MODES, PRODUCT_ITEMS, RECORDS, STRONG_ICONS, type Mode } from './data'
 
-const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean }>(), {
+const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean; managementActive?: boolean }>(), {
   collapsed: false,
+  managementActive: false,
 })
+const emit = defineEmits<{ management: [] }>()
 
 const isCollapsed = computed(() => props.collapsed)
 const rank = (mode: Mode) => MODES.indexOf(mode)
@@ -34,7 +36,7 @@ const records = ref(true)
     :collapsed="isCollapsed"
     :monochrome-when-collapsed="mode === 'administrator'"
   >
-    <UiSidebarSection>
+    <UiSidebarSection variant="primary">
       <UiSidebarItem
         href="#start"
         tone="brand"
@@ -42,9 +44,9 @@ const records = ref(true)
       >
         Start Here
       </UiSidebarItem>
-      <UiSidebarItem v-if="at('business')" href="#assigned" spread>
+      <UiSidebarItem v-if="mode === 'administrator'" href="#assigned" spread>
         <template #icon><UiAvatar :src="avatar" /></template>
-        Assigned to me
+        Assign to Me
         <template #trailing>
           <UiBadge tone="faded" shape="pill">
             <template #icon><UiIcon name="list-bullets" :size="12" /></template>
@@ -52,6 +54,12 @@ const records = ref(true)
           </UiBadge>
         </template>
       </UiSidebarItem>
+      <UiSidebarItem v-if="mode !== 'free'" href="#notifications" icon="bell">
+        Notifications
+      </UiSidebarItem>
+    </UiSidebarSection>
+
+    <UiSidebarSection>
       <UiSidebarItem
         v-for="item in items"
         :key="item.id"
@@ -119,6 +127,8 @@ const records = ref(true)
         href="#management"
         variant="account"
         icon="gear"
+        :active="managementActive"
+        @click.prevent="emit('management')"
       >
         Management
       </UiSidebarItem>

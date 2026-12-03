@@ -1,23 +1,34 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { UiAvatar } from '../../UiAvatar'
 import { UiIcon } from '../../UiIcon'
 import { useCollapsed } from '../context'
 import avatar from './avatar.svg'
 
 const collapsed = useCollapsed()
+const signoutHovered = ref(false)
 </script>
 
 <template>
   <div class="sidebar-profile" :class="{ 'sidebar-profile--collapsed': collapsed }">
     <a class="sidebar-profile__identity" href="#profile" aria-label="MohammadAli Hariri, profile">
-      <UiAvatar :src="avatar" alt="" :size="collapsed ? 32 : 40" />
+      <UiAvatar :src="avatar" alt="" size="medium" />
       <span v-if="!collapsed" class="sidebar-profile__details">
         <span class="sidebar-profile__name">MohammadAli Hariri</span>
         <span class="sidebar-profile__email">ali@zoonkan.com</span>
       </span>
     </a>
-    <button v-if="!collapsed" class="sidebar-profile__signout" type="button" aria-label="Sign out">
-      <UiIcon name="sign-out" :size="20" />
+    <button
+      v-if="!collapsed"
+      class="sidebar-profile__signout"
+      type="button"
+      aria-label="Sign out"
+      @mouseenter="signoutHovered = true"
+      @mouseleave="signoutHovered = false"
+      @focusin="signoutHovered = true"
+      @focusout="signoutHovered = false"
+    >
+      <UiIcon name="sign-out" :size="24" :weight="signoutHovered ? 'duotone' : 'regular'" />
     </button>
   </div>
 </template>
@@ -30,7 +41,7 @@ const collapsed = useCollapsed()
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--ui-space-8);
+    gap: var(--ui-space-10);
     min-inline-size: 0;
     padding: var(--ui-space-6);
 
@@ -49,7 +60,7 @@ const collapsed = useCollapsed()
       text-decoration: none;
 
       .ui-avatar {
-        border-radius: var(--ui-radius-8);
+        border-radius: var(--ui-radius-6);
       }
 
       &:focus-visible {
@@ -71,6 +82,11 @@ const collapsed = useCollapsed()
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      @include typography.text('label-x-small');
+    }
+
+    &__name {
+      color: var(--ui-color-text-sub);
     }
 
     &__email {
@@ -81,8 +97,8 @@ const collapsed = useCollapsed()
       display: grid;
       flex: none;
       place-items: center;
-      inline-size: 28px;
-      block-size: 28px;
+      inline-size: 32px;
+      block-size: 32px;
       padding: 0;
       border: 0;
       border-radius: var(--ui-radius-4);

@@ -47,26 +47,17 @@ provide(
     inline-size: var(--ui-layout-sidebar-width);
     block-size: 100%;
     padding: var(--ui-space-14);
+    padding-block-end: var(--ui-space-20);
+    border-inline-end: 1px solid var(--ui-color-stroke-sub);
     overflow: clip;
     background: var(--ui-color-bg-weak);
     transition: inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1);
-
-    // The edge stroke is drawn over the box, so it never changes the layout width.
-    &::after {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      inset-inline-end: 0;
-      inline-size: 1px;
-      background: var(--ui-color-stroke-sub);
-      pointer-events: none;
-    }
 
     &__menu {
       display: flex;
       flex: 1;
       flex-direction: column;
-      gap: var(--ui-space-14);
+      gap: var(--ui-space-10);
       min-block-size: 0;
       overflow-y: auto;
       scrollbar-width: thin;
@@ -78,11 +69,16 @@ provide(
       gap: var(--ui-space-14);
     }
 
-    // The Figma collapsed rail keeps the 14px padding, leaving a 32px content column.
+    // The Figma collapsed rail is 60px: 14px padding and the 1px border leave a 31px content column,
+    // with a 10px gap between its blocks.
     &--collapsed {
       inline-size: var(--ui-layout-sidebar-width-collapsed);
       // Collapse eases out quickly, then settles gently. Expand keeps the established timing.
       transition: inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &--collapsed &__menu {
+      gap: var(--ui-space-10);
     }
 
     // Administrator references use grayscale avatars and workspace tiles in the narrow rail.

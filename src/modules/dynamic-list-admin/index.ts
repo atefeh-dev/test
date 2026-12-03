@@ -16,6 +16,7 @@ export default function dynamicListAdmin() {
         label: 'dynamic_list_admin.title',
         placement: 'admin',
         icon: 'database',
+        group: { label: 'nav.system', icon: 'gear' },
         order: 10,
         to: () => ({ name: DynamicListAdminRoute.Index }),
         visible: adminOnly,

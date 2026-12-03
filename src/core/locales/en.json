@@ -43,6 +43,9 @@
     "account": "Account",
     "management": "Management",
     "administration": "Administration",
+    "accounts": "Accounts",
+    "product": "Product",
+    "system": "System",
     "page_navigation": "Page navigation",
     "collapse_sidebar": "Collapse sidebar",
     "expand_sidebar": "Expand sidebar"

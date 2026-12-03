@@ -22,6 +22,8 @@ const props = withDefaults(
   { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, disabled: false },
 )
 
+defineOptions({ inheritAttrs: false })
+
 const attrs = useAttrs()
 const collapsed = useCollapsed()
 const hovered = ref(false)
@@ -32,8 +34,7 @@ const tooltipLabel = ref('')
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
 const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
 const iconWeight = computed(() =>
-  (props.variant === 'list' || props.variant === 'nested') &&
-  (props.active || (props.variant === 'nested' && hovered.value))
+  props.active || (props.variant === 'nested' && hovered.value)
     ? 'duotone'
     : 'regular',
 )
@@ -56,6 +57,7 @@ const onLeave = () => {
 <template>
   <component
     :is="tag()"
+    v-bind="attrs"
     :type="tag() === 'button' ? 'button' : undefined"
     :disabled="tag() === 'button' ? disabled : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
@@ -94,6 +96,7 @@ const onLeave = () => {
   <UiSidebarTooltip
     :label="tooltipLabel"
     :target="tooltipTarget"
+    :brand="tone === 'brand'"
     :visible="Boolean(collapsed && hovered && variant !== 'profile' && variant !== 'account' && !disabled)"
   />
 </template>
@@ -131,7 +134,7 @@ const onLeave = () => {
       outline-offset: -2px;
     }
 
-    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile):not(.ui-sidebar-item--brand):not(.ui-sidebar-item--list):not(.ui-sidebar-item--nested) {
+    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile):not(.ui-sidebar-item--brand):not(.ui-sidebar-item--list):not(.ui-sidebar-item--nested):not(.ui-sidebar-item--account) {
       --_icon: var(--ui-color-icon-sub);
 
       background: var(--ui-color-bg-soft);
@@ -313,15 +316,27 @@ const onLeave = () => {
     &--collapsed.ui-sidebar-item--account {
       --_icon: var(--ui-color-icon-sub);
 
+      display: flex;
       inline-size: 32px;
       block-size: 32px;
+      box-sizing: border-box;
       align-self: center;
-      justify-content: flex-start;
+      align-items: center;
+      justify-content: center;
       gap: var(--ui-space-6);
       padding: var(--ui-space-6);
+      border: 1px solid var(--ui-color-stroke-soft);
+      background: transparent;
 
-      background: var(--ui-color-bg-white);
-      box-shadow: inset 0 0 0 1px var(--ui-color-stroke-soft);
+      &:hover,
+      &:focus-visible {
+        background: transparent;
+        border-color: var(--ui-color-stroke-sub);
+      }
+
+      .ui-sidebar-item__label {
+        display: none;
+      }
     }
   }
 

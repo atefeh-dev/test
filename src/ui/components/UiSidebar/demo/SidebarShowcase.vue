@@ -38,6 +38,18 @@ const toggle = () => {
 <template>
   <div class="sidebar-showcase">
     <UiAppLayout>
+      <template #header>
+        <UiPageNavigation
+          :brand="{ label: 'Adobe', image: tile }"
+          :items="crumbs"
+          :actions="actions"
+          :collapsed="collapsed"
+          label="Page navigation"
+          expand-label="Expand sidebar"
+          collapse-label="Collapse sidebar"
+          @toggle="toggle"
+        />
+      </template>
       <template #sidebar>
         <SidebarRail
           :mode="mode"
@@ -45,16 +57,6 @@ const toggle = () => {
           @update:collapsed="collapsed = $event"
         />
       </template>
-      <UiPageNavigation
-        :brand="{ label: 'Adobe', image: tile }"
-        :items="crumbs"
-        :actions="actions"
-        :collapsed="collapsed"
-        label="Page navigation"
-        expand-label="Expand sidebar"
-        collapse-label="Collapse sidebar"
-        @toggle="toggle"
-      />
       <div class="sidebar-showcase__page" aria-hidden="true" />
     </UiAppLayout>
   </div>

@@ -1,12 +1,19 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ src: string; alt?: string; size?: number }>(), {
+withDefaults(defineProps<{ src: string; alt?: string; size?: number | 'small' | 'medium' | 'large' }>(), {
   alt: '',
   size: 20,
 })
 </script>
 
 <template>
-  <img class="ui-avatar" :src="src" :alt="alt" :style="{ '--ui-avatar-size': `${size}px` }" />
+  <img
+    class="ui-avatar"
+    :src="src"
+    :alt="alt"
+    :style="{
+      '--ui-avatar-size': typeof size === 'number' ? `${size}px` : `var(--ui-avatar-size-${size})`,
+    }"
+  />
 </template>
 
 <style lang="scss">

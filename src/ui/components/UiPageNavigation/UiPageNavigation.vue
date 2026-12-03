@@ -18,8 +18,6 @@ const props = withDefaults(
     brand?: UiPageNavigationBrand
     actions?: UiPageNavigationAction[]
     collapsed?: boolean
-    /** Extend the navigation bar to meet the sidebar and the app shell edges. */
-    attached?: boolean
     /** Accessible name of the button that expands the sidebar. */
     expandLabel: string
     /** Accessible name of the button that collapses the sidebar. */
@@ -27,7 +25,7 @@ const props = withDefaults(
     /** Accessible name of the landmark. */
     label: string
   }>(),
-  { actions: () => [], collapsed: false, attached: false, collapseLabel: 'Collapse sidebar' },
+  { actions: () => [], collapsed: false, collapseLabel: 'Collapse sidebar' },
 )
 
 const emit = defineEmits<{ toggle: []; action: [id: string] }>()
@@ -38,40 +36,38 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
 </script>
 
 <template>
-  <nav
-    class="ui-page-navigation"
-    :class="{ 'ui-page-navigation--attached': attached }"
-    :aria-label="props.label"
-  >
-    <UiSidebarToggle
-      ref="toggleButton"
-      class="ui-page-navigation__toggle"
-      :label="collapsed ? props.expandLabel : props.collapseLabel"
-      :aria-expanded="String(!collapsed)"
-      @click="emit('toggle')"
-    />
+  <nav class="ui-page-navigation" :aria-label="props.label">
+    <div class="ui-page-navigation__start">
+      <UiSidebarToggle
+        ref="toggleButton"
+        class="ui-page-navigation__toggle"
+        :label="collapsed ? props.expandLabel : props.collapseLabel"
+        :aria-expanded="String(!collapsed)"
+        @click="emit('toggle')"
+      />
 
-    <button v-if="brand" class="ui-page-navigation__brand" type="button" :aria-label="brand.label">
-      <img v-if="brand.image" class="ui-page-navigation__brand-image" :src="brand.image" alt="" />
-      <UiIcon v-else-if="brand.icon" :name="brand.icon" :size="20" />
-      <span>{{ brand.label }}</span>
-      <UiIcon class="ui-page-navigation__brand-caret" name="caret-up-down" :size="14" />
-    </button>
+      <button v-if="brand" class="ui-page-navigation__brand" type="button" :aria-label="brand.label">
+        <img v-if="brand.image" class="ui-page-navigation__brand-image" :src="brand.image" alt="" />
+        <UiIcon v-else-if="brand.icon" :name="brand.icon" :size="20" />
+        <span>{{ brand.label }}</span>
+        <UiIcon class="ui-page-navigation__brand-caret" name="caret-up-down" :size="14" />
+      </button>
 
-    <ol class="ui-page-navigation__breadcrumbs">
-      <li v-for="(item, index) in items" :key="`${item.label}-${index}`" class="ui-page-navigation__crumb">
-        <span v-if="index" class="ui-page-navigation__separator" aria-hidden="true">/</span>
-        <span
-          class="ui-page-navigation__crumb-content"
-          :class="{ 'ui-page-navigation__crumb-content--current': item.current || index === items.length - 1 }"
-          :aria-current="item.current || index === items.length - 1 ? 'page' : undefined"
-        >
-          <img v-if="item.image" class="ui-page-navigation__image" :src="item.image" alt="" />
-          <UiIcon v-else-if="item.icon" :name="item.icon" :size="16" />
-          <span>{{ item.label }}</span>
-        </span>
-      </li>
-    </ol>
+      <ol class="ui-page-navigation__breadcrumbs">
+        <li v-for="(item, index) in items" :key="`${item.label}-${index}`" class="ui-page-navigation__crumb">
+          <span v-if="index" class="ui-page-navigation__separator" aria-hidden="true">/</span>
+          <span
+            class="ui-page-navigation__crumb-content"
+            :class="{ 'ui-page-navigation__crumb-content--current': item.current || index === items.length - 1 }"
+            :aria-current="item.current || index === items.length - 1 ? 'page' : undefined"
+          >
+            <img v-if="item.image" class="ui-page-navigation__image" :src="item.image" alt="" />
+            <UiIcon v-else-if="item.icon" :name="item.icon" :size="16" />
+            <span>{{ item.label }}</span>
+          </span>
+        </li>
+      </ol>
+    </div>
 
     <div v-if="actions.length && !collapsed" class="ui-page-navigation__actions">
       <button
@@ -93,31 +89,35 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
 
 @layer ui.components {
   .ui-page-navigation {
+    // Figma: a 60px bar on the weak background with a sub stroke, 16px / 20px padding. The start
+    // group sits at the start, the actions at the end; the sidebar begins below the bar.
     display: flex;
-    grid-column: 1 / -1;
     align-items: center;
-    gap: var(--ui-space-8);
+    justify-content: space-between;
     box-sizing: border-box;
     inline-size: 100%;
-    block-size: 60px;
+    block-size: var(--ui-layout-page-navigation-height);
     min-inline-size: 0;
-    padding-inline: var(--ui-space-32);
-    border-block-end: 1px solid var(--ui-color-stroke-soft);
-    background: var(--ui-color-bg-white);
+    padding: var(--ui-space-16) var(--ui-space-20);
+    border-block-end: 1px solid var(--ui-color-stroke-sub);
+    background: var(--ui-color-bg-weak);
 
-    &--attached {
-      inline-size: calc(100% + var(--ui-layout-safe-area) + var(--ui-layout-safe-area));
-      margin-block-start: calc(-1 * var(--ui-layout-gutter));
-      margin-inline: calc(-1 * var(--ui-layout-safe-area));
+    // Toggle, workspace and breadcrumbs: 24px high with a 20px gap. It shrinks (and the crumbs
+    // truncate) before it ever pushes the actions out.
+    &__start {
+      display: flex;
+      flex: 0 1 auto;
+      align-items: center;
+      gap: var(--ui-space-20);
+      block-size: 24px;
+      min-inline-size: 0;
+      padding-block: var(--ui-space-2);
     }
 
-    // Here the toggle is a 32px box in the bar, a little further from the edge.
+    // Here the toggle is just its 20px icon, on the bar's start edge.
     .ui-page-navigation__toggle {
-      inline-size: 32px;
-      block-size: 32px;
-      margin-inline-start: calc(-1 * var(--ui-space-4));
-      margin-inline-end: var(--ui-space-6);
-      border-radius: var(--ui-radius-8);
+      inline-size: 20px;
+      block-size: 20px;
       color: var(--ui-color-icon-strong);
     }
 
@@ -127,7 +127,7 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       align-items: center;
       gap: var(--ui-space-6);
       min-inline-size: 0;
-      padding: var(--ui-space-4) var(--ui-space-8);
+      padding: 0;
       border: 0;
       border-radius: var(--ui-radius-8);
       background: transparent;
@@ -139,7 +139,6 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       .ui-icon { flex: none; }
       .ui-page-navigation__brand-caret { color: var(--ui-color-icon-soft); }
 
-      &:hover { background: var(--ui-color-bg-weak); }
       &:focus-visible {
         outline: 2px solid var(--ui-color-focus-ring);
         outline-offset: 2px;
@@ -148,7 +147,7 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
 
     &__breadcrumbs {
       display: flex;
-      flex: 1;
+      flex: 0 1 auto;
       align-items: center;
       gap: var(--ui-space-8);
       min-inline-size: 0;
@@ -239,7 +238,7 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       @include typography.text('label-x-small');
 
       &:hover {
-        background: var(--ui-color-bg-weak);
+        background: var(--ui-color-bg-soft);
       }
 
       &:focus-visible {

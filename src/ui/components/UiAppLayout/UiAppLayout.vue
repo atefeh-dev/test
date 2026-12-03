@@ -1,6 +1,7 @@
 <template>
   <div class="ui-app-layout">
     <div v-if="$slots.banner" class="ui-app-layout__banner"><slot name="banner" /></div>
+    <div v-if="$slots.header" class="ui-app-layout__header"><slot name="header" /></div>
     <slot name="sidebar" />
     <main class="ui-app-layout__content"><slot /></main>
   </div>
@@ -8,21 +9,26 @@
 
 <style lang="scss">
 @layer ui.components {
-  // Two rows: the banner (when there is one) across the full width, then the sidebar beside the
-  // page. The sidebar takes its own width and the page takes the rest.
+  // Three rows: the banner and the header (each only when given) across the full width, then the
+  // sidebar beside the page. The sidebar takes its own width and the page takes the rest.
   .ui-app-layout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     block-size: 100vh;
     block-size: 100dvh;
 
     > * {
-      grid-row: 2;
+      grid-row: 3;
     }
 
     &__banner {
       grid-row: 1;
+      grid-column: 1 / -1;
+    }
+
+    &__header {
+      grid-row: 2;
       grid-column: 1 / -1;
     }
 

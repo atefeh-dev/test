@@ -21,4 +21,15 @@ describe('UiAppLayout', () => {
     expect(wrapper.element.firstElementChild?.className).toBe('ui-app-layout__banner')
     expect(wrapper.find('.ui-app-layout__banner .b').exists()).toBe(true)
   })
+
+  it('puts the header after the banner and before the sidebar, with no header row without one', () => {
+    const wrapper = mount(UiAppLayout, {
+      slots: { banner: '<p />', header: '<nav class="h" />', sidebar: '<aside />', default: '<p />' },
+    })
+    const classes = [...wrapper.element.children].map((child) => child.className)
+
+    expect(classes.slice(0, 2)).toEqual(['ui-app-layout__banner', 'ui-app-layout__header'])
+    expect(wrapper.find('.ui-app-layout__header .h').exists()).toBe(true)
+    expect(mount(UiAppLayout, { slots: { default: '<p />' } }).find('.ui-app-layout__header').exists()).toBe(false)
+  })
 })

@@ -119,7 +119,7 @@ const emit = defineEmits<{ dismiss: [] }>()
 
     &__dismiss {
       position: absolute;
-      inset-inline-end: var(--ui-space-48);
+      inset-inline-end: var(--ui-space-12);
       display: grid;
       place-items: center;
       inline-size: 20px;

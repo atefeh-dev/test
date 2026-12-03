@@ -57,6 +57,10 @@ $light: (
   // Brand and interaction
   'color-brand-primary': var(--ui-color-violet-600),
   'color-brand-dark': var(--ui-color-purple-dark),
+  // Avatar component sizes from the design system.
+  'avatar-size-small': var(--ui-space-20),
+  'avatar-size-medium': var(--ui-space-32),
+  'avatar-size-large': 40px,
   // Brand/Doclast/Primary
   'color-focus-ring': var(--ui-color-violet-600)
 );

@@ -83,11 +83,11 @@ describe('PanelLayout', () => {
   it('builds the page navigation from the item and the group its module gave it', async () => {
     const plain = await mountAt('/w/acme/documents')
 
-    expect(plain.find('.ui-page-navigation').text()).toBe('Doclast/Documents')
+    expect(plain.find('.ui-page-navigation').text()).toBe('DoclastHome/Documents')
 
     const grouped = await mountAt('/w/acme/people')
 
-    expect(grouped.find('.ui-page-navigation').text()).toBe('Doclast/Account/People')
+    expect(grouped.find('.ui-page-navigation').text()).toBe('DoclastHome/Account/People')
   })
 
   it('renders the page inside the grid and runs account actions', async () => {

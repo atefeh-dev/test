@@ -5,14 +5,33 @@ const props = defineProps<{
   label: string
   target: HTMLElement | null
   visible: boolean
+  brand?: boolean
 }>()
 
 const rtl = computed(() => Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'))
+const typography = computed(() => {
+  if (!props.target) return undefined
+
+  const source = props.target.querySelector<HTMLElement>(
+    '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle',
+  ) ?? props.target
+  if (!source) return undefined
+
+  const style = getComputedStyle(source)
+  return {
+    fontFamily: style.fontFamily,
+    fontSize: style.fontSize,
+    fontWeight: style.fontWeight,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    color: props.brand ? 'var(--ui-color-bg-white)' : style.color,
+  }
+})
 const layout = computed(() => {
   if (!props.target) return undefined
 
   const rect = props.target.getBoundingClientRect()
-  const icon = props.target.querySelector<HTMLElement>('.ui-icon')
+  const icon = props.target.querySelector<HTMLElement>('.ui-icon, .ui-avatar')
   const iconRect = icon?.getBoundingClientRect()
   const iconStart = iconRect ? iconRect.left : rect.left
   const iconEnd = iconRect ? iconRect.right : rect.right
@@ -34,8 +53,8 @@ const layout = computed(() => {
       <span
         v-if="visible && label && target"
         class="ui-sidebar-tooltip"
-        :class="{ 'ui-sidebar-tooltip--rtl': rtl }"
-        :style="layout"
+        :class="{ 'ui-sidebar-tooltip--rtl': rtl, 'ui-sidebar-tooltip--brand': brand }"
+        :style="[layout, typography]"
         aria-hidden="true"
       >
         <span class="ui-sidebar-tooltip__label">{{ label }}</span>
@@ -45,8 +64,6 @@ const layout = computed(() => {
 </template>
 
 <style lang="scss">
-@use '../../styles/typography';
-
 @layer ui.components {
   .ui-sidebar-tooltip {
     position: fixed;
@@ -60,39 +77,38 @@ const layout = computed(() => {
     transform: translateY(-50%);
     border-radius: var(--ui-radius-8);
     background: var(--ui-color-bg-soft);
-    color: var(--ui-color-text-strong);
     pointer-events: none;
     white-space: nowrap;
     clip-path: inset(0 0 0 0 round var(--ui-radius-8));
-    @include typography.text('label-small');
+
+    &__label {
+      opacity: 1;
+      transition: opacity 140ms ease-out 45ms;
+    }
 
     &--rtl {
       padding: 8px var(--ui-sidebar-tooltip-label-offset) 8px 12px;
       transform: translate(-100%, -50%);
     }
 
-    &__label {
-      opacity: 1;
-      transition: opacity 120ms ease-out 35ms;
+    &--brand {
+      background: var(--ui-color-brand-dark);
+      color: var(--ui-color-bg-white);
     }
+
   }
 
   .ui-sidebar-pill-enter-active,
   .ui-sidebar-pill-leave-active {
     transition:
-      clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 160ms ease-out;
+      clip-path 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 180ms ease-out;
   }
 
   .ui-sidebar-pill-enter-from,
   .ui-sidebar-pill-leave-to {
-    opacity: 0.96;
+    opacity: 0;
     clip-path: inset(0 100% 0 var(--ui-sidebar-tooltip-label-offset) round var(--ui-radius-8));
-  }
-
-  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-enter-from,
-  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-leave-to {
-    clip-path: inset(0 var(--ui-sidebar-tooltip-label-offset) 0 100% round var(--ui-radius-8));
   }
 
   .ui-sidebar-pill-enter-from .ui-sidebar-tooltip__label,
@@ -101,7 +117,13 @@ const layout = computed(() => {
     transition-delay: 0ms;
   }
 
+  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-enter-from,
+  .ui-sidebar-tooltip--rtl.ui-sidebar-pill-leave-to {
+    clip-path: inset(0 var(--ui-sidebar-tooltip-label-offset) 0 100% round var(--ui-radius-8));
+  }
+
   .ui-sidebar-item--hover-pill > .ui-icon,
+  .ui-sidebar-item--hover-pill > .ui-avatar,
   .ui-sidebar-group__toggle--hover-pill > .ui-icon {
     position: relative;
     z-index: 1001;
@@ -110,6 +132,7 @@ const layout = computed(() => {
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-pill-enter-active,
     .ui-sidebar-pill-leave-active,
+    .ui-sidebar-tooltip,
     .ui-sidebar-tooltip__label {
       transition-duration: 0.01ms;
       transition-delay: 0ms;

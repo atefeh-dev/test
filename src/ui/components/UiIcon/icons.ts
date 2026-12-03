@@ -2,6 +2,7 @@
 // Add an icon here only when a component needs it; the name stays the Phosphor name (kebab-case).
 import {
   PhAddressBookTabs,
+  PhBell,
   PhBooks,
   PhBookOpenText,
   PhBriefcase,
@@ -51,6 +52,7 @@ import {
 
 export const ICONS = {
   'address-book-tabs': PhAddressBookTabs,
+  bell: PhBell,
   books: PhBooks,
   'book-open-text': PhBookOpenText,
   briefcase: PhBriefcase,
@@ -105,4 +107,5 @@ export type IconName = keyof typeof ICONS
 export const DIRECTIONAL: ReadonlySet<IconName> = new Set<IconName>([
   'caret-right',
   'sidebar-simple',
+  'sign-out',
 ])

@@ -20,7 +20,7 @@ const router = useRouter()
     :to="item.to"
     :icon="item.icon"
     :variant="variant"
-    :aria-current="active ? 'page' : undefined"
+    :active="active"
     @click="item.to ? undefined : item.action?.({ router })"
   >
     {{ navCaption(item, t) }}
