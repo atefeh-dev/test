@@ -30,12 +30,39 @@ export const STRONG_ICONS: Record<Mode, string[]> = {
   administrator: ['insights', 'workflows'],
 }
 
-export const RECORDS: { label: string; icon: IconName }[] = [
-  { label: 'Contacts', icon: 'address-book-tabs' },
-  { label: 'Products', icon: 'package' },
-  { label: 'Services', icon: 'briefcase' },
-  { label: 'Government List', icon: 'list-bullets' },
-]
+export const RECORDS: Record<Mode, { label: string; icon: IconName }[]> = {
+  free: [
+    { label: 'People', icon: 'address-book-tabs' },
+    { label: 'Company', icon: 'building-office' },
+  ],
+  lite: [
+    { label: 'People', icon: 'address-book-tabs' },
+    { label: 'Company', icon: 'building-office' },
+    { label: 'Product', icon: 'package' },
+    { label: 'Service', icon: 'briefcase' },
+  ],
+  pro: [
+    { label: 'People', icon: 'address-book-tabs' },
+    { label: 'Company', icon: 'building-office' },
+    { label: 'Product', icon: 'package' },
+    { label: 'Service', icon: 'briefcase' },
+    { label: 'Government List', icon: 'list-bullets' },
+  ],
+  business: [
+    { label: 'People', icon: 'address-book-tabs' },
+    { label: 'Company', icon: 'building-office' },
+    { label: 'Product', icon: 'package' },
+    { label: 'Service', icon: 'briefcase' },
+    { label: 'Government List', icon: 'list-bullets' },
+  ],
+  administrator: [
+    { label: 'People', icon: 'address-book-tabs' },
+    { label: 'Company', icon: 'building-office' },
+    { label: 'Product', icon: 'package' },
+    { label: 'Service', icon: 'briefcase' },
+    { label: 'Government List', icon: 'list-bullets' },
+  ],
+}
 
 export const ADMIN_SECTIONS = [
   { value: 'accounts', label: 'Accounts' },

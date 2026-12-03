@@ -23,11 +23,15 @@
     padding-block: var(--ui-space-14);
     padding-inline: var(--ui-space-14);
 
+    .ui-sidebar-item .ui-icon {
+      color: inherit;
+    }
+
     &__menu {
       display: flex;
       flex: 1;
       flex-direction: column;
-      gap: var(--ui-space-10);
+      gap: var(--ui-space-12);
       min-block-size: 0;
       overflow-y: auto;
       scrollbar-width: thin;

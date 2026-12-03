@@ -98,7 +98,7 @@ const records = ref(true)
           <UiSidebarAction icon="gear" label="Manage record lists" :size="18" />
         </template>
         <UiSidebarItem
-          v-for="record in RECORDS"
+          v-for="record in RECORDS[mode]"
           :key="record.label"
           href="#record"
           variant="nested"

@@ -18,13 +18,20 @@ const typography = computed(() => {
   if (!source) return undefined
 
   const style = getComputedStyle(source)
+  const collapsedBrand =
+    props.target.classList.contains('ui-sidebar-item--brand') &&
+    props.target.closest('.ui-sidebar--collapsed')
   return {
     fontFamily: style.fontFamily,
     fontSize: style.fontSize,
     fontWeight: style.fontWeight,
     lineHeight: style.lineHeight,
     letterSpacing: style.letterSpacing,
-    color: props.brand ? 'var(--ui-color-bg-white)' : style.color,
+    color: props.brand
+      ? 'var(--ui-color-bg-white)'
+      : collapsedBrand
+        ? 'var(--ui-color-text-sub)'
+        : style.color,
   }
 })
 const layout = computed(() => {
@@ -36,8 +43,8 @@ const layout = computed(() => {
   const iconStart = iconRect ? iconRect.left : rect.left
   const iconEnd = iconRect ? iconRect.right : rect.right
   const iconWidth = iconRect?.width ?? 20
-  const iconGap = 8
-  const railOverlap = 8
+  const iconGap = 4
+  const railOverlap = 4
 
   return {
     top: `${rect.top + rect.height / 2}px`,
@@ -72,8 +79,8 @@ const layout = computed(() => {
     align-items: center;
     inline-size: max-content;
     max-inline-size: min(240px, calc(100vw - 32px));
-    min-block-size: 36px;
-    padding: 8px 12px 8px var(--ui-sidebar-tooltip-label-offset);
+    min-block-size: 28px;
+    padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) calc(var(--ui-sidebar-tooltip-label-offset) + var(--ui-space-2));
     transform: translateY(-50%);
     border-radius: var(--ui-radius-8);
     background: var(--ui-color-bg-soft);
@@ -87,7 +94,7 @@ const layout = computed(() => {
     }
 
     &--rtl {
-      padding: 8px var(--ui-sidebar-tooltip-label-offset) 8px 12px;
+      padding: var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset) var(--ui-space-4) var(--ui-space-6);
       transform: translate(-100%, -50%);
     }
 

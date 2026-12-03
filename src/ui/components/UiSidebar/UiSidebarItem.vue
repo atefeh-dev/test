@@ -62,6 +62,7 @@ const onLeave = () => {
     :disabled="tag() === 'button' ? disabled : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :aria-current="active ? 'page' : undefined"
+    :style="collapsed ? { '--_icon': 'var(--ui-color-icon-soft)' } : undefined"
     @click="onClick"
     @mouseenter="onHover"
     @mouseleave="onLeave"
@@ -96,7 +97,7 @@ const onLeave = () => {
   <UiSidebarTooltip
     :label="tooltipLabel"
     :target="tooltipTarget"
-    :brand="tone === 'brand'"
+    :brand="tone === 'brand' && !collapsed"
     :visible="Boolean(collapsed && hovered && variant !== 'profile' && variant !== 'account' && !disabled)"
   />
 </template>
@@ -146,6 +147,11 @@ const onLeave = () => {
 
       background: var(--ui-color-brand-dark);
       color: var(--ui-color-bg-white);
+    }
+
+    &--collapsed.ui-sidebar-item--brand:hover:not(:disabled):not([aria-disabled='true']) {
+      background: var(--ui-color-bg-soft);
+      color: var(--ui-color-text-sub);
     }
 
     &--list:hover:not(:disabled):not([aria-disabled='true']) {

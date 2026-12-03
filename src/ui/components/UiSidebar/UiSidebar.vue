@@ -75,6 +75,15 @@ provide(
       inline-size: var(--ui-layout-sidebar-width-collapsed);
       // Collapse eases out quickly, then settles gently. Expand keeps the established timing.
       transition: inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1);
+
+      .ui-sidebar-item .ui-icon,
+      .ui-sidebar-group__toggle .ui-icon {
+        color: var(--ui-color-icon-soft);
+      }
+
+      .ui-sidebar-item--brand .ui-icon {
+        color: var(--ui-color-icon-soft) !important;
+      }
     }
 
     &--collapsed &__menu {
