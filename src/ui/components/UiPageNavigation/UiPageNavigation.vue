@@ -133,11 +133,11 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       background: transparent;
       color: var(--ui-color-text-strong);
       cursor: pointer;
-      @include typography.text('label-small');
+      @include typography.text('label-compact');
 
       > span { white-space: nowrap; }
       .ui-icon { flex: none; }
-      .ui-page-navigation__brand-caret { color: var(--ui-color-icon-soft); }
+      .ui-page-navigation__brand-caret { color: var(--ui-color-icon-strong); }
 
       &:focus-visible {
         outline: 2px solid var(--ui-color-focus-ring);
@@ -188,10 +188,9 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
 
       &--current {
         color: var(--ui-color-text-strong);
-        font-weight: 600;
 
         .ui-icon {
-          color: var(--ui-color-icon-strong);
+          color: var(--ui-color-text-strong);
         }
       }
     }
@@ -227,15 +226,20 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: var(--ui-space-4);
+      min-inline-size: 66px;
+      block-size: 28px;
       min-block-size: 28px;
-      padding: 0 var(--ui-space-8);
-      border: 1px solid var(--ui-color-border-secondary);
-      border-radius: var(--ui-radius-8);
+      gap: var(--ui-space-6);
+      padding: var(--ui-space-6) var(--ui-space-10);
+      border: 0.5px solid var(--ui-color-neutral-250);
+      border-radius: var(--ui-radius-6);
       background: var(--ui-color-bg-white);
       color: var(--ui-color-text-secondary);
+      box-shadow:
+        0 1px 1px rgb(0 0 0 / 5%),
+        0 3px 6px -2px rgb(0 0 0 / 2%);
       cursor: pointer;
-      @include typography.text('label-x-small');
+      @include typography.text('label-compact');
 
       &:hover {
         background: var(--ui-color-bg-soft);

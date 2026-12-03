@@ -18,7 +18,7 @@ export const PRODUCT_ITEMS: {
   { id: 'automation', label: 'Automation', icon: 'queue', from: 'lite' },
   { id: 'workflows', label: 'Workflows', icon: 'shuffle', from: 'business' },
   { id: 'insights', label: 'Insights', icon: 'chart-line-up', from: 'pro' },
-  { id: 'settings', label: 'Settings', icon: 'sliders-horizontal', from: 'business' },
+  { id: 'settings', label: 'Settings', icon: 'sliders-horizontal', from: 'free' },
 ]
 
 // Figma draws some item icons in the darker `strong` color and others in `sub`, per state.

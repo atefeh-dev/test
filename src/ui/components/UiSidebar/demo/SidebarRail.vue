@@ -65,10 +65,9 @@ const records = ref(true)
         :key="item.id"
         :href="`#${item.id}`"
         :icon="item.icon"
-        :icon-tone="STRONG_ICONS[mode].includes(item.id) ? 'strong' : 'sub'"
+        :icon-tone="item.id === 'settings' || STRONG_ICONS[mode].includes(item.id) ? 'strong' : 'sub'"
         :spread="mode === 'administrator'"
         :active="mode === 'lite' && item.id === 'templates'"
-        :disabled="mode === 'lite' && item.id === 'automation'"
       >
         {{ item.label }}
         <template v-if="mode === 'lite' && item.id === 'automation'" #trailing>
@@ -130,7 +129,7 @@ const records = ref(true)
         :active="managementActive"
         @click.prevent="emit('management')"
       >
-        Management
+        Administration
       </UiSidebarItem>
       <SidebarProfile />
     </template>

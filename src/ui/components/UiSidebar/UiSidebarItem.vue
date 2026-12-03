@@ -34,7 +34,7 @@ const tooltipLabel = ref('')
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
 const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
 const iconWeight = computed(() =>
-  props.active || (props.variant === 'nested' && hovered.value)
+  props.active || ((props.variant === 'nested' || props.variant === 'account') && hovered.value)
     ? 'duotone'
     : 'regular',
 )
@@ -275,6 +275,22 @@ const onLeave = () => {
 
     &--account {
       padding: var(--ui-space-6);
+      color: var(--ui-color-text-sub);
+      @include typography.text('label-compact');
+
+      &:hover:not(:disabled):not([aria-disabled='true']) {
+        --_icon: var(--ui-color-icon-strong);
+
+        background: transparent;
+        color: var(--ui-color-text-strong);
+      }
+
+      &[aria-current='page'] {
+        --_icon: var(--ui-color-icon-strong);
+
+        background: transparent;
+        color: var(--ui-color-text-strong);
+      }
     }
 
     // Icon-only form inside the narrow rail.

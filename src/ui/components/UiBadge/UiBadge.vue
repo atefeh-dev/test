@@ -70,12 +70,15 @@ withDefaults(
     }
 
     &--soon {
+      inline-size: 50px;
+      block-size: 18px;
       padding-block: var(--ui-space-2);
       padding-inline: var(--ui-space-6);
+      gap: var(--ui-space-2);
+      border: 1px solid var(--ui-color-border-secondary);
       border-radius: var(--ui-radius-full);
       background: var(--ui-color-bg-white);
       color: var(--ui-color-text-disabled);
-      box-shadow: inset 0 0 0 1px var(--ui-color-text-disabled);
       @include typography.text('subheading-2x-small');
     }
   }

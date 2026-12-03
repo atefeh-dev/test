@@ -107,6 +107,15 @@ const toggle = () => {
       cursor: pointer;
       @include typography.text('label-x-small');
 
+      &:hover:not(:disabled),
+      &:focus-visible {
+        color: var(--ui-color-text-sub);
+
+        .ui-icon {
+          color: var(--ui-color-icon-sub);
+        }
+      }
+
       &:focus-visible {
         outline: 2px solid var(--ui-color-focus-ring);
         outline-offset: 2px;
