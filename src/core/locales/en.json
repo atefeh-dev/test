@@ -48,7 +48,9 @@
     "system": "System",
     "page_navigation": "Page navigation",
     "collapse_sidebar": "Collapse sidebar",
-    "expand_sidebar": "Expand sidebar"
+    "expand_sidebar": "Expand sidebar",
+    "guide": "Guide",
+    "ask": "Ask"
   },
   "page": {
     "home": "Home",

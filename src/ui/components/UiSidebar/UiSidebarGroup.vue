@@ -1,27 +1,19 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { useId } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { UiVisuallyHidden } from '../UiVisuallyHidden'
 import { useCollapsed } from './context'
 import UiSidebarTooltip from './UiSidebarTooltip.vue'
+import { useRailTooltip } from './useRailTooltip'
 
 defineProps<{ icon: IconName; label: string }>()
 
 const open = defineModel<boolean>('open', { default: false })
 const collapsed = useCollapsed()
 const bodyId = useId()
-const hovered = ref(false)
-const tooltipTarget = ref<HTMLElement | null>(null)
-const onHover = (event: MouseEvent | FocusEvent) => {
-  hovered.value = true
-  tooltipTarget.value = event.currentTarget as HTMLElement
-}
-const onLeave = () => {
-  hovered.value = false
-  tooltipTarget.value = null
-}
+const { hovered, target, onEnter, onLeave } = useRailTooltip()
 const toggle = () => {
-  if (!collapsed?.value) open.value = !open.value
+  if (!collapsed.value) open.value = !open.value
 }
 </script>
 
@@ -34,9 +26,9 @@ const toggle = () => {
         :class="{ 'ui-sidebar-group__toggle--hover-pill': collapsed && hovered }"
         :aria-expanded="collapsed ? false : open"
         :aria-controls="collapsed ? undefined : bodyId"
-        @mouseenter="onHover"
+        @mouseenter="onEnter"
         @mouseleave="onLeave"
-        @focusin="onHover"
+        @focusin="onEnter"
         @focusout="onLeave"
         @click="toggle"
       >
@@ -57,8 +49,8 @@ const toggle = () => {
     </div>
     <UiSidebarTooltip
       :label="label"
-      :target="tooltipTarget"
-      :visible="Boolean(collapsed && hovered)"
+      :target="target"
+      :visible="collapsed && hovered"
     />
   </div>
 </template>
@@ -138,7 +130,7 @@ const toggle = () => {
       color: var(--ui-color-icon-soft);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 140ms ease;
+      transition: opacity var(--ui-motion-duration-fast) ease;
 
       .ui-sidebar-action {
         color: var(--ui-color-icon-soft);
@@ -161,11 +153,11 @@ const toggle = () => {
       padding-inline-start: var(--ui-space-24);
     }
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-sidebar-group__actions {
-    transition-duration: 0.01ms;
+  @media (prefers-reduced-motion: reduce) {
+    .ui-sidebar-group__actions {
+      transition-duration: 0.01ms;
+    }
   }
 }
 </style>

@@ -43,7 +43,7 @@
   .ui-sidebar-panel-leave-active {
     overflow: clip;
     transition:
-      inline-size 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      inline-size 280ms var(--ui-motion-ease-out),
       opacity 160ms ease-out;
   }
 

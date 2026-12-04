@@ -94,3 +94,40 @@ describe('UiSidebarHeader', () => {
     expect(sidebar(true, header).find('.ui-sidebar-header__actions').exists()).toBe(false)
   })
 })
+
+describe('the collapsed rail label pill', () => {
+  const hover = async (variant: 'product' | 'account', collapsed: boolean) => {
+    const wrapper = mount(UiSidebar, {
+      props: { collapsed },
+      slots: { default: () => h(UiSidebarItem, { href: '#a', icon: 'gear', variant }, () => 'Settings') },
+      attachTo: document.body,
+    })
+
+    await wrapper.get('a').trigger('mouseenter')
+
+    const pill = document.body.querySelector('.ui-sidebar-tooltip')
+    wrapper.unmount()
+
+    return pill?.textContent?.trim() ?? null
+  }
+
+  it('names the row on hover, only while the sidebar is collapsed', async () => {
+    expect(await hover('product', true)).toBe('Settings')
+    expect(await hover('product', false)).toBeNull()
+  })
+
+  it('is not shown for account rows, which have their own collapsed form', async () => {
+    expect(await hover('account', true)).toBeNull()
+  })
+})
+
+describe('UiSidebar monochrome', () => {
+  it('is only on when asked for, whether the rail is collapsed or not', () => {
+    const rail = (props: { collapsed?: boolean; monochrome?: boolean }) =>
+      mount(UiSidebar, { props }).find('.ui-sidebar')
+
+    expect(rail({ collapsed: true }).classes()).not.toContain('ui-sidebar--monochrome')
+    expect(rail({ collapsed: true, monochrome: true }).classes()).toContain('ui-sidebar--monochrome')
+    expect(rail({ monochrome: true }).classes()).toContain('ui-sidebar--monochrome')
+  })
+})

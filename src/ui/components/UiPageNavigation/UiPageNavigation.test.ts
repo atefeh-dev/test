@@ -7,7 +7,7 @@ const items = [{ label: 'Doclast' }, { label: 'Records' }, { label: 'People' }]
 describe('UiPageNavigation', () => {
   it('lists the crumbs and marks the last one as the current page', () => {
     const wrapper = mount(UiPageNavigation, {
-      props: { items, label: 'Page navigation', expandLabel: 'Expand' },
+      props: { items, label: 'Page navigation', expandLabel: 'Expand', collapseLabel: 'Collapse' },
     })
     const current = wrapper.findAll('[aria-current="page"]')
 
@@ -16,19 +16,19 @@ describe('UiPageNavigation', () => {
     expect(current[0]!.text()).toBe('People')
   })
 
-  it('offers the expand button only while collapsed, and hands focus to it on request', async () => {
+  it('keeps one toggle in place and only swaps its name while collapsed', async () => {
     const wrapper = mount(UiPageNavigation, {
-      props: { items, collapsed: false, label: 'Page navigation', expandLabel: 'Expand' },
+      props: { items, collapsed: false, label: 'Page navigation', expandLabel: 'Expand', collapseLabel: 'Collapse' },
       attachTo: document.body,
     })
 
     expect(wrapper.find('button[aria-label="Expand"]').exists()).toBe(false)
+    expect(wrapper.find('button[aria-label="Collapse"]').exists()).toBe(true)
 
     await wrapper.setProps({ collapsed: true })
     const button = wrapper.get('button[aria-label="Expand"]')
-    ;(wrapper.vm as unknown as { focusToggle: () => void }).focusToggle()
 
-    expect(document.activeElement).toBe(button.element)
+    expect(wrapper.find('button[aria-label="Collapse"]').exists()).toBe(false)
 
     await button.trigger('click')
 
@@ -42,6 +42,7 @@ describe('UiPageNavigation', () => {
         items,
         label: 'Page navigation',
         expandLabel: 'Expand',
+        collapseLabel: 'Collapse',
         actions: [{ id: 'ask', label: 'Ask', icon: 'chat-text' }],
       },
     })
@@ -49,5 +50,33 @@ describe('UiPageNavigation', () => {
     await wrapper.get('.ui-page-navigation__action').trigger('click')
 
     expect(wrapper.emitted('action')).toEqual([['ask']])
+  })
+
+  it('lets a crumb mark itself as the current page instead of the last one', () => {
+    const wrapper = mount(UiPageNavigation, {
+      props: {
+        items: [{ label: 'Home' }, { label: 'Records', current: true }, { label: 'Draft' }],
+        label: 'Page navigation',
+        expandLabel: 'Expand',
+        collapseLabel: 'Collapse',
+      },
+    })
+
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('Records')
+  })
+
+  it('shows the brand with its image sized by the component', () => {
+    const wrapper = mount(UiPageNavigation, {
+      props: {
+        items,
+        brand: { label: 'Doclast', image: 'tile.svg' },
+        label: 'Page navigation',
+        expandLabel: 'Expand',
+        collapseLabel: 'Collapse',
+      },
+    })
+
+    expect(wrapper.get('.ui-page-navigation__brand').text()).toBe('Doclast')
+    expect(wrapper.get('.ui-page-navigation__brand img').attributes('width')).toBe('20')
   })
 })

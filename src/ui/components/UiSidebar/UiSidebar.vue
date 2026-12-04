@@ -8,8 +8,11 @@ const props = withDefaults(
     collapsed?: boolean
     /** Accessible name of the landmark. */
     label?: string
-    /** Apply the administrator rail's monochrome image treatment while collapsed. */
-    monochromeWhenCollapsed?: boolean
+    /**
+     * Neutral icons and grayscale avatars while something else holds the focus (an open
+     * submenu). Resting icons turn soft; hover and the current page keep their own colors.
+     */
+    monochrome?: boolean
   }>(),
   { collapsed: false },
 )
@@ -25,7 +28,7 @@ provide(
     class="ui-sidebar"
     :class="{
       'ui-sidebar--collapsed': collapsed,
-      'ui-sidebar--monochrome-collapsed': collapsed && monochromeWhenCollapsed,
+      'ui-sidebar--monochrome': monochrome,
     }"
     :aria-label="label"
   >
@@ -51,7 +54,7 @@ provide(
     border-inline-end: 1px solid var(--ui-color-stroke-sub);
     overflow: clip;
     background: var(--ui-color-bg-weak);
-    transition: inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard);
 
     &__menu {
       display: flex;
@@ -74,25 +77,24 @@ provide(
     &--collapsed {
       inline-size: var(--ui-layout-sidebar-width-collapsed);
       // Collapse eases out quickly, then settles gently. Expand keeps the established timing.
-      transition: inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out);
+    }
 
-      .ui-sidebar-item .ui-icon,
-      .ui-sidebar-group__toggle .ui-icon {
+    // Neutral rail: no brand or strong colors at rest, grayscale images. Hover and the current
+    // page are left out so their own colors still apply.
+    &--monochrome {
+      .ui-sidebar-item:not(:hover):not([aria-current='page']) .ui-icon {
         color: var(--ui-color-icon-soft);
       }
 
-      .ui-sidebar-item--brand .ui-icon {
-        color: var(--ui-color-icon-soft) !important;
+      // Start Here reads like every other row here, label included.
+      .ui-sidebar-item--brand:not(:hover):not([aria-current='page']) {
+        color: var(--ui-color-text-sub);
       }
-    }
 
-    &--collapsed &__menu {
-      gap: var(--ui-space-10);
-    }
-
-    // Administrator references use grayscale avatars and workspace tiles in the narrow rail.
-    &--monochrome-collapsed :is(.ui-avatar, .ui-sidebar-switcher__leading) {
-      mix-blend-mode: luminosity;
+      :is(.ui-avatar, .ui-sidebar-switcher__leading) {
+        mix-blend-mode: luminosity;
+      }
     }
   }
 

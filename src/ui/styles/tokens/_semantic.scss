@@ -26,6 +26,8 @@ $light: (
   // border/secondary
   'color-border-inverted': var(--ui-color-neutral-0),
   // border/inverted
+  'color-border-action': var(--ui-color-neutral-250),
+  // page navigation action button, Figma #e5e5e5
   // Text
   'color-text-strong': var(--ui-color-neutral-950),
   // text/strong-950
@@ -54,13 +56,14 @@ $light: (
   'color-banner-success': var(--ui-color-success-base),
   'color-banner-information': var(--ui-color-information-base),
   'color-banner-faded': var(--ui-color-faded-base),
+  // Elevation of the small raised action buttons.
+  'shadow-action': (0 1px 1px rgb(0 0 0 / 5%), 0 3px 6px -2px rgb(0 0 0 / 2%)),
   // Brand and interaction
   'color-brand-primary': var(--ui-color-violet-600),
-  'color-brand-dark': var(--ui-color-purple-dark),
   // Avatar component sizes from the design system.
   'avatar-size-small': var(--ui-space-20),
   'avatar-size-medium': var(--ui-space-32),
-  'avatar-size-large': 40px,
+  'avatar-size-large': var(--ui-space-40),
   // Brand/Doclast/Primary
   'color-focus-ring': var(--ui-color-violet-600)
 );

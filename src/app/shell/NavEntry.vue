@@ -2,12 +2,12 @@
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import { navCaption, type ResolvedNavItem } from '@/core/module'
-import { UiSidebarItem } from '@/ui'
+import { UiSidebarItem, type UiSidebarItemVariant } from '@/ui'
 
 defineProps<{
   item: ResolvedNavItem
   active?: boolean
-  variant?: 'product' | 'account'
+  variant?: Extract<UiSidebarItemVariant, 'product' | 'account'>
 }>()
 
 const { t } = useI18n()

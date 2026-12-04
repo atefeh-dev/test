@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { UiSidebarToggle } from '../UiSidebar'
 
@@ -7,6 +6,7 @@ export type UiPageNavigationCrumb = {
   label: string
   icon?: IconName
   image?: string
+  /** The last crumb is the current page unless another one says so. */
   current?: boolean
 }
 export type UiPageNavigationBrand = { label: string; icon?: IconName; image?: string }
@@ -21,36 +21,46 @@ const props = withDefaults(
     /** Accessible name of the button that expands the sidebar. */
     expandLabel: string
     /** Accessible name of the button that collapses the sidebar. */
-    collapseLabel?: string
+    collapseLabel: string
     /** Accessible name of the landmark. */
     label: string
   }>(),
-  { actions: () => [], collapsed: false, collapseLabel: 'Collapse sidebar' },
+  { actions: () => [], collapsed: false },
 )
 
 const emit = defineEmits<{ toggle: []; action: [id: string] }>()
 
-const toggleButton = ref<InstanceType<typeof UiSidebarToggle>>()
+// Sizes of the leading icon or image: one value drives both, so they cannot drift apart.
+const BRAND_SIZE = 20
+const CRUMB_SIZE = 16
+const CARET_SIZE = 14
 
-defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
+const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
+  item.current ?? index === props.items.length - 1
 </script>
 
 <template>
-  <nav class="ui-page-navigation" :aria-label="props.label">
+  <nav class="ui-page-navigation" :aria-label="label">
     <div class="ui-page-navigation__start">
       <UiSidebarToggle
-        ref="toggleButton"
         class="ui-page-navigation__toggle"
-        :label="collapsed ? props.expandLabel : props.collapseLabel"
+        :label="collapsed ? expandLabel : collapseLabel"
         :aria-expanded="String(!collapsed)"
         @click="emit('toggle')"
       />
 
-      <button v-if="brand" class="ui-page-navigation__brand" type="button" :aria-label="brand.label">
-        <img v-if="brand.image" class="ui-page-navigation__brand-image" :src="brand.image" alt="" />
-        <UiIcon v-else-if="brand.icon" :name="brand.icon" :size="20" />
+      <button v-if="brand" class="ui-page-navigation__brand" type="button">
+        <img
+          v-if="brand.image"
+          class="ui-page-navigation__image"
+          :src="brand.image"
+          :width="BRAND_SIZE"
+          :height="BRAND_SIZE"
+          alt=""
+        />
+        <UiIcon v-else-if="brand.icon" :name="brand.icon" :size="BRAND_SIZE" />
         <span>{{ brand.label }}</span>
-        <UiIcon class="ui-page-navigation__brand-caret" name="caret-up-down" :size="14" />
+        <UiIcon class="ui-page-navigation__brand-caret" name="caret-up-down" :size="CARET_SIZE" />
       </button>
 
       <ol class="ui-page-navigation__breadcrumbs">
@@ -58,11 +68,18 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
           <span v-if="index" class="ui-page-navigation__separator" aria-hidden="true">/</span>
           <span
             class="ui-page-navigation__crumb-content"
-            :class="{ 'ui-page-navigation__crumb-content--current': item.current || index === items.length - 1 }"
-            :aria-current="item.current || index === items.length - 1 ? 'page' : undefined"
+            :class="{ 'ui-page-navigation__crumb-content--current': isCurrent(item, index) }"
+            :aria-current="isCurrent(item, index) ? 'page' : undefined"
           >
-            <img v-if="item.image" class="ui-page-navigation__image" :src="item.image" alt="" />
-            <UiIcon v-else-if="item.icon" :name="item.icon" :size="16" />
+            <img
+              v-if="item.image"
+              class="ui-page-navigation__image"
+              :src="item.image"
+              :width="CRUMB_SIZE"
+              :height="CRUMB_SIZE"
+              alt=""
+            />
+            <UiIcon v-else-if="item.icon" :name="item.icon" :size="CRUMB_SIZE" />
             <span>{{ item.label }}</span>
           </span>
         </li>
@@ -77,7 +94,7 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
         type="button"
         @click="emit('action', action.id)"
       >
-        <UiIcon :name="action.icon" :size="16" />
+        <UiIcon :name="action.icon" :size="CRUMB_SIZE" />
         <span>{{ action.label }}</span>
       </button>
     </div>
@@ -114,10 +131,8 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       padding-block: var(--ui-space-2);
     }
 
-    // Here the toggle is just its 20px icon, on the bar's start edge.
+    // Here the toggle is just its icon, on the bar's start edge, in the strong color.
     .ui-page-navigation__toggle {
-      inline-size: 20px;
-      block-size: 20px;
       color: var(--ui-color-icon-strong);
     }
 
@@ -199,19 +214,10 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       color: var(--ui-color-text-soft);
     }
 
+    // Its size comes from the `width` and `height` attributes.
     &__image {
       display: block;
       flex: none;
-      inline-size: 16px;
-      block-size: 16px;
-      object-fit: contain;
-    }
-
-    &__brand-image {
-      display: block;
-      flex: none;
-      inline-size: 20px;
-      block-size: 20px;
       object-fit: contain;
     }
 
@@ -228,16 +234,13 @@ defineExpose({ focusToggle: () => toggleButton.value?.$el.focus() })
       justify-content: center;
       min-inline-size: 66px;
       block-size: 28px;
-      min-block-size: 28px;
       gap: var(--ui-space-6);
       padding: var(--ui-space-6) var(--ui-space-10);
-      border: 0.5px solid var(--ui-color-neutral-250);
+      border: 0.5px solid var(--ui-color-border-action);
       border-radius: var(--ui-radius-6);
       background: var(--ui-color-bg-white);
       color: var(--ui-color-text-secondary);
-      box-shadow:
-        0 1px 1px rgb(0 0 0 / 5%),
-        0 3px 6px -2px rgb(0 0 0 / 2%);
+      box-shadow: var(--ui-shadow-action);
       cursor: pointer;
       @include typography.text('label-compact');
 

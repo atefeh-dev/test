@@ -2,13 +2,15 @@
 import { computed, ref, useAttrs, type Component } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { useCollapsed } from './context'
+import type { UiSidebarItemVariant } from './types'
 import UiSidebarTooltip from './UiSidebarTooltip.vue'
+import { useRailTooltip } from './useRailTooltip'
 
 const props = withDefaults(
   defineProps<{
     /** Element or component to render, for example a router link. Defaults to `a` with an `href`, else `button`. */
     as?: string | Component
-    variant?: 'product' | 'list' | 'nested' | 'profile' | 'account'
+    variant?: UiSidebarItemVariant
     tone?: 'default' | 'brand'
     /** Visual state for a selected row. */
     active?: boolean
@@ -24,11 +26,13 @@ const props = withDefaults(
 
 defineOptions({ inheritAttrs: false })
 
+// Rows whose label already says everything, or that have their own collapsed form, show no pill.
+const WITHOUT_TOOLTIP: UiSidebarItemVariant[] = ['profile', 'account']
+
 const attrs = useAttrs()
 const collapsed = useCollapsed()
-const hovered = ref(false)
-const tooltipTarget = ref<HTMLElement | null>(null)
-const tooltipLabel = ref('')
+const { hovered, target, onEnter, onLeave } = useRailTooltip()
+const label = ref<HTMLElement>()
 
 // `attrs` is not reactive, so this is a function (re-read on every render), not a computed.
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
@@ -38,19 +42,12 @@ const iconWeight = computed(() =>
     ? 'duotone'
     : 'regular',
 )
+const showsTooltip = computed(
+  () =>
+    collapsed.value && hovered.value && !props.disabled && !WITHOUT_TOOLTIP.includes(props.variant),
+)
 const onClick = (event: MouseEvent) => {
   if (props.disabled) event.preventDefault()
-}
-const onHover = (event: MouseEvent | FocusEvent) => {
-  hovered.value = true
-  const target = event.currentTarget as HTMLElement
-  tooltipTarget.value = target
-  tooltipLabel.value = target.querySelector('.ui-sidebar-item__label')?.textContent?.trim() ?? ''
-}
-const onLeave = () => {
-  hovered.value = false
-  tooltipTarget.value = null
-  tooltipLabel.value = ''
 }
 </script>
 
@@ -62,17 +59,11 @@ const onLeave = () => {
     :disabled="tag() === 'button' ? disabled : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :aria-current="active ? 'page' : undefined"
-    :style="collapsed ? { '--_icon': 'var(--ui-color-icon-soft)' } : undefined"
-    @click="onClick"
-    @mouseenter="onHover"
-    @mouseleave="onLeave"
-    @focusin="onHover"
-    @focusout="onLeave"
     :class="[
       'ui-sidebar-item',
       `ui-sidebar-item--${variant}`,
-      { 'ui-sidebar-item--hover-pill': collapsed && hovered },
       {
+        'ui-sidebar-item--hover-pill': collapsed && hovered,
         'ui-sidebar-item--brand': tone === 'brand',
         'ui-sidebar-item--icon-strong': iconTone === 'strong',
         'ui-sidebar-item--spread': spread,
@@ -80,9 +71,14 @@ const onLeave = () => {
         'ui-sidebar-item--disabled': disabled,
       },
     ]"
+    @click="onClick"
+    @mouseenter="onEnter"
+    @mouseleave="onLeave"
+    @focusin="onEnter"
+    @focusout="onLeave"
   >
     <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" :weight="iconWeight" /></slot>
-    <span class="ui-sidebar-item__label"><slot /></span>
+    <span ref="label" class="ui-sidebar-item__label"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
     </span>
@@ -95,10 +91,9 @@ const onLeave = () => {
     />
   </component>
   <UiSidebarTooltip
-    :label="tooltipLabel"
-    :target="tooltipTarget"
-    :brand="tone === 'brand' && !collapsed"
-    :visible="Boolean(collapsed && hovered && variant !== 'profile' && variant !== 'account' && !disabled)"
+    :label="label?.textContent?.trim() ?? ''"
+    :target="target"
+    :visible="showsTooltip"
   />
 </template>
 
@@ -122,9 +117,9 @@ const onLeave = () => {
     background: none;
     color: var(--ui-color-text-sub);
     transition:
-      inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1),
-      background-color 140ms ease,
-      color 140ms ease;
+      inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard),
+      background-color var(--ui-motion-duration-fast) ease,
+      color var(--ui-motion-duration-fast) ease;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -135,21 +130,10 @@ const onLeave = () => {
       outline-offset: -2px;
     }
 
-    &:hover:not(:disabled):not([aria-disabled='true']):not(.ui-sidebar-item--profile):not(.ui-sidebar-item--brand):not(.ui-sidebar-item--list):not(.ui-sidebar-item--nested):not(.ui-sidebar-item--account) {
+    // The other variants define their own hover below.
+    &--product:hover:not(:disabled):not([aria-disabled='true']) {
       --_icon: var(--ui-color-icon-sub);
 
-      background: var(--ui-color-bg-soft);
-      color: var(--ui-color-text-sub);
-    }
-
-    &--brand:hover:not(:disabled):not([aria-disabled='true']) {
-      --_icon: var(--ui-color-bg-white);
-
-      background: var(--ui-color-brand-dark);
-      color: var(--ui-color-bg-white);
-    }
-
-    &--collapsed.ui-sidebar-item--brand:hover:not(:disabled):not([aria-disabled='true']) {
       background: var(--ui-color-bg-soft);
       color: var(--ui-color-text-sub);
     }
@@ -203,13 +187,13 @@ const onLeave = () => {
     &__label {
       flex: 0 1 auto;
       min-inline-size: 0;
-      max-inline-size: 240px;
+      max-inline-size: var(--ui-layout-sidebar-label-max-width);
       overflow: hidden;
       white-space: nowrap;
       opacity: 1;
       transition:
-        max-inline-size 320ms cubic-bezier(0.4, 0, 0.2, 1),
-        opacity 140ms ease 70ms;
+        max-inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard),
+        opacity var(--ui-motion-duration-fast) ease 70ms;
     }
 
     &__trailing {
@@ -222,17 +206,19 @@ const onLeave = () => {
     &__hover-caret {
       flex: none;
       opacity: 0;
-      transition: opacity 140ms ease;
+      transition: opacity var(--ui-motion-duration-fast) ease;
     }
 
     &--spread &__trailing {
       margin-inline-start: auto;
     }
 
+    // Start Here: the label has the icon's color. Hover and the current page are the same as
+    // every other row, because those rules come from the variant and win over this one.
     &--brand {
       --_icon: var(--ui-color-brand-primary);
 
-      color: var(--ui-color-brand-primary);
+      color: var(--_icon);
     }
 
     &--icon-strong {
@@ -304,7 +290,7 @@ const onLeave = () => {
       // Keep the row's leading edge and padding identical to the expanded rail.
       // Centering a 28px row during collapse makes its icon travel across the rail.
       inline-size: 100%;
-      block-size: 28px;
+      block-size: var(--ui-layout-sidebar-row-height);
       align-self: stretch;
       justify-content: flex-start;
       gap: var(--ui-space-6);
@@ -315,14 +301,14 @@ const onLeave = () => {
         opacity: 0;
         // Let the label fade before its width contracts so it never looks clipped.
         transition:
-          max-inline-size 300ms cubic-bezier(0.22, 1, 0.36, 1) 35ms,
+          max-inline-size 300ms var(--ui-motion-ease-out) 35ms,
           opacity 100ms ease-out;
       }
 
       transition:
-        inline-size 360ms cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 140ms ease,
-        color 140ms ease;
+        inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out),
+        background-color var(--ui-motion-duration-fast) ease,
+        color var(--ui-motion-duration-fast) ease;
     }
 
     // List rows have their own padding; their leading icons keep the expanded-state x position.
@@ -336,8 +322,6 @@ const onLeave = () => {
     }
 
     &--collapsed.ui-sidebar-item--account {
-      --_icon: var(--ui-color-icon-sub);
-
       display: flex;
       inline-size: 32px;
       block-size: 32px;

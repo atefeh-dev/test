@@ -88,10 +88,11 @@ The panel layout (`src/app/shell/PanelLayout.vue`) composes the page from contri
 There is one sidebar in the codebase: the `UiSidebar` family in `src/ui/components/UiSidebar`. Its parts (header, item, group, section, panel, …) take slots and plain props, know no module and no router, and are public through `@/ui`.
 
 - **The collapsed state has one owner.** `UiSidebar` takes `collapsed` and provides it to its parts, which switch to their icon-only form (the label stays in the DOM, collapsed to no width, so it remains the accessible name). A caller never repeats that condition on a part.
-- **One toggle.** `UiSidebarToggle` is the single collapse/expand button. The sidebar header uses it to collapse; `UiPageNavigation` uses it to expand while the sidebar is collapsed, so the expand control is never in the sidebar. A place that needs another size or color restyles it from its own rule.
+- **One toggle.** `UiSidebarToggle` is the single collapse/expand button, and `UiPageNavigation` is where it sits: the same button collapses the sidebar and, once collapsed, expands it again, so focus is never lost. The sidebar itself has no toggle. A place that needs another size or color restyles it from its own rule.
 - **Links.** `UiSidebarItem` renders an `a` when it has an `href`, else a `button`. Pass `as` (for example the resolved `RouterLink`) for router links, so `ui` does not import vue-router.
 - **Icons** come from the `UiIcon` registry, which also decides which glyphs mirror in right-to-left.
 - **Widths** (272 px expanded, 60 px collapsed, 264 px submenu) are layout tokens taken from the Figma grid, read by the parts. They are not repeated in any component.
+- **Motion** (the expand and collapse durations and easings) is made of `--ui-motion-*` tokens. The sidebar's width and the labels and rows inside it animate together, so they read the same tokens instead of repeating the numbers.
 - **No second sidebar.** The shell composes these parts and feeds them navigation items. A module contributes navigation items; it never renders its own sidebar. The files in `UiSidebar/demo` only reproduce the Figma frames for the playground and are not a starting point for real screens.
 
 ## Reusing behavior

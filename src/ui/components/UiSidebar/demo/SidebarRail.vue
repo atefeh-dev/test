@@ -34,7 +34,7 @@ const records = ref(true)
   <UiSidebar
     label="Main"
     :collapsed="isCollapsed"
-    :monochrome-when-collapsed="mode === 'administrator'"
+    :monochrome="mode === 'administrator' && managementActive"
   >
     <UiSidebarSection variant="primary">
       <UiSidebarItem

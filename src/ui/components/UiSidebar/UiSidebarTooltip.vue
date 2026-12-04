@@ -5,51 +5,47 @@ const props = defineProps<{
   label: string
   target: HTMLElement | null
   visible: boolean
-  brand?: boolean
 }>()
 
+// The pill grows out of the row's icon: it starts RAIL_OVERLAP before the icon and the label
+// starts ICON_GAP after it. Keep in step with the row's padding (`--ui-space-4`).
+const RAIL_OVERLAP = 4
+const ICON_GAP = 4
+const DEFAULT_ICON_SIZE = 20
+
 const rtl = computed(() => Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'))
+// The pill is teleported out of the rail, so it copies the row label's type from the row.
 const typography = computed(() => {
   if (!props.target) return undefined
 
-  const source = props.target.querySelector<HTMLElement>(
-    '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle',
-  ) ?? props.target
-  if (!source) return undefined
-
+  const source =
+    props.target.querySelector<HTMLElement>(
+      '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle',
+    ) ?? props.target
   const style = getComputedStyle(source)
-  const collapsedBrand =
-    props.target.classList.contains('ui-sidebar-item--brand') &&
-    props.target.closest('.ui-sidebar--collapsed')
+
   return {
     fontFamily: style.fontFamily,
     fontSize: style.fontSize,
     fontWeight: style.fontWeight,
     lineHeight: style.lineHeight,
     letterSpacing: style.letterSpacing,
-    color: props.brand
-      ? 'var(--ui-color-bg-white)'
-      : collapsedBrand
-        ? 'var(--ui-color-text-sub)'
-        : style.color,
+    color: style.color,
   }
 })
 const layout = computed(() => {
   if (!props.target) return undefined
 
   const rect = props.target.getBoundingClientRect()
-  const icon = props.target.querySelector<HTMLElement>('.ui-icon, .ui-avatar')
-  const iconRect = icon?.getBoundingClientRect()
-  const iconStart = iconRect ? iconRect.left : rect.left
-  const iconEnd = iconRect ? iconRect.right : rect.right
-  const iconWidth = iconRect?.width ?? 20
-  const iconGap = 4
-  const railOverlap = 4
+  const iconRect = props.target.querySelector<HTMLElement>('.ui-icon, .ui-avatar')?.getBoundingClientRect()
+  const iconStart = iconRect?.left ?? rect.left
+  const iconEnd = iconRect?.right ?? rect.right
+  const iconSize = iconRect?.width ?? DEFAULT_ICON_SIZE
 
   return {
     top: `${rect.top + rect.height / 2}px`,
-    left: rtl.value ? `${iconEnd + railOverlap}px` : `${iconStart - railOverlap}px`,
-    '--ui-sidebar-tooltip-label-offset': `${railOverlap + iconWidth + iconGap}px`,
+    left: `${rtl.value ? iconEnd + RAIL_OVERLAP : iconStart - RAIL_OVERLAP}px`,
+    '--ui-sidebar-tooltip-label-offset': `${RAIL_OVERLAP + iconSize + ICON_GAP}px`,
   }
 })
 </script>
@@ -60,7 +56,7 @@ const layout = computed(() => {
       <span
         v-if="visible && label && target"
         class="ui-sidebar-tooltip"
-        :class="{ 'ui-sidebar-tooltip--rtl': rtl, 'ui-sidebar-tooltip--brand': brand }"
+        :class="{ 'ui-sidebar-tooltip--rtl': rtl }"
         :style="[layout, typography]"
         aria-hidden="true"
       >
@@ -78,9 +74,13 @@ const layout = computed(() => {
     display: flex;
     align-items: center;
     inline-size: max-content;
-    max-inline-size: min(240px, calc(100vw - 32px));
-    min-block-size: 28px;
-    padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) calc(var(--ui-sidebar-tooltip-label-offset) + var(--ui-space-2));
+    max-inline-size: min(var(--ui-layout-sidebar-label-max-width), calc(100vw - 2 * var(--ui-space-16)));
+    min-block-size: var(--ui-layout-sidebar-row-height);
+    // The icon's side is the label offset. The text's side is as far from its edge as the icon's
+    // drawn glyph is from the pill's edge: the 4px overlap plus the ~3px built into the glyph.
+    --_text-edge: var(--ui-space-7);
+
+    padding: var(--ui-space-4) var(--_text-edge) var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset);
     transform: translateY(-50%);
     border-radius: var(--ui-radius-8);
     background: var(--ui-color-bg-soft);
@@ -94,13 +94,8 @@ const layout = computed(() => {
     }
 
     &--rtl {
-      padding: var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset) var(--ui-space-4) var(--ui-space-6);
+      padding: var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset) var(--ui-space-4) var(--_text-edge);
       transform: translate(-100%, -50%);
-    }
-
-    &--brand {
-      background: var(--ui-color-brand-dark);
-      color: var(--ui-color-bg-white);
     }
 
   }

@@ -19,6 +19,7 @@ $values: (
   'space-20': 20px,
   'space-24': 24px,
   'space-32': 32px,
+  'space-40': 40px,
   'space-48': 48px,
   // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
   // submenu take from the page, so the columns are whatever is left (70 px at 1440 with the expanded sidebar).
@@ -30,6 +31,8 @@ $values: (
   'layout-submenu-width': 264px,
   'layout-app-banner-height': 44px,
   'layout-page-navigation-height': 60px,
+  'layout-sidebar-row-height': 28px,
+  'layout-sidebar-label-max-width': 240px,
   // Radius
   'radius-4': 4px,
   'radius-6': 6px,
@@ -68,8 +71,12 @@ $values: (
   'color-faded-base': #7b7b7b,
   // Violet
   'color-violet-600': #4539cc,
-  // Figma theme purple dark used for the Start Here hover surface.
-  'color-purple-dark': #5b2cc9,
+  // Motion. The sidebar's width and its parts' transitions must stay in step, so they share these.
+  'motion-duration-fast': 140ms,
+  'motion-duration-expand': 320ms,
+  'motion-duration-collapse': 360ms,
+  'motion-ease-standard': cubic-bezier(0.4, 0, 0.2, 1),
+  'motion-ease-out': cubic-bezier(0.22, 1, 0.36, 1),
   // Typography
   'font-family-sans': string.unquote("'Inter', system-ui, sans-serif"),
   'font-family-caption': string.unquote(
