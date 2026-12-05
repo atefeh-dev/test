@@ -9,6 +9,7 @@ export type { IconName } from './components/UiIcon'
 export * from './components/UiPageNavigation'
 export { UiSegmentedControl } from './components/UiSegmentedControl'
 export { UiStatusDot } from './components/UiStatusDot'
+export type { UiStatusDotType } from './components/UiStatusDot'
 // A family of parts: its own index is the single list of what is public.
 export * from './components/UiSidebar'
 export {

@@ -101,18 +101,14 @@ const emit = defineEmits<{ dismiss: [] }>()
       flex: none;
     }
 
-    // The title and the separator are Label/Small; the description is Paragraph/Small.
+    // The whole message is Label/Small (Inter 500, 14/20, -0.6%), with the banner's 12px gap.
     &__message {
       display: inline-flex;
       align-items: center;
-      gap: var(--ui-space-8);
+      gap: var(--ui-space-12);
       min-inline-size: 0;
       white-space: nowrap;
       @include typography.text('label-small');
-    }
-
-    &__description {
-      @include typography.text('paragraph-small');
     }
 
     &__action {
@@ -133,6 +129,7 @@ const emit = defineEmits<{ dismiss: [] }>()
       text-decoration: underline solid;
       text-decoration-skip-ink: none;
       text-decoration-thickness: from-font;
+      text-underline-offset: 0;
       text-underline-position: from-font;
     }
 

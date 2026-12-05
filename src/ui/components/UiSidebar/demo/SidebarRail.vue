@@ -16,10 +16,13 @@ import avatar from './avatar.svg'
 import SidebarProfile from './SidebarProfile.vue'
 import { MODES, PRODUCT_ITEMS, RECORDS, type Mode } from './data'
 
-const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean; managementActive?: boolean }>(), {
-  collapsed: false,
-  managementActive: false,
-})
+const props = withDefaults(
+  defineProps<{ mode: Mode; collapsed?: boolean; managementActive?: boolean }>(),
+  {
+    collapsed: false,
+    managementActive: false,
+  },
+)
 const emit = defineEmits<{ management: []; 'update:collapsed': [collapsed: boolean] }>()
 
 const isCollapsed = computed(() => props.collapsed)
@@ -29,7 +32,6 @@ const items = computed(() => PRODUCT_ITEMS.filter((item) => at(item.from)))
 const records = ref(true)
 // The record the user last picked. List rows (Pinned, Binders, ...) are labels and never selected.
 const picked = ref<string | null>(null)
-
 </script>
 
 <template>
@@ -40,16 +42,10 @@ const picked = ref<string | null>(null)
     @update:collapsed="emit('update:collapsed', $event)"
   >
     <UiSidebarSection variant="primary">
-      <UiSidebarItem
-        href="#start"
-        tone="brand"
-        icon="hand-waving"
-      >
-        Start Here
-      </UiSidebarItem>
-      <UiSidebarItem v-if="mode === 'administrator'" href="#assigned" spread>
+      <UiSidebarItem href="#start" tone="brand" icon="hand-waving"> Start Here </UiSidebarItem>
+      <UiSidebarItem v-if="mode === 'business' || mode === 'administrator'" href="#assigned" spread>
         <template #icon><UiAvatar :src="avatar" /></template>
-        Assign to Me
+        Assigned to me
         <template #trailing>
           <UiBadge tone="faded" shape="pill">
             <template #icon><UiIcon name="list-bullets" :size="12" /></template>
@@ -73,7 +69,7 @@ const picked = ref<string | null>(null)
       >
         {{ item.label }}
         <template v-if="mode === 'lite' && item.id === 'automation'" #trailing>
-          <UiBadge tone="soon" shape="pill">Soon</UiBadge>
+          <UiBadge tone="limited" shape="pill">Business</UiBadge>
         </template>
         <template v-else-if="mode === 'administrator' && item.id === 'forms'" #trailing>
           <UiBadge tone="info">6 New</UiBadge>
@@ -86,11 +82,7 @@ const picked = ref<string | null>(null)
 
     <UiSidebarDivider />
 
-    <UiSidebarItem
-      href="#pinned"
-      variant="list"
-      icon="push-pin"
-    >
+    <UiSidebarItem href="#pinned" variant="list" icon="push-pin">
       Pinned
       <template #trailing><UiIcon name="caret-right" :size="10" /></template>
     </UiSidebarItem>
@@ -98,11 +90,7 @@ const picked = ref<string | null>(null)
     <UiSidebarDivider />
 
     <UiSidebarSection variant="lists">
-      <UiSidebarGroup
-        v-model:open="records"
-        icon="database"
-        label="Records"
-      >
+      <UiSidebarGroup v-model:open="records" icon="database" label="Records">
         <template #actions>
           <UiSidebarAction icon="list-plus" label="Add record list" :size="18" />
           <UiSidebarAction icon="gear" label="Manage record lists" :size="18" />
@@ -119,22 +107,14 @@ const picked = ref<string | null>(null)
           {{ record.label }}
         </UiSidebarItem>
       </UiSidebarGroup>
-      <UiSidebarItem
-        href="#binders"
-        variant="list"
-        icon="books"
-      >
+      <UiSidebarItem href="#binders" variant="list" icon="books">
         Binders
         <template #trailing>
           <UiIcon name="caret-right" :size="10" />
           <UiStatusDot />
         </template>
       </UiSidebarItem>
-      <UiSidebarItem
-        href="#financials"
-        variant="list"
-        icon="invoice"
-      >
+      <UiSidebarItem href="#financials" variant="list" icon="invoice">
         Financials Documents
         <template #trailing><UiIcon name="caret-right" :size="10" /></template>
       </UiSidebarItem>

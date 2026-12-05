@@ -6,7 +6,7 @@ import { useRailTooltip } from './useRailTooltip'
 
 /**
  * An icon-only button for the sidebar's footer (sign out, administration, ...). It draws the
- * `duotone` glyph on hover, focus and while `active`, and names itself with the rail's label
+ * regular-weight glyph in every state, and names itself with the rail's label
  * pill when the sidebar is collapsed. `label` is both its accessible name and the pill's text.
  */
 defineProps<{ icon: IconName; label: string; active?: boolean }>()
@@ -31,7 +31,7 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
     @focusin="onEnter"
     @focusout="onLeave"
   >
-    <UiIcon :name="icon" :weight="active || hovered ? 'duotone' : 'regular'" />
+    <UiIcon :name="icon" weight="regular" />
   </button>
   <UiSidebarTooltip :label="label" :target="target" :visible="collapsed && hovered" />
 </template>

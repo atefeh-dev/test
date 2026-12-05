@@ -3,5 +3,8 @@ import UiStatusDot from './UiStatusDot.vue'
 </script>
 
 <template>
-  <UiStatusDot />
+  <div style="display: flex; gap: 12px; align-items: center">
+    <UiStatusDot />
+    <UiStatusDot type="brand" />
+  </div>
 </template>

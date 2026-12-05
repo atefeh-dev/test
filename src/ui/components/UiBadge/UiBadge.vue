@@ -2,7 +2,7 @@
 withDefaults(
   defineProps<{
     /** `faded` is the count style: Inter, uppercase, usually with an icon. */
-    tone?: 'neutral' | 'info' | 'outline' | 'faded' | 'soon'
+    tone?: 'neutral' | 'info' | 'outline' | 'faded' | 'limited'
     shape?: 'rounded' | 'pill'
   }>(),
   { tone: 'neutral', shape: 'rounded' },
@@ -40,8 +40,8 @@ withDefaults(
     }
 
     &--neutral {
-      background: var(--ui-color-bg-quaternary);
-      color: var(--ui-color-text-secondary);
+      background: var(--ui-color-neutral-200);
+      color: var(--ui-color-text-sub-600);
     }
 
     &--info {
@@ -69,17 +69,17 @@ withDefaults(
       @include typography.text('subheading-2x-small');
     }
 
-    &--soon {
-      inline-size: 50px;
-      block-size: 18px;
+    // Figma "Limited": hugs its content (50 × 18 with the word "Limited"). The 1px stroke is a real
+    // border, and the 2px of vertical padding + 12px line + 2px border make the 18px height.
+    &--limited {
       padding-block: var(--ui-space-2);
       padding-inline: var(--ui-space-6);
       gap: var(--ui-space-2);
-      border: 1px solid var(--ui-color-border-secondary);
+      border: var(--ui-stroke-sm) solid var(--ui-color-border-secondary);
       border-radius: var(--ui-radius-full);
       background: var(--ui-color-bg-white);
-      color: var(--ui-color-text-disabled);
-      @include typography.text('subheading-2x-small');
+      color: var(--ui-color-text-sub);
+      @include typography.text('label-2x-small');
     }
   }
 }

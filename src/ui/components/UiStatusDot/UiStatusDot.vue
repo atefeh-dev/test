@@ -1,6 +1,13 @@
+<script setup lang="ts">
+/** One entry per Figma "Status Badge" type. */
+export type UiStatusDotType = 'offline' | 'brand'
+
+withDefaults(defineProps<{ type?: UiStatusDotType }>(), { type: 'offline' })
+</script>
+
 <template>
   <svg
-    class="ui-status-dot"
+    :class="['ui-status-dot', `ui-status-dot--${type}`]"
     width="16"
     height="16"
     viewBox="0 0 16 16"
@@ -18,8 +25,16 @@
     flex: none;
 
     circle {
-      fill: var(--ui-color-bg-disabled);
+      fill: var(--_fill);
       stroke: var(--ui-color-border-inverted);
+    }
+
+    &--offline {
+      --_fill: var(--ui-color-bg-disabled);
+    }
+
+    &--brand {
+      --_fill: var(--ui-color-brand-primary);
     }
   }
 }
