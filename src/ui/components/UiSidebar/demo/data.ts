@@ -21,15 +21,6 @@ export const PRODUCT_ITEMS: {
   { id: 'settings', label: 'Settings', icon: 'sliders-horizontal', from: 'free' },
 ]
 
-// Figma draws some item icons in the darker `strong` color and others in `sub`, per state.
-export const STRONG_ICONS: Record<Mode, string[]> = {
-  free: ['documents'],
-  lite: ['documents', 'templates'],
-  pro: ['documents', 'templates'],
-  business: ['documents', 'templates', 'insights', 'automation'],
-  administrator: ['insights', 'workflows'],
-}
-
 export const RECORDS: Record<Mode, { label: string; icon: IconName }[]> = {
   free: [
     { label: 'People', icon: 'address-book-tabs' },

@@ -62,6 +62,10 @@ $light: (
   'color-brand-primary': var(--ui-color-violet-600),
   // Avatar component sizes from the design system.
   'avatar-size-small': var(--ui-space-20),
+  // Icon glyph and icon-only button sizes.
+  'icon-size-medium': var(--ui-space-20),
+  'icon-button-size': var(--ui-space-24),
+  'avatar-size-compact': var(--ui-space-24),
   'avatar-size-medium': var(--ui-space-32),
   'avatar-size-large': var(--ui-space-40),
   // Brand/Doclast/Primary

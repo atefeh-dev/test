@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { UiSidebar, UiSidebarGroup, UiSidebarHeader, UiSidebarItem } from '.'
+import { UiSidebar, UiSidebarGroup, UiSidebarHeader, UiSidebarIconButton, UiSidebarItem } from '.'
 
 const item = () =>
   h(
@@ -129,5 +129,91 @@ describe('UiSidebar monochrome', () => {
     expect(rail({ collapsed: true }).classes()).not.toContain('ui-sidebar--monochrome')
     expect(rail({ collapsed: true, monochrome: true }).classes()).toContain('ui-sidebar--monochrome')
     expect(rail({ monochrome: true }).classes()).toContain('ui-sidebar--monochrome')
+  })
+})
+
+describe('UiSidebarIconButton', () => {
+  const button = (collapsed: boolean, props: { active?: boolean } = {}) =>
+    mount(UiSidebar, {
+      props: { collapsed },
+      slots: {
+        default: () => h(UiSidebarIconButton, { icon: 'gear', label: 'Administrator', ...props }),
+      },
+      attachTo: document.body,
+    })
+
+  it('is named by its label and passes its listeners to the button', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(UiSidebarIconButton, {
+      props: { icon: 'sign-out', label: 'Exit' },
+      attrs: { onClick },
+    })
+
+    await wrapper.get('button').trigger('click')
+
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Exit')
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('shows its label pill on hover, only while the sidebar is collapsed', async () => {
+    const pillAfterHover = async (collapsed: boolean) => {
+      const wrapper = button(collapsed)
+      await wrapper.get('button').trigger('mouseenter')
+      const pill = document.body.querySelector('.ui-sidebar-tooltip')?.textContent?.trim() ?? null
+      wrapper.unmount()
+
+      return pill
+    }
+
+    expect(await pillAfterHover(true)).toBe('Administrator')
+    expect(await pillAfterHover(false)).toBeNull()
+  })
+
+  it('reports whether it is pressed only when it has an active state', () => {
+    expect(button(false, { active: true }).get('button').attributes('aria-pressed')).toBe('true')
+    expect(button(false).get('button').attributes('aria-pressed')).toBeUndefined()
+  })
+})
+
+describe('opening the collapsed sidebar', () => {
+  const mountRail = (collapsed: boolean) =>
+    mount(UiSidebar, {
+      props: { collapsed },
+      slots: {
+        default: () => [
+          h(UiSidebarItem, { variant: 'list', icon: 'push-pin', href: '#pinned' }, () => 'Pinned'),
+          h(UiSidebarItem, { icon: 'files', href: '#documents' }, () => 'Documents'),
+          h(UiSidebarGroup, { icon: 'database', label: 'Records', open: true }),
+        ],
+      },
+    })
+
+  it('asks to open when a list row or a group is clicked in the narrow rail', async () => {
+    const wrapper = mountRail(true)
+
+    await wrapper.get('a[href="#pinned"]').trigger('click')
+    await wrapper.get('.ui-sidebar-group__toggle').trigger('click')
+
+    expect(wrapper.emitted('update:collapsed')).toEqual([[false], [false]])
+  })
+
+  it('never navigates from a list row, collapsed or not', () => {
+    for (const collapsed of [true, false]) {
+      const wrapper = mountRail(collapsed)
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+      wrapper.get('a[href="#pinned"]').element.dispatchEvent(click)
+
+      expect(click.defaultPrevented).toBe(true)
+    }
+  })
+
+  it('leaves other rows, and the expanded sidebar, alone', async () => {
+    const collapsed = mountRail(true)
+    await collapsed.get('a[href="#documents"]').trigger('click')
+    const expanded = mountRail(false)
+    await expanded.get('a[href="#pinned"]').trigger('click')
+
+    expect(collapsed.emitted('update:collapsed')).toBeUndefined()
+    expect(expanded.emitted('update:collapsed')).toBeUndefined()
   })
 })

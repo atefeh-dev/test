@@ -2,7 +2,7 @@
 import { useId } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { UiVisuallyHidden } from '../UiVisuallyHidden'
-import { useCollapsed } from './context'
+import { useCollapsed, useExpandSidebar } from './context'
 import UiSidebarTooltip from './UiSidebarTooltip.vue'
 import { useRailTooltip } from './useRailTooltip'
 
@@ -10,10 +10,12 @@ defineProps<{ icon: IconName; label: string }>()
 
 const open = defineModel<boolean>('open', { default: false })
 const collapsed = useCollapsed()
+const expandSidebar = useExpandSidebar()
 const bodyId = useId()
 const { hovered, target, onEnter, onLeave } = useRailTooltip()
 const toggle = () => {
-  if (!collapsed.value) open.value = !open.value
+  if (collapsed.value) expandSidebar()
+  else open.value = !open.value
 }
 </script>
 
@@ -94,6 +96,9 @@ const toggle = () => {
       padding: 0;
       border: 0;
       background: none;
+      // The rail's label pill reads this to match the icon's color.
+      --_icon: var(--ui-color-icon-soft);
+
       color: var(--ui-color-text-soft);
       text-align: start;
       cursor: pointer;
@@ -101,10 +106,12 @@ const toggle = () => {
 
       &:hover:not(:disabled),
       &:focus-visible {
+        --_icon: var(--ui-color-icon-sub);
+
         color: var(--ui-color-text-sub);
 
         .ui-icon {
-          color: var(--ui-color-icon-sub);
+          color: var(--_icon);
         }
       }
 

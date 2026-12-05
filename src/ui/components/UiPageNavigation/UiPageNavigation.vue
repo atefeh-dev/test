@@ -86,7 +86,7 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       </ol>
     </div>
 
-    <div v-if="actions.length && !collapsed" class="ui-page-navigation__actions">
+    <div v-if="actions.length" class="ui-page-navigation__actions">
       <button
         v-for="action in actions"
         :key="action.id"
@@ -180,7 +180,7 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       min-inline-size: 0;
       overflow: hidden;
       color: var(--ui-color-text-soft);
-      @include typography.text('label-small');
+      @include typography.text('label-compact');
     }
 
     &__crumb-content {

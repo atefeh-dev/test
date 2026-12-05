@@ -14,19 +14,21 @@ import {
 } from '..'
 import avatar from './avatar.svg'
 import SidebarProfile from './SidebarProfile.vue'
-import { MODES, PRODUCT_ITEMS, RECORDS, STRONG_ICONS, type Mode } from './data'
+import { MODES, PRODUCT_ITEMS, RECORDS, type Mode } from './data'
 
 const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean; managementActive?: boolean }>(), {
   collapsed: false,
   managementActive: false,
 })
-const emit = defineEmits<{ management: [] }>()
+const emit = defineEmits<{ management: []; 'update:collapsed': [collapsed: boolean] }>()
 
 const isCollapsed = computed(() => props.collapsed)
 const rank = (mode: Mode) => MODES.indexOf(mode)
 const at = (from: Mode) => rank(props.mode) >= rank(from)
 const items = computed(() => PRODUCT_ITEMS.filter((item) => at(item.from)))
 const records = ref(true)
+// The record the user last picked. List rows (Pinned, Binders, ...) are labels and never selected.
+const picked = ref<string | null>(null)
 
 </script>
 
@@ -35,6 +37,7 @@ const records = ref(true)
     label="Main"
     :collapsed="isCollapsed"
     :monochrome="mode === 'administrator' && managementActive"
+    @update:collapsed="emit('update:collapsed', $event)"
   >
     <UiSidebarSection variant="primary">
       <UiSidebarItem
@@ -65,7 +68,6 @@ const records = ref(true)
         :key="item.id"
         :href="`#${item.id}`"
         :icon="item.icon"
-        :icon-tone="item.id === 'settings' || STRONG_ICONS[mode].includes(item.id) ? 'strong' : 'sub'"
         :spread="mode === 'administrator'"
         :active="mode === 'lite' && item.id === 'templates'"
       >
@@ -84,7 +86,11 @@ const records = ref(true)
 
     <UiSidebarDivider />
 
-    <UiSidebarItem href="#pinned" variant="list" icon="push-pin">
+    <UiSidebarItem
+      href="#pinned"
+      variant="list"
+      icon="push-pin"
+    >
       Pinned
       <template #trailing><UiIcon name="caret-right" :size="10" /></template>
     </UiSidebarItem>
@@ -92,7 +98,11 @@ const records = ref(true)
     <UiSidebarDivider />
 
     <UiSidebarSection variant="lists">
-      <UiSidebarGroup v-model:open="records" icon="database" label="Records">
+      <UiSidebarGroup
+        v-model:open="records"
+        icon="database"
+        label="Records"
+      >
         <template #actions>
           <UiSidebarAction icon="list-plus" label="Add record list" :size="18" />
           <UiSidebarAction icon="gear" label="Manage record lists" :size="18" />
@@ -103,35 +113,39 @@ const records = ref(true)
           href="#record"
           variant="nested"
           :icon="record.icon"
+          :active="picked === `record:${record.label}`"
+          @click.prevent="picked = `record:${record.label}`"
         >
           {{ record.label }}
         </UiSidebarItem>
       </UiSidebarGroup>
-      <UiSidebarItem href="#binders" variant="list" icon="books">
+      <UiSidebarItem
+        href="#binders"
+        variant="list"
+        icon="books"
+      >
         Binders
         <template #trailing>
           <UiIcon name="caret-right" :size="10" />
           <UiStatusDot />
         </template>
       </UiSidebarItem>
-      <UiSidebarItem href="#financials" variant="list" icon="invoice">
+      <UiSidebarItem
+        href="#financials"
+        variant="list"
+        icon="invoice"
+      >
         Financials Documents
         <template #trailing><UiIcon name="caret-right" :size="10" /></template>
       </UiSidebarItem>
     </UiSidebarSection>
 
     <template #footer>
-      <UiSidebarItem
-        v-if="mode === 'administrator'"
-        href="#management"
-        variant="account"
-        icon="gear"
-        :active="managementActive"
-        @click.prevent="emit('management')"
-      >
-        Administration
-      </UiSidebarItem>
-      <SidebarProfile />
+      <SidebarProfile
+        :administrator="mode === 'administrator'"
+        :management-active="managementActive"
+        @management="emit('management')"
+      />
     </template>
   </UiSidebar>
 </template>

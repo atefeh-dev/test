@@ -14,6 +14,7 @@ describe('UiAvatar', () => {
 
   it('takes its size from the design tokens, small by default', () => {
     expect(sizeOf({})).toContain('var(--ui-avatar-size-small)')
+    expect(sizeOf({ size: 'compact' })).toContain('var(--ui-avatar-size-compact)')
     expect(sizeOf({ size: 'large' })).toContain('var(--ui-avatar-size-large)')
   })
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useAttrs, type Component } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
-import { useCollapsed } from './context'
+import { useCollapsed, useExpandSidebar } from './context'
 import type { UiSidebarItemVariant } from './types'
 import UiSidebarTooltip from './UiSidebarTooltip.vue'
 import { useRailTooltip } from './useRailTooltip'
@@ -15,13 +15,11 @@ const props = withDefaults(
     /** Visual state for a selected row. */
     active?: boolean
     disabled?: boolean
-    /** Icon color. The design uses both: the standard `sub` and the darker `strong`. */
-    iconTone?: 'sub' | 'strong'
     icon?: IconName
     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
     spread?: boolean
   }>(),
-  { variant: 'product', tone: 'default', iconTone: 'sub', spread: false, active: false, disabled: false },
+  { variant: 'product', tone: 'default', spread: false, active: false, disabled: false },
 )
 
 defineOptions({ inheritAttrs: false })
@@ -31,6 +29,7 @@ const WITHOUT_TOOLTIP: UiSidebarItemVariant[] = ['profile', 'account']
 
 const attrs = useAttrs()
 const collapsed = useCollapsed()
+const expandSidebar = useExpandSidebar()
 const { hovered, target, onEnter, onLeave } = useRailTooltip()
 const label = ref<HTMLElement>()
 
@@ -47,7 +46,13 @@ const showsTooltip = computed(
     collapsed.value && hovered.value && !props.disabled && !WITHOUT_TOOLTIP.includes(props.variant),
 )
 const onClick = (event: MouseEvent) => {
-  if (props.disabled) event.preventDefault()
+  if (props.disabled) {
+    event.preventDefault()
+  } else if (props.variant === 'list') {
+    // A list row only opens the sidebar: it never navigates, collapsed or not.
+    event.preventDefault()
+    if (collapsed.value) expandSidebar()
+  }
 }
 </script>
 
@@ -65,7 +70,6 @@ const onClick = (event: MouseEvent) => {
       {
         'ui-sidebar-item--hover-pill': collapsed && hovered,
         'ui-sidebar-item--brand': tone === 'brand',
-        'ui-sidebar-item--icon-strong': iconTone === 'strong',
         'ui-sidebar-item--spread': spread,
         'ui-sidebar-item--collapsed': collapsed,
         'ui-sidebar-item--disabled': disabled,
@@ -138,6 +142,13 @@ const onClick = (event: MouseEvent) => {
       color: var(--ui-color-text-sub);
     }
 
+    // Start Here: the handshake icon follows the label to purple on hover.
+    &--brand.ui-sidebar-item--product:not(.ui-sidebar-item--collapsed):hover:not(:disabled):not([aria-disabled='true']) {
+      --_icon: var(--ui-color-brand-primary);
+
+      color: var(--ui-color-brand-primary);
+    }
+
     &--list:hover:not(:disabled):not([aria-disabled='true']) {
       --_icon: var(--ui-color-icon-sub);
 
@@ -171,6 +182,18 @@ const onClick = (event: MouseEvent) => {
 
       background: var(--ui-color-bg-soft);
       color: var(--ui-color-text-strong);
+    }
+
+    // A selected sub-list row (a record under Records): strong text and icon, no fill, and the
+    // caret that hover shows stays visible.
+    &--nested[aria-current='page'] {
+      --_icon: var(--ui-color-text-strong);
+
+      background: none;
+
+      .ui-sidebar-item__hover-caret {
+        opacity: 1;
+      }
     }
 
     &--disabled,
@@ -213,16 +236,13 @@ const onClick = (event: MouseEvent) => {
       margin-inline-start: auto;
     }
 
-    // Start Here: the label has the icon's color. Hover and the current page are the same as
+    // Start Here (expanded): the label has the icon's color. Hover and the current page are the same as
     // every other row, because those rules come from the variant and win over this one.
-    &--brand {
+    // Only while the sidebar is expanded; the collapsed rail keeps the regular icon color.
+    &--brand:not(.ui-sidebar-item--collapsed) {
       --_icon: var(--ui-color-brand-primary);
 
       color: var(--_icon);
-    }
-
-    &--icon-strong {
-      --_icon: var(--ui-color-icon-strong);
     }
 
     // Inline trailing content (not pushed to the end) sits 1px further from the label.

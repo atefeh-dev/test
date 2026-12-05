@@ -7,7 +7,7 @@ const props = withDefaults(
     /** Empty for a decorative avatar (the default). */
     alt?: string
     /** A named size from the design tokens, or a pixel value for one-off cases. */
-    size?: number | 'small' | 'medium' | 'large'
+    size?: number | 'small' | 'compact' | 'medium' | 'large'
   }>(),
   { alt: '', size: 'small' },
 )

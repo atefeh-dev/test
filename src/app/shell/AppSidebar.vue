@@ -5,6 +5,8 @@ import { useProductName } from '@/core/module'
 import { UiSidebar, UiSidebarSection } from '@/ui'
 import NavEntry from './NavEntry.vue'
 
+const emit = defineEmits<{ 'update:collapsed': [collapsed: boolean] }>()
+
 withDefaults(
   defineProps<{
     main: ResolvedNavItem[]
@@ -22,7 +24,7 @@ const product = useProductName()
 </script>
 
 <template>
-  <UiSidebar :label="product" :collapsed="collapsed">
+  <UiSidebar :label="product" :collapsed="collapsed" @update:collapsed="emit('update:collapsed', $event)">
     <UiSidebarSection as="nav" :aria-label="t('nav.main')">
       <NavEntry v-for="item in main" :key="item.id" :item="item" :active="item.id === activeId" />
     </UiSidebarSection>

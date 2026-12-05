@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue'
-import { collapsedKey } from './context'
+import { collapsedKey, expandKey } from './context'
 
 const props = withDefaults(
   defineProps<{
@@ -17,10 +17,16 @@ const props = withDefaults(
   { collapsed: false },
 )
 
+const emit = defineEmits<{
+  /** The sidebar asks to open itself (a list or group was clicked in the narrow rail). */
+  'update:collapsed': [collapsed: boolean]
+}>()
+
 provide(
   collapsedKey,
   computed(() => props.collapsed),
 )
+provide(expandKey, () => emit('update:collapsed', false))
 </script>
 
 <template>
@@ -80,11 +86,21 @@ provide(
       transition: inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out);
     }
 
+    // Collapsed rail: row avatars (Assign to Me) are black and white like the row icons.
+    &--collapsed .ui-sidebar-item .ui-avatar {
+      filter: grayscale(1);
+    }
+
     // Neutral rail: no brand or strong colors at rest, grayscale images. Hover and the current
     // page are left out so their own colors still apply.
     &--monochrome {
-      .ui-sidebar-item:not(:hover):not([aria-current='page']) .ui-icon {
-        color: var(--ui-color-icon-soft);
+      // Regular rows (Start Here, Notifications, ...) use icon/sub; list rows (Pinned) icon/soft.
+      .ui-sidebar-item:not(:hover):not([aria-current='page']) {
+        --_icon: var(--ui-color-icon-sub);
+      }
+
+      .ui-sidebar-item--list:not(:hover):not([aria-current='page']) {
+        --_icon: var(--ui-color-icon-soft);
       }
 
       // Start Here reads like every other row here, label included.

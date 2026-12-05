@@ -13,6 +13,7 @@ import {
   UiSidebarSection,
 } from '..'
 import { ADMIN_PANELS, ADMIN_SECTIONS, type AdminSection } from './data'
+import SidebarAdminHeader from './SidebarAdminHeader.vue'
 import SidebarRail from './SidebarRail.vue'
 
 const collapsed = ref(false)
@@ -67,10 +68,12 @@ const toggleSidebar = () => {
             :collapsed="collapsed"
             :management-active="managementOpen"
             @management="managementOpen = !managementOpen"
+            @update:collapsed="collapsed = $event"
           />
 
           <Transition name="ui-sidebar-panel">
             <UiSidebarPanel v-if="managementOpen">
+              <template #header><SidebarAdminHeader /></template>
               <UiSegmentedControl
                 v-model="current"
                 label="Management section"

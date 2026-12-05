@@ -41,6 +41,7 @@ const toggleSidebar = () => (settings.sidebarCollapsed = !settings.sidebarCollap
         :footer="footer"
         :active-id="railActiveId"
         :collapsed="settings.sidebarCollapsed"
+        @update:collapsed="settings.sidebarCollapsed = $event"
       />
     </template>
 

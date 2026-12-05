@@ -14,14 +14,19 @@ const ICON_GAP = 4
 const DEFAULT_ICON_SIZE = 20
 
 const rtl = computed(() => Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'))
-// The pill is teleported out of the rail, so it copies the row label's type from the row.
+// The pill is teleported out of the rail, so it copies the row label's type from the row. Its color
+// is the icon's (`--_icon`, which a hovered part has already switched), so text and icon always match.
+const TYPE_SOURCE = '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle'
 const typography = computed(() => {
   if (!props.target) return undefined
 
-  const source =
-    props.target.querySelector<HTMLElement>(
-      '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle',
-    ) ?? props.target
+  const color = getComputedStyle(props.target).getPropertyValue('--_icon').trim()
+  const source = props.target.matches(TYPE_SOURCE)
+    ? props.target
+    : props.target.querySelector<HTMLElement>(TYPE_SOURCE)
+  // Targets without a label (icon buttons, the avatar) get the pill's own default type.
+  if (!source) return color ? { color } : undefined
+
   const style = getComputedStyle(source)
 
   return {
@@ -30,7 +35,7 @@ const typography = computed(() => {
     fontWeight: style.fontWeight,
     lineHeight: style.lineHeight,
     letterSpacing: style.letterSpacing,
-    color: style.color,
+    color: color || style.color,
   }
 })
 const layout = computed(() => {
@@ -67,6 +72,8 @@ const layout = computed(() => {
 </template>
 
 <style lang="scss">
+@use '../../styles/typography';
+
 @layer ui.components {
   .ui-sidebar-tooltip {
     position: fixed;
@@ -84,8 +91,10 @@ const layout = computed(() => {
     transform: translateY(-50%);
     border-radius: var(--ui-radius-8);
     background: var(--ui-color-bg-soft);
+    color: var(--ui-color-text-sub);
     pointer-events: none;
     white-space: nowrap;
+    @include typography.text('label-x-small');
     clip-path: inset(0 0 0 0 round var(--ui-radius-8));
 
     &__label {
@@ -126,6 +135,9 @@ const layout = computed(() => {
 
   .ui-sidebar-item--hover-pill > .ui-icon,
   .ui-sidebar-item--hover-pill > .ui-avatar,
+  // Any other trigger marks itself with `data-ui-sidebar-pill-host` while its pill is shown.
+  [data-ui-sidebar-pill-host] > .ui-icon,
+  [data-ui-sidebar-pill-host] > .ui-avatar,
   .ui-sidebar-group__toggle--hover-pill > .ui-icon {
     position: relative;
     z-index: 1001;
