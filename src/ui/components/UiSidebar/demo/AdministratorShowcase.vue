@@ -71,32 +71,30 @@ const toggleSidebar = () => {
             @update:collapsed="collapsed = $event"
           />
 
-          <Transition name="ui-sidebar-panel">
-            <UiSidebarPanel v-if="managementOpen">
-              <template #header><SidebarAdminHeader /></template>
-              <UiSegmentedControl
-                v-model="current"
-                label="Management section"
-                :options="ADMIN_SECTIONS"
-                :surface="current === 'accounts' ? 'weak' : 'white'"
-              />
-              <UiSidebarHeading
-                :title="ADMIN_PANELS[current].title"
-                :description="ADMIN_PANELS[current].description"
-              />
-              <UiSidebarDivider />
-              <UiSidebarSection as="nav" :aria-label="`${ADMIN_PANELS[current].title} pages`">
-                <UiSidebarItem
-                  v-for="item in ADMIN_PANELS[current].items"
-                  :key="item.label"
-                  href="#item"
-                  :icon="item.icon"
-                >
-                  {{ item.label }}
-                </UiSidebarItem>
-              </UiSidebarSection>
-            </UiSidebarPanel>
-          </Transition>
+          <UiSidebarPanel :open="managementOpen">
+            <template #header><SidebarAdminHeader /></template>
+            <UiSegmentedControl
+              v-model="current"
+              label="Management section"
+              :options="ADMIN_SECTIONS"
+              :surface="current === 'accounts' ? 'weak' : 'white'"
+            />
+            <UiSidebarHeading
+              :title="ADMIN_PANELS[current].title"
+              :description="ADMIN_PANELS[current].description"
+            />
+            <UiSidebarDivider />
+            <UiSidebarSection as="nav" :aria-label="`${ADMIN_PANELS[current].title} pages`">
+              <UiSidebarItem
+                v-for="item in ADMIN_PANELS[current].items"
+                :key="item.label"
+                href="#item"
+                :icon="item.icon"
+              >
+                {{ item.label }}
+              </UiSidebarItem>
+            </UiSidebarSection>
+          </UiSidebarPanel>
         </UiSidebarLayout>
       </template>
 

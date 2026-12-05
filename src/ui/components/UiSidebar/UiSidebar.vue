@@ -57,10 +57,14 @@ provide(expandKey, () => emit('update:collapsed', false))
     block-size: 100%;
     padding: var(--ui-space-14);
     padding-block-end: var(--ui-space-20);
+    // The only border: on the sidebar's end edge.
+    border: 0;
     border-inline-end: 1px solid var(--ui-color-stroke-sub);
     overflow: clip;
     background: var(--ui-color-bg-weak);
-    transition: inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard);
+    transition:
+      inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard),
+      padding-block-end var(--ui-motion-duration-expand) var(--ui-motion-ease-standard);
 
     &__menu {
       display: flex;
@@ -82,8 +86,12 @@ provide(expandKey, () => emit('update:collapsed', false))
     // with a 10px gap between its blocks.
     &--collapsed {
       inline-size: var(--ui-layout-sidebar-width-collapsed);
+      // The collapsed rail's own padding: 14px on three sides, 18px at the bottom.
+      padding-block-end: var(--ui-space-18);
       // Collapse eases out quickly, then settles gently. Expand keeps the established timing.
-      transition: inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out);
+      transition:
+        inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out),
+        padding-block-end var(--ui-motion-duration-collapse) var(--ui-motion-ease-out);
     }
 
     // Collapsed rail: row avatars (Assign to Me) are black and white like the row icons.
@@ -108,7 +116,8 @@ provide(expandKey, () => emit('update:collapsed', false))
         color: var(--ui-color-text-sub);
       }
 
-      :is(.ui-avatar, .ui-sidebar-switcher__leading) {
+      // Row avatars only: the footer's profile avatar keeps its colors.
+      :is(.ui-sidebar-item .ui-avatar, .ui-sidebar-switcher__leading) {
         mix-blend-mode: luminosity;
       }
     }
