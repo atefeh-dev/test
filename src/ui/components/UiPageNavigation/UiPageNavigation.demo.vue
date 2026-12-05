@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UiPageNavigationAction, UiPageNavigationCrumb } from './UiPageNavigation.vue'
+import { ref } from 'vue'
 import UiPageNavigation from './UiPageNavigation.vue'
 import tile from '../UiSidebar/demo/workspace-tile.svg'
 
@@ -13,8 +14,9 @@ const adminItems: UiPageNavigationCrumb[] = [
   { label: 'Accounts', icon: 'user-square' },
   { label: 'Users', icon: 'users-three', current: true },
 ]
+const panelOpen = ref(false)
 const actions: UiPageNavigationAction[] = [
-  { id: 'instruction', label: 'Instruction', icon: 'book-open-text' },
+  { id: 'guide', label: 'Guide', icon: 'map-trifold' },
   { id: 'ask', label: 'Ask', icon: 'chat-text' },
 ]
 </script>
@@ -47,6 +49,18 @@ const actions: UiPageNavigationAction[] = [
       collapse-label="Collapse sidebar"
       class="page-navigation-demo__admin"
     />
+    <UiPageNavigation
+      :brand="{ label: 'Adobe', image: tile }"
+      :items="items"
+      :actions="actions"
+      :panel-open="panelOpen"
+      panel-label="Toggle side panel"
+      label="Page navigation"
+      expand-label="Expand sidebar"
+      collapse-label="Collapse sidebar"
+      class="page-navigation-demo__panel"
+      @toggle-panel="panelOpen = !panelOpen"
+    />
     <p>Page content</p>
   </div>
 </template>
@@ -67,7 +81,8 @@ const actions: UiPageNavigationAction[] = [
 }
 
 .page-navigation-demo__collapsed,
-.page-navigation-demo__admin {
+.page-navigation-demo__admin,
+.page-navigation-demo__panel {
   margin-block-start: var(--ui-space-12);
 }
 </style>

@@ -24,11 +24,18 @@ const props = withDefaults(
     collapseLabel: string
     /** Accessible name of the landmark. */
     label: string
+    /**
+     * Accessible name of the button at the end of the bar that opens and closes a side panel on the
+     * page. The button is drawn only when this is set.
+     */
+    panelLabel?: string
+    /** Whether that side panel is open. */
+    panelOpen?: boolean
   }>(),
-  { actions: () => [], collapsed: false },
+  { actions: () => [], collapsed: false, panelOpen: false },
 )
 
-const emit = defineEmits<{ toggle: []; action: [id: string] }>()
+const emit = defineEmits<{ toggle: []; action: [id: string]; togglePanel: [] }>()
 
 // Sizes of the leading icon or image: one value drives both, so they cannot drift apart.
 const BRAND_SIZE = 20
@@ -86,17 +93,27 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       </ol>
     </div>
 
-    <div v-if="actions.length" class="ui-page-navigation__actions">
-      <button
-        v-for="action in actions"
-        :key="action.id"
-        class="ui-page-navigation__action"
-        type="button"
-        @click="emit('action', action.id)"
-      >
-        <UiIcon :name="action.icon" :size="CRUMB_SIZE" />
-        <span>{{ action.label }}</span>
-      </button>
+    <div v-if="actions.length || panelLabel" class="ui-page-navigation__end">
+      <div v-if="actions.length" class="ui-page-navigation__actions">
+        <button
+          v-for="action in actions"
+          :key="action.id"
+          class="ui-page-navigation__action"
+          type="button"
+          @click="emit('action', action.id)"
+        >
+          <UiIcon :name="action.icon" :size="CRUMB_SIZE" />
+          <span>{{ action.label }}</span>
+        </button>
+      </div>
+
+      <UiSidebarToggle
+        v-if="panelLabel"
+        class="ui-page-navigation__panel-toggle"
+        :label="panelLabel"
+        :aria-expanded="String(panelOpen)"
+        @click="emit('togglePanel')"
+      />
     </div>
   </nav>
 </template>
@@ -221,11 +238,26 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       object-fit: contain;
     }
 
+    // The end of the bar: the actions, then the side panel toggle.
+    &__end {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--ui-space-12);
+    }
+
     &__actions {
       display: flex;
       flex: none;
       align-items: center;
       gap: var(--ui-space-6);
+    }
+
+    // The sidebar toggle mirrored: its panel is on the end side. The icon also flips under rtl, so
+    // the two flips cancel there and the panel stays on the end side in both directions.
+    .ui-page-navigation__panel-toggle {
+      color: var(--ui-color-icon-strong);
+      scale: -1 1;
     }
 
     &__action {

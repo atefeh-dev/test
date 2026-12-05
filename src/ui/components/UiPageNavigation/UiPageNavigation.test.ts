@@ -79,4 +79,18 @@ describe('UiPageNavigation', () => {
     expect(wrapper.get('.ui-page-navigation__brand').text()).toBe('Doclast')
     expect(wrapper.get('.ui-page-navigation__brand img').attributes('width')).toBe('20')
   })
+
+  it('draws the side panel toggle only when it has a name, and reports its state', async () => {
+    const props = { items, label: 'Page navigation', expandLabel: 'Expand', collapseLabel: 'Collapse' }
+    const without = mount(UiPageNavigation, { props })
+    const wrapper = mount(UiPageNavigation, { props: { ...props, panelLabel: 'Panel', panelOpen: true } })
+    const toggle = wrapper.get('button[aria-label="Panel"]')
+
+    expect(without.find('.ui-page-navigation__panel-toggle').exists()).toBe(false)
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+
+    await toggle.trigger('click')
+
+    expect(wrapper.emitted('togglePanel')).toHaveLength(1)
+  })
 })
