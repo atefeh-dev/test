@@ -35,4 +35,10 @@ describe('UiAppBanner', () => {
 
     expect(wrapper.emitted('dismiss')).toHaveLength(1)
   })
+
+  it('separates the title from the description with the Figma bullet', () => {
+    const wrapper = mount(UiAppBanner, { props: { title: 'Title', description: 'Details' } })
+
+    expect(wrapper.get('.ui-app-banner__separator').text()).toBe('∙')
+  })
 })

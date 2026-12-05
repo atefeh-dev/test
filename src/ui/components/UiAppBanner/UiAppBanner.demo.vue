@@ -1,61 +1,38 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { UiSidebar, UiSidebarItem } from '../UiSidebar'
-import UiAppLayout from '../UiAppLayout/UiAppLayout.vue'
-import UiAppBanner from './UiAppBanner.vue'
+import type { IconName } from '../UiIcon'
+import UiAppBanner, { type UiAppBannerStatus } from './UiAppBanner.vue'
 
-const visible = ref(true)
+// One banner per Figma status, in the order of the Figma component set, with its own icon.
+const statuses: { status: UiAppBannerStatus; icon: IconName }[] = [
+  { status: 'error', icon: 'warning-circle' },
+  { status: 'warning', icon: 'warning' },
+  { status: 'success', icon: 'check-circle' },
+  { status: 'information', icon: 'info' },
+  { status: 'faded', icon: 'sparkle' },
+]
+
+const dismissed = ref(new Set<UiAppBannerStatus>())
+const dismiss = (status: UiAppBannerStatus) => (dismissed.value = new Set(dismissed.value).add(status))
 </script>
 
 <template>
+  <!-- Drawn at the Figma frame: 1440px wide, each banner 36px high. -->
   <div class="app-banner-demo">
-    <!-- Error, Filled: icon, title, description, link button and dismiss icon. -->
-    <UiAppBanner
-      status="error"
-      icon="warning-circle"
-      title="Insert your alert title here!"
-      description="Insert your description here."
-      dismissible
-      dismiss-label="Dismiss"
-    >
-      <template #action><a href="#upgrade">Upgrade</a></template>
-    </UiAppBanner>
-
-    <UiAppBanner
-      v-for="status in ['warning', 'success', 'information', 'faded'] as const"
-      :key="status"
-      :status="status"
-      icon="info"
-      title="Insert your alert title here!"
-      description="Insert your description here."
-    >
-      <template #action><a href="#upgrade">Upgrade</a></template>
-    </UiAppBanner>
-
-    <!-- In the page: across the full width, above the sidebar and the page. -->
-    <div class="app-banner-demo__page">
-      <UiAppLayout>
-        <template v-if="visible" #banner>
-          <UiAppBanner
-            status="error"
-            icon="warning-circle"
-            title="Insert your alert title here!"
-            description="Insert your description here."
-            dismissible
-            dismiss-label="Dismiss"
-            @dismiss="visible = false"
-          >
-            <template #action><a href="#upgrade">Upgrade</a></template>
-          </UiAppBanner>
-        </template>
-        <template #sidebar>
-          <UiSidebar label="Main"
-            ><UiSidebarItem href="#home" icon="squares-four">Home</UiSidebarItem></UiSidebar
-          >
-        </template>
-        <p>Page content</p>
-      </UiAppLayout>
-    </div>
+    <template v-for="{ status, icon } in statuses" :key="status">
+      <UiAppBanner
+        v-if="!dismissed.has(status)"
+        :status="status"
+        :icon="icon"
+        title="Insert your alert title here!"
+        description="Insert your description here."
+        dismissible
+        dismiss-label="Dismiss"
+        @dismiss="dismiss(status)"
+      >
+        <template #action><a href="#upgrade">Upgrade</a></template>
+      </UiAppBanner>
+    </template>
   </div>
 </template>
 
@@ -67,15 +44,8 @@ const visible = ref(true)
 .app-banner-demo {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-12);
-  inline-size: min(100%, 1440px);
-}
-
-.app-banner-demo__page {
-  block-size: 360px;
-}
-
-.app-banner-demo__page .ui-app-layout {
-  block-size: 100%;
+  align-self: start;
+  inline-size: 1440px;
+  max-inline-size: none;
 }
 </style>

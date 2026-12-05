@@ -12,7 +12,7 @@ withDefaults(
     variant?: UiAppBannerVariant
     title?: string
     description?: string
-    /** Left icon. Without it the banner has none. */
+    /** Left icon, drawn filled as in Figma. Without it the banner has none. */
     icon?: IconName
     /** Shows the dismiss icon; it emits `dismiss`. */
     dismissible?: boolean
@@ -28,10 +28,10 @@ const emit = defineEmits<{ dismiss: [] }>()
 <template>
   <div :class="['ui-app-banner', `ui-app-banner--${status}`, `ui-app-banner--${variant}`]">
     <div class="ui-app-banner__content">
-      <UiIcon v-if="icon" class="ui-app-banner__icon" :name="icon" :size="20" />
+      <UiIcon v-if="icon" class="ui-app-banner__icon" :name="icon" :size="20" weight="fill" />
       <div v-if="title || description || $slots.default" class="ui-app-banner__message">
         <span v-if="title" class="ui-app-banner__title">{{ title }}</span>
-        <span v-if="title && (description || $slots.default)" class="ui-app-banner__separator" aria-hidden="true">·</span>
+        <span v-if="title && (description || $slots.default)" class="ui-app-banner__separator" aria-hidden="true">∙</span>
         <span v-if="description" class="ui-app-banner__description">{{ description }}</span>
         <span v-else-if="$slots.default" class="ui-app-banner__description"><slot /></span>
       </div>
@@ -50,8 +50,12 @@ const emit = defineEmits<{ dismiss: [] }>()
 </template>
 
 <style lang="scss">
+@use '../../styles/typography';
+
 @layer ui.components {
-  // Figma's filled banner: centered inline message, 44px high with 12px × 48px padding.
+  // Figma's filled banner: 36px high (8px above and below one 20px line), 48px at the sides, a
+  // centered message with 12px between the icon, the message and the link. It fills its row; the
+  // 1440px of the Figma frame is the page width it is drawn for.
   .ui-app-banner {
     position: relative;
     display: flex;
@@ -61,17 +65,30 @@ const emit = defineEmits<{ dismiss: [] }>()
     inline-size: 100%;
     block-size: var(--ui-layout-app-banner-height);
     min-inline-size: 0;
-    padding: var(--ui-space-12) var(--ui-space-48);
+    padding: var(--ui-space-8) var(--ui-space-48);
+    overflow: clip;
     background: var(--_background);
     color: var(--ui-color-bg-white);
 
-    &--error { --_background: var(--ui-color-banner-error); }
+    &--error {
+      --_background: var(--ui-color-banner-error);
+    }
+
     &--warning {
       --_background: var(--ui-color-banner-warning);
     }
-    &--success { --_background: var(--ui-color-banner-success); }
-    &--information { --_background: var(--ui-color-banner-information); }
-    &--faded { --_background: var(--ui-color-banner-faded); }
+
+    &--success {
+      --_background: var(--ui-color-banner-success);
+    }
+
+    &--information {
+      --_background: var(--ui-color-banner-information);
+    }
+
+    &--faded {
+      --_background: var(--ui-color-banner-faded);
+    }
 
     &__content {
       display: flex;
@@ -84,37 +101,39 @@ const emit = defineEmits<{ dismiss: [] }>()
       flex: none;
     }
 
+    // The title and the separator are Label/Small; the description is Paragraph/Small.
     &__message {
       display: inline-flex;
       align-items: center;
       gap: var(--ui-space-8);
       min-inline-size: 0;
       white-space: nowrap;
-      font-family: var(--ui-font-family-sans);
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 20px;
-      letter-spacing: -0.006em;
+      @include typography.text('label-small');
     }
 
-    &__title { font-weight: 400; }
-    &__separator { opacity: 0.8; }
+    &__description {
+      @include typography.text('paragraph-small');
+    }
 
     &__action {
       flex: none;
-      font-family: var(--ui-font-family-sans);
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 20px;
-      letter-spacing: -0.006em;
+      white-space: nowrap;
+      @include typography.text('label-small');
     }
 
     &__action :is(a, button) {
       color: inherit;
       font: inherit;
+      font-feature-settings:
+        'cv09' 1,
+        'ss11' 1,
+        'calt' 0,
+        'liga' 0;
       letter-spacing: inherit;
-      text-decoration: underline;
-      text-underline-offset: 2px;
+      text-decoration: underline solid;
+      text-decoration-skip-ink: none;
+      text-decoration-thickness: from-font;
+      text-underline-position: from-font;
     }
 
     &__dismiss {
