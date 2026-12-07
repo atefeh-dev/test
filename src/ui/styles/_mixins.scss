@@ -1,0 +1,15 @@
+// The ring shown for keyboard focus. Only the offset changes from one component to another.
+@mixin focus-ring($offset: 2px) {
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: $offset;
+  }
+}
+
+// A `button` with the browser's look taken off; the component then draws its own.
+@mixin button-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}

@@ -11,7 +11,7 @@ const value = ref('product')
 </script>
 
 <template>
-  <div style="inline-size: 244px">
+  <div style="inline-size: var(--ui-layout-sidebar-panel-header-width)">
     <UiSegmentedControl v-model="value" :options="options" label="Section" />
   </div>
 </template>

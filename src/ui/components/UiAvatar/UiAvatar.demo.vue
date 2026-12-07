@@ -6,7 +6,7 @@ const src =
 </script>
 
 <template>
-  <div style="display: flex; gap: 12px; align-items: center">
+  <div style="display: flex; gap: var(--ui-space-12); align-items: center">
     <UiAvatar :src="src" alt="Demo" />
     <UiAvatar :src="src" alt="Demo" :size="32" />
   </div>

@@ -65,19 +65,20 @@ const actions: UiPageNavigationAction[] = [
   </div>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../styles/functions' as *;
 .playground__grid:has(.page-navigation-demo) {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .page-navigation-demo {
-  inline-size: min(100%, 1168px);
+  inline-size: min(100%, px-to-rem(1168));
   color: var(--ui-color-text-secondary);
 }
 
 .page-navigation-demo p {
   margin: var(--ui-space-14) var(--ui-space-16);
-  font-size: 13px;
+  font-size: px-to-rem(13);
 }
 
 .page-navigation-demo__collapsed,

@@ -47,6 +47,7 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
 </template>
 
 <style lang="scss">
+@use '../../../styles/mixins';
 @use '../../../styles/typography';
 
 @layer ui.components {
@@ -71,7 +72,6 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
       flex: 0 1 var(--ui-layout-sidebar-profile-width);
       align-items: center;
       gap: var(--ui-space-12);
-      box-sizing: border-box;
       inline-size: var(--ui-layout-sidebar-profile-width);
       max-inline-size: 100%;
       min-inline-size: 0;
@@ -84,10 +84,7 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
         border-radius: var(--ui-radius-6);
       }
 
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
-      }
+      @include mixins.focus-ring;
     }
 
     &--collapsed &__identity {

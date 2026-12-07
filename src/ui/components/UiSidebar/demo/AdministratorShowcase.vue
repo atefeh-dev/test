@@ -103,14 +103,15 @@ const toggleSidebar = () => {
   </div>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../../styles/functions' as *;
 .playground__grid:has(.administrator-showcase) {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .administrator-showcase {
-  inline-size: 1168px;
-  block-size: 900px;
+  inline-size: px-to-rem(1168);
+  block-size: px-to-rem(900);
 }
 
 .administrator-showcase .ui-app-layout {

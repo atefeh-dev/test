@@ -20,11 +20,12 @@ const COLUMNS = 12
   </div>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../styles/functions' as *;
 /* The layout fills the viewport; the demo frame gives it a fixed stage instead. */
 .app-layout-demo {
-  block-size: 360px;
-  inline-size: 1440px;
+  block-size: px-to-rem(360);
+  inline-size: px-to-rem(1440);
 }
 
 .app-layout-demo .ui-app-layout {

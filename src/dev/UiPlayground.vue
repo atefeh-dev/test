@@ -66,10 +66,11 @@ const current = computed(() => {
   </main>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
+@use '../ui/styles/functions' as *;
 .playground {
   min-block-size: 100vh;
-  padding: 28px clamp(16px, 2vw, 36px) 40px;
+  padding: px-to-rem(28) clamp(px-to-rem(16), 2vw, px-to-rem(36)) px-to-rem(40);
   color: #20242b;
   background: #f3f5f8;
   font-family: Inter, system-ui, sans-serif;
@@ -79,14 +80,14 @@ const current = computed(() => {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 24px;
-  max-inline-size: 1800px;
-  margin: 0 auto 24px;
+  gap: px-to-rem(24);
+  max-inline-size: px-to-rem(1800);
+  margin: 0 auto px-to-rem(24);
 }
 
 .playground__intro h1 {
-  margin: 4px 0 0;
-  font-size: 22px;
+  margin: px-to-rem(4) 0 0;
+  font-size: px-to-rem(22);
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -94,25 +95,25 @@ const current = computed(() => {
 .playground__eyebrow {
   margin: 0;
   color: #7a8492;
-  font-size: 10px;
+  font-size: px-to-rem(10);
   font-weight: 600;
   letter-spacing: 0.12em;
 }
 
 .playground__selector {
   display: grid;
-  gap: 6px;
-  min-inline-size: 220px;
+  gap: px-to-rem(6);
+  min-inline-size: px-to-rem(220);
   color: #687281;
-  font-size: 12px;
+  font-size: px-to-rem(12);
   font-weight: 500;
 }
 
 .playground__selector select {
-  min-block-size: 38px;
-  padding: 0 34px 0 12px;
+  min-block-size: px-to-rem(38);
+  padding: 0 px-to-rem(34) 0 px-to-rem(12);
   border: 1px solid #d9dee6;
-  border-radius: 8px;
+  border-radius: px-to-rem(8);
   color: #252a33;
   background-color: #fff;
   font: inherit;
@@ -126,10 +127,10 @@ const current = computed(() => {
 
 .playground__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, px-to-rem(340)), 1fr));
   align-items: start;
-  gap: 16px;
-  max-inline-size: 1800px;
+  gap: px-to-rem(16);
+  max-inline-size: px-to-rem(1800);
   margin-inline: auto;
 }
 
@@ -137,7 +138,7 @@ const current = computed(() => {
   min-inline-size: 0;
   overflow: hidden;
   border: 1px solid #e0e4ea;
-  border-radius: 12px;
+  border-radius: px-to-rem(12);
   background: #fff;
   box-shadow: 0 2px 8px rgb(24 35 52 / 4%);
 }
@@ -145,30 +146,30 @@ const current = computed(() => {
 .playground__frame-header {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-block-size: 48px;
-  padding: 0 16px;
+  gap: px-to-rem(7);
+  min-block-size: px-to-rem(48);
+  padding: 0 px-to-rem(16);
   border-block-end: 1px solid #edf0f3;
   background: #fff;
 }
 
 .playground__language {
   color: #343a45;
-  font-size: 12px;
+  font-size: px-to-rem(12);
   font-weight: 600;
 }
 
 .playground__badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-block-size: 22px;
-  padding: 0 8px;
+  gap: px-to-rem(5);
+  min-block-size: px-to-rem(22);
+  padding: 0 px-to-rem(8);
   border: 1px solid #e5e8ed;
   border-radius: 999px;
   color: #687281;
   background: #f8f9fb;
-  font-size: 10px;
+  font-size: px-to-rem(10);
   font-weight: 500;
   line-height: 1;
 }
@@ -180,8 +181,8 @@ const current = computed(() => {
 }
 
 .playground__theme-dot {
-  inline-size: 7px;
-  block-size: 7px;
+  inline-size: px-to-rem(7);
+  block-size: px-to-rem(7);
   border-radius: 50%;
   background: #e5b341;
 }
@@ -193,8 +194,8 @@ const current = computed(() => {
 .playground__stage {
   display: flex;
   justify-content: center;
-  min-block-size: 700px;
-  padding: 20px;
+  min-block-size: px-to-rem(700);
+  padding: px-to-rem(20);
   overflow: auto;
   background: #fafbfc;
 }
@@ -222,7 +223,7 @@ const current = computed(() => {
   box-shadow: 0 3px 12px rgb(0 0 0 / 12%);
 }
 
-@media (max-width: 640px) {
+@media (max-width: #{px-to-rem(640)}) {
   .playground__toolbar {
     align-items: stretch;
     flex-direction: column;

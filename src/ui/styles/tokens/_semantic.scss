@@ -1,75 +1,93 @@
-// Meaning. Names follow the Figma variable they come from (noted at the end of each line).
+@use '../functions' as *;
+
+// Meaning. A comment above a token is the Figma variable it comes from.
 // Dark: the Figma file defines no dark mode for these roles yet, so $dark stays empty and the
 // light values apply in every theme until the design provides them.
 $light: (
   // Surfaces
-  'color-bg-weak': var(--ui-color-neutral-25),
   // bg/weak-25
-  'color-bg-white': var(--ui-color-neutral-0),
+  'color-bg-weak': var(--ui-color-neutral-25),
   // bg/white-0, bg/primary-alt
-  'color-bg-soft': var(--ui-color-neutral-200),
+  'color-bg-white': var(--ui-color-neutral-0),
   // bg/soft-200
-  'color-bg-quaternary': var(--ui-color-neutral-250),
+  'color-bg-soft': var(--ui-color-neutral-200),
   // bg/quaternary
-  'color-bg-disabled': var(--ui-color-neutral-275),
+  'color-bg-quaternary': var(--ui-color-neutral-250),
   // bg/disabled
-  'color-bg-brand-subtle': var(--ui-color-blue-200),
+  'color-bg-disabled': var(--ui-color-neutral-275),
   // bg/brand-subtle
-  'color-bg-faded': var(--ui-color-neutral-200),
+  'color-bg-brand-subtle': var(--ui-color-blue-200),
   // state/faded/light
+  'color-bg-faded': var(--ui-color-neutral-200),
   // Strokes
-  'color-stroke-soft': var(--ui-color-neutral-200),
   // stroke/soft-200
-  'color-stroke-sub': var(--ui-color-neutral-300),
+  'color-stroke-soft': var(--ui-color-neutral-200),
   // stroke/sub-300
-  'color-border-secondary': var(--ui-color-neutral-275),
+  'color-stroke-sub': var(--ui-color-neutral-300),
   // border/secondary
-  'color-border-inverted': var(--ui-color-neutral-0),
+  'color-border-secondary': var(--ui-color-neutral-275),
   // border/inverted
+  'color-border-inverted': var(--ui-color-neutral-0),
+  // Page navigation action button, Figma #e5e5e5
   'color-border-action': var(--ui-color-neutral-250),
-  // page navigation action button, Figma #e5e5e5
   // Text
-  'color-text-strong': var(--ui-color-neutral-950),
   // text/strong-950
-  'color-text-secondary': var(--ui-color-neutral-700),
+  'color-text-strong': var(--ui-color-neutral-950),
   // text/secondary
-  'color-text-sub': var(--ui-color-neutral-600),
+  'color-text-secondary': var(--ui-color-neutral-700),
   // text/sub-600
-  'color-text-soft': var(--ui-color-neutral-400),
+  'color-text-sub': var(--ui-color-neutral-600),
   // text/soft-400
-  'color-text-disabled': var(--ui-color-neutral-300),
+  'color-text-soft': var(--ui-color-neutral-400),
   // text/disabled-300
-  'color-text-info-strong': var(--ui-color-blue-800),
+  'color-text-disabled': var(--ui-color-neutral-300),
   // text/info-strong
-  'color-text-faded': var(--ui-color-neutral-900),
+  'color-text-info-strong': var(--ui-color-blue-800),
   // state/faded/dark
+  'color-text-faded': var(--ui-color-neutral-900),
   // Icons
-  'color-icon-strong': var(--ui-color-stone),
   // stone
-  'color-icon-sub': var(--ui-color-neutral-600),
+  'color-icon-strong': var(--ui-color-stone),
   // icon/sub-600
-  'color-icon-soft': var(--ui-color-neutral-400),
+  'color-icon-sub': var(--ui-color-neutral-600),
   // icon/soft-400
+  'color-icon-soft': var(--ui-color-neutral-400),
   // App banner status surfaces, from the Figma state base colors.
   'color-banner-error': var(--ui-color-error-base),
   'color-banner-warning': var(--ui-color-orange-500),
   'color-banner-success': var(--ui-color-success-base),
   'color-banner-information': var(--ui-color-information-base),
   'color-banner-faded': var(--ui-color-faded-base),
+  // Brand and interaction: Brand/Doclast/Primary
+  'color-brand-primary': var(--ui-color-violet-600),
+  'color-focus-ring': var(--ui-color-violet-600),
   // Elevation of the small raised action buttons.
   'shadow-action': (0 1px 1px rgb(0 0 0 / 5%), 0 3px 6px -2px rgb(0 0 0 / 2%)),
-  // Brand and interaction
-  'color-brand-primary': var(--ui-color-violet-600),
-  // Avatar component sizes from the design system.
+  // Avatar sizes from the design system.
   'avatar-size-small': var(--ui-space-20),
-  // Icon glyph and icon-only button sizes.
-  'icon-size-medium': var(--ui-space-20),
-  'icon-button-size': var(--ui-space-24),
   'avatar-size-compact': var(--ui-space-24),
   'avatar-size-medium': var(--ui-space-32),
   'avatar-size-large': var(--ui-space-40),
-  // Brand/Doclast/Primary
-  'color-focus-ring': var(--ui-color-violet-600)
+  // Icon glyph and icon-only button sizes.
+  'icon-size-medium': var(--ui-space-20),
+  'icon-button-size': var(--ui-space-24),
+  // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
+  // submenu take from the page, so the columns are whatever is left (70 px at 1440 with the
+  // expanded sidebar).
+  'layout-columns': 12,
+  'layout-gutter': var(--ui-space-24),
+  'layout-safe-area': var(--ui-space-32),
+  'layout-sidebar-width': px-to-rem(272),
+  'layout-sidebar-width-collapsed': px-to-rem(60),
+  'layout-submenu-width': px-to-rem(264),
+  'layout-app-banner-height': px-to-rem(36),
+  'layout-page-navigation-height': px-to-rem(60),
+  'layout-sidebar-row-height': px-to-rem(28),
+  'layout-sidebar-label-max-width': px-to-rem(240),
+  'layout-sidebar-panel-header-width': px-to-rem(244),
+  'layout-sidebar-panel-header-height': var(--ui-space-32),
+  'layout-sidebar-profile-width': px-to-rem(216),
+  'layout-sidebar-profile-height': var(--ui-space-24)
 );
 
 $dark: ();

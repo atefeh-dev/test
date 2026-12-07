@@ -71,7 +71,11 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       </button>
 
       <ol class="ui-page-navigation__breadcrumbs">
-        <li v-for="(item, index) in items" :key="`${item.label}-${index}`" class="ui-page-navigation__crumb">
+        <li
+          v-for="(item, index) in items"
+          :key="`${item.label}-${index}`"
+          class="ui-page-navigation__crumb"
+        >
           <span v-if="index" class="ui-page-navigation__separator" aria-hidden="true">/</span>
           <span
             class="ui-page-navigation__crumb-content"
@@ -119,6 +123,8 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
 </template>
 
 <style lang="scss">
+@use '../../styles/functions' as *;
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
@@ -128,12 +134,11 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--ui-layout-page-navigation-height);
     min-inline-size: 0;
     padding: var(--ui-space-16) var(--ui-space-20);
-    border-block-end: 1px solid var(--ui-color-stroke-sub);
+    border-block-end: var(--ui-stroke-sm) solid var(--ui-color-stroke-sub);
     background: var(--ui-color-bg-weak);
 
     // Toggle, workspace and breadcrumbs: 24px high with a 20px gap. It shrinks (and the crumbs
@@ -143,7 +148,7 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       flex: 0 1 auto;
       align-items: center;
       gap: var(--ui-space-20);
-      block-size: 24px;
+      block-size: px-to-rem(24);
       min-inline-size: 0;
       padding-block: var(--ui-space-2);
     }
@@ -167,14 +172,19 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       cursor: pointer;
       @include typography.text('label-compact');
 
-      > span { white-space: nowrap; }
-      .ui-icon { flex: none; }
-      .ui-page-navigation__brand-caret { color: var(--ui-color-icon-strong); }
-
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
+      > span {
+        white-space: nowrap;
       }
+
+      .ui-icon {
+        flex: none;
+      }
+
+      .ui-page-navigation__brand-caret {
+        color: var(--ui-color-icon-strong);
+      }
+
+      @include mixins.focus-ring;
     }
 
     &__breadcrumbs {
@@ -264,8 +274,8 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-inline-size: 66px;
-      block-size: 28px;
+      min-inline-size: px-to-rem(66);
+      block-size: px-to-rem(28);
       gap: var(--ui-space-6);
       padding: var(--ui-space-6) var(--ui-space-10);
       border: 0.5px solid var(--ui-color-border-action);
@@ -280,10 +290,7 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
         background: var(--ui-color-bg-soft);
       }
 
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
-      }
+      @include mixins.focus-ring;
     }
   }
 }

@@ -14,7 +14,9 @@ The design system lives here until it is extracted into its own package. It is w
 
 - Components: `Ui` prefix, one folder each (`UiButton/UiButton.vue`, `UiButton.demo.vue`, `UiButton.test.ts`, `index.ts`).
 - Styles: non-scoped BEM with the `ui-` block prefix, only semantic tokens, wrapped in `@layer ui.components { … }` so any app style overrides them without specificity fights.
-- Tokens: CSS custom properties prefixed `--ui-`. Primitives (`--ui-color-violet-600`) feed semantic tokens (`--ui-color-action-primary`). Components use semantic tokens only.
+- Tokens: CSS custom properties prefixed `--ui-`. Palette primitives (`--ui-color-violet-600`) feed semantic tokens (`--ui-color-brand-primary`), and components read colors from the semantic ones only. The scales (`--ui-space-*`, `--ui-radius-*`, `--ui-stroke-sm`, `--ui-motion-*`) are read directly.
+- Units: write sizes in px, as in Figma, through `px-to-rem()` from `styles/_functions.scss` (`@use '../../styles/functions' as *;`). Borders, outlines, 1px nudges and shadows stay in px, and borders use `--ui-stroke-sm`. `styles.test.ts` fails on any other px.
+- Shared patterns are mixins in `styles/_mixins.scss`: `focus-ring` for keyboard focus and `button-reset` for a bare `button`.
 - Add values to the maps in `styles/tokens/_primitives.scss` and `_semantic.scss`; `emit.vars` turns them into custom properties. Dark values go in `$dark`, and `[data-theme]` works on any element, not just `:root`.
 - Products override semantic tokens in their own `theme.scss` (unlayered, so it always wins).
 - Behavior that other UIs may want to reuse goes into exported composables.

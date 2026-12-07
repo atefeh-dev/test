@@ -1,0 +1,27 @@
+@use 'sass:math';
+
+// What 1rem is until a user changes their browser's font size.
+$-root-font-size: 16;
+
+// Sizes are read off the Figma frame in px and written in rem, so they follow the user's font size:
+// `px-to-rem(14)` is `0.875rem`. Takes a number or a px length, so `px-to-rem(14px)` works too.
+//
+// Hairlines stay in px (borders, outlines, 1px optical nudges, shadows): a line should not get
+// thicker because the text got bigger. Strokes come from `--ui-stroke-sm`.
+@function px-to-rem($value) {
+  $px: $value;
+
+  @if not math.is-unitless($value) {
+    @if math.unit($value) != 'px' {
+      @error 'px-to-rem() takes a number of px, got #{$value}.';
+    }
+
+    $px: math.div($value, 1px);
+  }
+
+  @if $px == 0 {
+    @return 0;
+  }
+
+  @return math.div($px, $-root-font-size) * 1rem;
+}

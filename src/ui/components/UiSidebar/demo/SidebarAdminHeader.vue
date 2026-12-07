@@ -19,7 +19,6 @@ import avatar from './avatar.svg'
     display: flex;
     align-items: center;
     gap: var(--ui-space-6);
-    box-sizing: border-box;
     inline-size: var(--ui-layout-sidebar-panel-header-width);
     max-inline-size: 100%;
     block-size: var(--ui-layout-sidebar-panel-header-height);

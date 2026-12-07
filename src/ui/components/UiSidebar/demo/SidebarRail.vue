@@ -69,7 +69,7 @@ const picked = ref<string | null>(null)
       >
         {{ item.label }}
         <template v-if="mode === 'lite' && item.id === 'automation'" #trailing>
-          <UiBadge tone="limited" shape="pill">Business</UiBadge>
+          <UiBadge tone="limited" shape="pill">Limited</UiBadge>
         </template>
         <template v-else-if="mode === 'administrator' && item.id === 'forms'" #trailing>
           <UiBadge tone="info">6 New</UiBadge>

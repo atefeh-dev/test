@@ -13,7 +13,8 @@ const statuses: { status: UiAppBannerStatus; icon: IconName }[] = [
 ]
 
 const dismissed = ref(new Set<UiAppBannerStatus>())
-const dismiss = (status: UiAppBannerStatus) => (dismissed.value = new Set(dismissed.value).add(status))
+const dismiss = (status: UiAppBannerStatus) =>
+  (dismissed.value = new Set(dismissed.value).add(status))
 </script>
 
 <template>
@@ -36,7 +37,8 @@ const dismiss = (status: UiAppBannerStatus) => (dismissed.value = new Set(dismis
   </div>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../styles/functions' as *;
 .playground__grid:has(.app-banner-demo) {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -45,7 +47,7 @@ const dismiss = (status: UiAppBannerStatus) => (dismissed.value = new Set(dismis
   display: flex;
   flex-direction: column;
   align-self: start;
-  inline-size: 1440px;
+  inline-size: px-to-rem(1440);
   max-inline-size: none;
 }
 </style>

@@ -31,7 +31,12 @@ const emit = defineEmits<{ dismiss: [] }>()
       <UiIcon v-if="icon" class="ui-app-banner__icon" :name="icon" :size="20" weight="fill" />
       <div v-if="title || description || $slots.default" class="ui-app-banner__message">
         <span v-if="title" class="ui-app-banner__title">{{ title }}</span>
-        <span v-if="title && (description || $slots.default)" class="ui-app-banner__separator" aria-hidden="true">∙</span>
+        <span
+          v-if="title && (description || $slots.default)"
+          class="ui-app-banner__separator"
+          aria-hidden="true"
+          >∙</span
+        >
         <span v-if="description" class="ui-app-banner__description">{{ description }}</span>
         <span v-else-if="$slots.default" class="ui-app-banner__description"><slot /></span>
       </div>
@@ -50,6 +55,8 @@ const emit = defineEmits<{ dismiss: [] }>()
 </template>
 
 <style lang="scss">
+@use '../../styles/functions' as *;
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
@@ -61,7 +68,6 @@ const emit = defineEmits<{ dismiss: [] }>()
     display: flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
     inline-size: 100%;
     block-size: var(--ui-layout-app-banner-height);
     min-inline-size: 0;
@@ -134,23 +140,17 @@ const emit = defineEmits<{ dismiss: [] }>()
     }
 
     &__dismiss {
+      @include mixins.button-reset;
+
       position: absolute;
       inset-inline-end: var(--ui-space-12);
       display: grid;
       place-items: center;
-      inline-size: 20px;
-      block-size: 20px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      background: none;
+      inline-size: px-to-rem(20);
+      block-size: px-to-rem(20);
       color: inherit;
       cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
-      }
+      @include mixins.focus-ring;
     }
   }
 }

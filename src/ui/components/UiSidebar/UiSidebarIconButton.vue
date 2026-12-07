@@ -37,21 +37,20 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
 </template>
 
 <style lang="scss">
+@use '../../styles/mixins';
+
 @layer ui.components {
   .ui-sidebar-icon-button {
+    --_icon: var(--ui-color-icon-soft);
+
+    @include mixins.button-reset;
+
     display: grid;
     flex: none;
     place-items: center;
-    box-sizing: border-box;
     inline-size: var(--ui-icon-button-size);
     block-size: var(--ui-icon-button-size);
-    margin: 0;
-    padding: 0;
-    border: 0;
     border-radius: var(--ui-radius-4);
-    background: transparent;
-    --_icon: var(--ui-color-icon-soft);
-
     color: var(--_icon);
     transition: color var(--ui-motion-duration-fast) ease;
     cursor: pointer;
@@ -67,15 +66,12 @@ const { hovered, target, onEnter, onLeave } = useRailTooltip()
       --_icon: var(--ui-color-icon-strong);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--ui-color-focus-ring);
-      outline-offset: 2px;
-    }
+    @include mixins.focus-ring;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-icon-button {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

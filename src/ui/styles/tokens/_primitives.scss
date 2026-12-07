@@ -1,75 +1,67 @@
 @use 'sass:string';
+@use '../functions' as *;
 
-// Raw values. Components never use these directly: they go through _semantic.scss.
-// Names mirror the Figma variables (spacing-N, radius-N). Entries marked "step assigned"
-// come from Figma colors that are not on a published scale yet: the number only keeps the
-// scale ordered by lightness and can be renamed once the palette is defined.
+// Raw values: the scales and the palette. Components read the scales (space, stroke, radius, motion)
+// directly. They never read the palette (`color-*`): they go through _semantic.scss, so a product
+// can restyle a role without touching the palette.
+//
+// Names mirror the Figma variables (spacing-N, radius-N). Colors marked "step assigned" come from
+// Figma colors that are not on a published scale yet: the number only keeps the scale ordered by
+// lightness and can be renamed once the palette is defined.
+//
+// Sizes are written in px, as in Figma, and emitted in rem (see ../functions.scss). Strokes and
+// `radius-full` stay in px: a hairline must not grow with the font size.
 $values: (
   // Spacing
   'space-0': 0,
+  'space-2': px-to-rem(2),
+  'space-4': px-to-rem(4),
+  'space-6': px-to-rem(6),
+  'space-7': px-to-rem(7),
+  'space-8': px-to-rem(8),
+  'space-10': px-to-rem(10),
+  'space-12': px-to-rem(12),
+  'space-14': px-to-rem(14),
+  'space-16': px-to-rem(16),
+  'space-18': px-to-rem(18),
+  'space-20': px-to-rem(20),
+  'space-24': px-to-rem(24),
+  'space-32': px-to-rem(32),
+  'space-40': px-to-rem(40),
+  'space-48': px-to-rem(48),
+  // Stroke
   'stroke-sm': 1px,
-  'space-2': 2px,
-  'space-4': 4px,
-  'space-6': 6px,
-  'space-7': 7px,
-  'space-8': 8px,
-  'space-10': 10px,
-  'space-12': 12px,
-  'space-14': 14px,
-  'space-16': 16px,
-  'space-18': 18px,
-  'space-20': 20px,
-  'space-24': 24px,
-  'space-32': 32px,
-  'space-40': 40px,
-  'space-48': 48px,
-  // Layout: the Figma grid. Content is 12 columns; widths below are what the sidebar and the
-  // submenu take from the page, so the columns are whatever is left (70 px at 1440 with the expanded sidebar).
-  'layout-columns': 12,
-  'layout-gutter': var(--ui-space-24),
-  'layout-safe-area': var(--ui-space-32),
-  'layout-sidebar-width': 272px,
-  'layout-sidebar-width-collapsed': 60px,
-  'layout-submenu-width': 264px,
-  'layout-app-banner-height': 36px,
-  'layout-page-navigation-height': 60px,
-  'layout-sidebar-row-height': 28px,
-  'layout-sidebar-label-max-width': 240px,
-  'layout-sidebar-panel-header-width': 244px,
-  'layout-sidebar-panel-header-height': var(--ui-space-32),
-  'layout-sidebar-profile-width': 216px,
-  'layout-sidebar-profile-height': var(--ui-space-24),
   // Radius
-  'radius-4': 4px,
-  'radius-6': 6px,
-  'radius-8': 8px,
+  'radius-4': px-to-rem(4),
+  'radius-6': px-to-rem(6),
+  'radius-8': px-to-rem(8),
   'radius-full': 9999px,
   // Neutral
   'color-neutral-0': #ffffff,
   'color-neutral-25': #f7f7f7,
   'color-neutral-200': #ebebeb,
+  // step assigned
   'color-neutral-250': #e5e5e5,
   // step assigned
   'color-neutral-275': #d8d8d8,
-  // step assigned
   'color-neutral-300': #d1d1d1,
   'color-neutral-400': #a3a3a3,
   'color-neutral-600': #5c5c5c,
+  // step assigned
   'color-neutral-700': #404040,
   // step assigned
   'color-neutral-900': #262626,
-  // step assigned
   'color-neutral-950': #171717,
-  'color-stone': #343330,
   // Figma color style "stone"
+  'color-stone': #343330,
   // Blue
+  // step assigned
   'color-blue-200': #aeddfd,
   // step assigned
   'color-blue-800': #0a3daf,
-  // step assigned
   // Orange
-  'color-orange-500': #fa7319,
   // step assigned
+  'color-orange-500': #fa7319,
   // Filled app banner status bases
   'color-error-base': #fb3748,
   'color-success-base': #1fc16b,
@@ -81,6 +73,8 @@ $values: (
   'motion-duration-fast': 140ms,
   'motion-duration-expand': 320ms,
   'motion-duration-collapse': 360ms,
+  // What a transition is cut to under prefers-reduced-motion. Not 0, so `transitionend` still fires.
+  'motion-duration-reduced': 0.01ms,
   'motion-ease-standard': cubic-bezier(0.4, 0, 0.2, 1),
   'motion-ease-out': cubic-bezier(0.22, 1, 0.36, 1),
   // Typography

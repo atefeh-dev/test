@@ -59,7 +59,7 @@ provide(expandKey, () => emit('update:collapsed', false))
     padding-block-end: var(--ui-space-20);
     // The only border: on the sidebar's end edge.
     border: 0;
-    border-inline-end: 1px solid var(--ui-color-stroke-sub);
+    border-inline-end: var(--ui-stroke-sm) solid var(--ui-color-stroke-sub);
     overflow: clip;
     background: var(--ui-color-bg-weak);
     transition:
@@ -125,7 +125,7 @@ provide(expandKey, () => emit('update:collapsed', false))
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

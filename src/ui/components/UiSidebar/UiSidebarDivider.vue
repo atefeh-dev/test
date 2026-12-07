@@ -23,6 +23,8 @@ const y = computed(() => (props.height === 8 ? 3.5 : 2))
 </template>
 
 <style lang="scss">
+@use '../../styles/functions' as *;
+
 @layer ui.components {
   .ui-sidebar-divider {
     --_inset: var(--ui-space-6);
@@ -37,11 +39,10 @@ const y = computed(() => (props.height === 8 ? 3.5 : 2))
     }
 
     &--collapsed {
-      inline-size: 31px;
-      block-size: 8px;
+      inline-size: px-to-rem(31);
+      block-size: px-to-rem(8);
       margin-inline: auto;
     }
   }
-
 }
 </style>

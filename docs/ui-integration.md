@@ -47,7 +47,7 @@ Component rules that follow from this contract:
 
 ## Theming per product
 
-Tokens are CSS custom properties prefixed `--ui-`, in two layers: primitives (`--ui-color-violet-600`) feed semantic tokens (`--ui-color-action-primary`). Components use semantic tokens only.
+Tokens are CSS custom properties prefixed `--ui-`, in two layers: primitives (`--ui-color-violet-600`) feed semantic tokens (`--ui-color-brand-primary`). Components read colors from the semantic layer only. The spacing, radius, stroke and motion scales are primitives that components read directly. Sizes are authored in px and emitted in rem (`px-to-rem()` in `src/ui/styles/_functions.scss`), so they follow the user's font size; hairlines stay in px.
 
 - Values are authored in `src/ui/styles/tokens/_primitives.scss` and `_semantic.scss` as Sass maps; `emit.vars` turns them into custom properties. Dark values go in `$dark`.
 - UI styles sit in cascade layers (`ui.tokens`, `ui.base`, `ui.components`). A product's `theme.scss` is unlayered, so it overrides any token or component rule without specificity fights or `!important`.

@@ -49,15 +49,12 @@ const toggle = () => {
     <div v-if="open && !collapsed" :id="bodyId" class="ui-sidebar-group__body">
       <slot />
     </div>
-    <UiSidebarTooltip
-      :label="label"
-      :target="target"
-      :visible="collapsed && hovered"
-    />
+    <UiSidebarTooltip :label="label" :target="target" :visible="collapsed && hovered" />
   </div>
 </template>
 
 <style lang="scss">
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
@@ -89,16 +86,14 @@ const toggle = () => {
     }
 
     &__toggle {
-      display: flex;
-      align-items: center;
-      gap: var(--ui-space-7);
-      margin: 0;
-      padding: 0;
-      border: 0;
-      background: none;
       // The rail's label pill reads this to match the icon's color.
       --_icon: var(--ui-color-icon-soft);
 
+      @include mixins.button-reset;
+
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-7);
       color: var(--ui-color-text-soft);
       text-align: start;
       cursor: pointer;
@@ -115,10 +110,7 @@ const toggle = () => {
         }
       }
 
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 2px;
-      }
+      @include mixins.focus-ring;
     }
 
     &__label {
@@ -163,7 +155,7 @@ const toggle = () => {
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-group__actions {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

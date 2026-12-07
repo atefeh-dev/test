@@ -39,14 +39,12 @@ withDefaults(defineProps<{ open?: boolean }>(), { open: true })
       display: flex;
       flex-direction: column;
       gap: var(--ui-space-12);
-      box-sizing: border-box;
       inline-size: var(--ui-layout-submenu-width);
       block-size: 100%;
-      padding-block: var(--ui-space-14);
-      padding-inline: var(--ui-space-14);
+      padding: var(--ui-space-14);
       // Like the rail, the panel has a border only on its end edge. It is clipped with the width.
       border: 0;
-      border-inline-end: 1px solid var(--ui-color-stroke-sub);
+      border-inline-end: var(--ui-stroke-sm) solid var(--ui-color-stroke-sub);
 
       .ui-sidebar-item .ui-icon {
         color: inherit;
@@ -66,7 +64,7 @@ withDefaults(defineProps<{ open?: boolean }>(), { open: true })
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-panel {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

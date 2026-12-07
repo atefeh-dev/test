@@ -21,18 +21,18 @@ defineProps<{ label: string }>()
 </template>
 
 <style lang="scss">
+@use '../../styles/mixins';
+
 @layer ui.components {
   // The one button that collapses or expands a sidebar, wherever it is placed. A place that
   // needs another size or color restyles it from its own rule.
   .ui-sidebar-toggle {
+    @include mixins.button-reset;
+
     display: grid;
     flex: none;
     place-items: center;
-    margin: 0;
-    padding: 0;
-    border: 0;
     border-radius: var(--ui-radius-4);
-    background: transparent;
     color: var(--ui-color-icon-soft);
     cursor: pointer;
 
@@ -56,15 +56,12 @@ defineProps<{ label: string }>()
       opacity: 0;
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--ui-color-focus-ring);
-      outline-offset: 2px;
-    }
+    @include mixins.focus-ring;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-toggle__icon {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

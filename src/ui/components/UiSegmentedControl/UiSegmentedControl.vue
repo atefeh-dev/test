@@ -46,19 +46,22 @@ const activeIndex = computed(() =>
 </template>
 
 <style lang="scss">
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
   .ui-segmented-control {
-    position: relative;
-    display: flex;
-    gap: var(--ui-space-4);
-    padding: var(--ui-space-4);
-    border-radius: var(--ui-radius-8);
-    background: var(--ui-color-bg-soft);
-    --_active-bg: var(--ui-color-bg-white);
+    // The indicator's position is computed from these two, so the layout reads them too.
     --_segment-gap: var(--ui-space-4);
     --_segment-padding: var(--ui-space-4);
+    --_active-bg: var(--ui-color-bg-white);
+
+    position: relative;
+    display: flex;
+    gap: var(--_segment-gap);
+    padding: var(--_segment-padding);
+    border-radius: var(--ui-radius-8);
+    background: var(--ui-color-bg-soft);
 
     &__indicator {
       position: absolute;
@@ -74,7 +77,8 @@ const activeIndex = computed(() =>
       );
       border-radius: var(--ui-radius-6);
       background: var(--_active-bg);
-      box-shadow: inset 0 0 0 1px var(--ui-color-stroke-sub);
+      // The stroke is drawn inside the box and does not change its size, as in Figma.
+      box-shadow: inset 0 0 0 var(--ui-stroke-sm) var(--ui-color-stroke-sub);
       pointer-events: none;
       transition:
         inset-inline-start 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -103,12 +107,8 @@ const activeIndex = computed(() =>
       transition: color 180ms ease;
       @include typography.text('label-compact');
 
-      &:focus-visible {
-        outline: 2px solid var(--ui-color-focus-ring);
-        outline-offset: 1px;
-      }
+      @include mixins.focus-ring(1px);
 
-      // The stroke is drawn inside the box and does not change its size, as in Figma.
       &--active {
         color: var(--ui-color-text-sub);
       }
@@ -118,7 +118,7 @@ const activeIndex = computed(() =>
   @media (prefers-reduced-motion: reduce) {
     .ui-segmented-control__indicator,
     .ui-segmented-control__segment {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
     }
   }
 }

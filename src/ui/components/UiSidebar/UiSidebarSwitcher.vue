@@ -24,28 +24,25 @@ const collapsed = useCollapsed()
 </template>
 
 <style lang="scss">
+@use '../../styles/functions' as *;
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
   .ui-sidebar-switcher {
+    @include mixins.button-reset;
+
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--ui-space-6);
-    margin: 0;
-    padding: 0;
     overflow: clip;
-    border: 0;
     border-radius: var(--ui-radius-8);
-    background: none;
     color: var(--ui-color-text-strong);
     cursor: pointer;
     @include typography.text('label-compact');
 
-    &:focus-visible {
-      outline: 2px solid var(--ui-color-focus-ring);
-      outline-offset: 2px;
-    }
+    @include mixins.focus-ring;
 
     .ui-icon {
       margin-inline-start: 1px;
@@ -55,8 +52,8 @@ const collapsed = useCollapsed()
     &__leading {
       display: block;
       flex: none;
-      inline-size: 20px;
-      block-size: 20px;
+      inline-size: px-to-rem(20);
+      block-size: px-to-rem(20);
     }
 
     &__label {

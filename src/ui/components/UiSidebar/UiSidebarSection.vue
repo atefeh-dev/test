@@ -29,24 +29,24 @@ const collapsed = useCollapsed()
     flex-direction: column;
     inline-size: 100%;
 
-    &--items {
+    &--items,
+    &--primary,
+    // Entries pinned to the bottom of the rail (the account), with no inset around them.
+    &--account {
       gap: var(--ui-space-4);
+    }
+
+    &--items,
+    &--primary {
       padding: var(--ui-sidebar-section-inset, var(--ui-space-2));
     }
 
     &--primary {
-      gap: var(--ui-space-4);
-      padding: var(--ui-sidebar-section-inset, var(--ui-space-2));
       margin-block-end: calc(var(--ui-space-10) - var(--ui-space-14));
     }
 
     &--lists {
       gap: var(--ui-space-16);
-    }
-
-    // Entries pinned to the bottom of the rail (the account), with no inset around them.
-    &--account {
-      gap: var(--ui-space-4);
     }
 
     &--collapsed {

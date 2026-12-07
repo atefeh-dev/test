@@ -132,3 +132,10 @@ Short records of why the architecture looks the way it does. Each has the contex
 **Context.** The panel had a bare header and `main`. The design defines a 12-column grid with a 32 px safe area and 24 px gutters, and the content width depends on whether the sidebar is expanded (272 px), collapsed (60 px) or collapsed with a submenu (60 + 264 px).
 **Decision.** The grid and the three widths are tokens, and `UiAppLayout` applies them once, so columns are simply what the sidebar leaves. The shell fills the sidebar only from navigation items, which now carry an `icon`; it cannot import a module. The collapsed state lives in the settings store.
 **Consequences.** A module gets a place in the sidebar by contributing an item, with no layout code. The collapsed rail is the Figma frame's 60 px (14 px padding and a 1 px border leave a 31 px content column) and the rail plus submenu is 324 px. They are `--ui-layout-*` tokens, so changing either is one value. A Management entry replaces the always-visible admin links, and admin pages appear in the submenu.
+
+## 25. Sizes are authored in px and emitted in rem
+
+**Context.** The design system hard-coded px in tokens and components, so the interface ignored the user's browser font size. The Figma file is in px, and values are read straight off it.
+**Decision.** Sizes are written in px and converted at build time by `px-to-rem()` (`src/ui/styles/_functions.scss`, 16px root), in the tokens, the type styles and any component value that is not a token. Hairlines (borders, outlines, 1px nudges, shadows) and the pill radius stay in px, and borders use `--ui-stroke-sm`. `src/ui/styles/styles.test.ts` fails on a stray px size or on a `var(--ui-…)` that no token defines.
+**Consequences.** At the default font size nothing changes, and the whole interface scales when the user raises it. A value is still copied from Figma as it is. `UiAvatar`'s numeric `size` prop is set from JS and is still in px.
+

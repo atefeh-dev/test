@@ -10,8 +10,8 @@ withDefaults(defineProps<{ as?: string }>(), { as: 'span' })
 @layer ui.components {
   .ui-visually-hidden {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inline-size: 1px;
+    block-size: 1px;
     margin: -1px;
     padding: 0;
     overflow: hidden;

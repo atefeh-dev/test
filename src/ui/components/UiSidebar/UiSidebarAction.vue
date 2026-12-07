@@ -21,15 +21,15 @@ const collapsed = useCollapsed()
 </template>
 
 <style lang="scss">
+@use '../../styles/mixins';
+
 @layer ui.components {
   .ui-sidebar-action {
+    @include mixins.button-reset;
+
     display: block;
     flex: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
     border-radius: var(--ui-radius-4);
-    background: none;
     color: var(--ui-color-icon-soft);
     cursor: pointer;
 
@@ -38,10 +38,7 @@ const collapsed = useCollapsed()
       align-self: center;
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--ui-color-focus-ring);
-      outline-offset: 2px;
-    }
+    @include mixins.focus-ring;
 
     &:hover {
       color: var(--ui-color-icon-sub);

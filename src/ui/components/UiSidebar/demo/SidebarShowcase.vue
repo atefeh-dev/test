@@ -51,25 +51,22 @@ const toggle = () => {
         />
       </template>
       <template #sidebar>
-        <SidebarRail
-          :mode="mode"
-          :collapsed="collapsed"
-          @update:collapsed="collapsed = $event"
-        />
+        <SidebarRail :mode="mode" :collapsed="collapsed" @update:collapsed="collapsed = $event" />
       </template>
       <div class="sidebar-showcase__page" aria-hidden="true" />
     </UiAppLayout>
   </div>
 </template>
 
-<style>
+<style lang="scss">
+@use '../../../styles/functions' as *;
 .playground__grid:has(.sidebar-showcase) {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .sidebar-showcase {
-  inline-size: 1168px;
-  block-size: 900px;
+  inline-size: px-to-rem(1168);
+  block-size: px-to-rem(900);
 }
 
 .sidebar-showcase .ui-app-layout {

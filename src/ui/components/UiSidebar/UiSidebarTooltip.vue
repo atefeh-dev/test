@@ -13,7 +13,9 @@ const RAIL_OVERLAP = 4
 const ICON_GAP = 4
 const DEFAULT_ICON_SIZE = 20
 
-const rtl = computed(() => Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'))
+const rtl = computed(() =>
+  Boolean(props.target && getComputedStyle(props.target).direction === 'rtl'),
+)
 // The pill is teleported out of the rail, so it copies the row label's type from the row. Its color
 // is the icon's (`--_icon`, which a hovered part has already switched), so text and icon always match.
 const TYPE_SOURCE = '.ui-sidebar-item__label, .ui-sidebar-group__label, .ui-sidebar-group__toggle'
@@ -42,7 +44,9 @@ const layout = computed(() => {
   if (!props.target) return undefined
 
   const rect = props.target.getBoundingClientRect()
-  const iconRect = props.target.querySelector<HTMLElement>('.ui-icon, .ui-avatar')?.getBoundingClientRect()
+  const iconRect = props.target
+    .querySelector<HTMLElement>('.ui-icon, .ui-avatar')
+    ?.getBoundingClientRect()
   const iconStart = iconRect?.left ?? rect.left
   const iconEnd = iconRect?.right ?? rect.right
   const iconSize = iconRect?.width ?? DEFAULT_ICON_SIZE
@@ -81,13 +85,17 @@ const layout = computed(() => {
     display: flex;
     align-items: center;
     inline-size: max-content;
-    max-inline-size: min(var(--ui-layout-sidebar-label-max-width), calc(100vw - 2 * var(--ui-space-16)));
+    max-inline-size: min(
+      var(--ui-layout-sidebar-label-max-width),
+      calc(100vw - 2 * var(--ui-space-16))
+    );
     min-block-size: var(--ui-layout-sidebar-row-height);
     // The icon's side is the label offset. The text's side is as far from its edge as the icon's
     // drawn glyph is from the pill's edge: the 4px overlap plus the ~3px built into the glyph.
     --_text-edge: var(--ui-space-7);
 
-    padding: var(--ui-space-4) var(--_text-edge) var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset);
+    padding: var(--ui-space-4) var(--_text-edge) var(--ui-space-4)
+      var(--ui-sidebar-tooltip-label-offset);
     transform: translateY(-50%);
     border-radius: var(--ui-radius-8);
     background: var(--ui-color-bg-soft);
@@ -99,14 +107,14 @@ const layout = computed(() => {
 
     &__label {
       opacity: 1;
-      transition: opacity 140ms ease-out 45ms;
+      transition: opacity var(--ui-motion-duration-fast) ease-out 45ms;
     }
 
     &--rtl {
-      padding: var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset) var(--ui-space-4) var(--_text-edge);
+      padding: var(--ui-space-4) var(--ui-sidebar-tooltip-label-offset) var(--ui-space-4)
+        var(--_text-edge);
       transform: translate(-100%, -50%);
     }
-
   }
 
   .ui-sidebar-pill-enter-active,
@@ -148,7 +156,7 @@ const layout = computed(() => {
     .ui-sidebar-pill-leave-active,
     .ui-sidebar-tooltip,
     .ui-sidebar-tooltip__label {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
       transition-delay: 0ms;
     }
   }

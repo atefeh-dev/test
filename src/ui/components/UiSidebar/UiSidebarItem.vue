@@ -81,7 +81,9 @@ const onClick = (event: MouseEvent) => {
     @focusin="onEnter"
     @focusout="onLeave"
   >
-    <slot name="icon"><UiIcon v-if="icon" :name="icon" :size="iconSize" :weight="iconWeight" /></slot>
+    <slot name="icon"
+      ><UiIcon v-if="icon" :name="icon" :size="iconSize" :weight="iconWeight"
+    /></slot>
     <span ref="label" class="ui-sidebar-item__label"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
@@ -102,6 +104,8 @@ const onClick = (event: MouseEvent) => {
 </template>
 
 <style lang="scss">
+@use '../../styles/functions' as *;
+@use '../../styles/mixins';
 @use '../../styles/typography';
 
 @layer ui.components {
@@ -129,10 +133,7 @@ const onClick = (event: MouseEvent) => {
     cursor: pointer;
     @include typography.text('label-compact');
 
-    &:focus-visible {
-      outline: 2px solid var(--ui-color-focus-ring);
-      outline-offset: -2px;
-    }
+    @include mixins.focus-ring(-2px);
 
     // The other variants define their own hover below.
     &--product:hover:not(:disabled):not([aria-disabled='true']) {
@@ -143,7 +144,9 @@ const onClick = (event: MouseEvent) => {
     }
 
     // Start Here: the handshake icon follows the label to purple on hover.
-    &--brand.ui-sidebar-item--product:not(.ui-sidebar-item--collapsed):hover:not(:disabled):not([aria-disabled='true']) {
+    &--brand.ui-sidebar-item--product:not(.ui-sidebar-item--collapsed):hover:not(:disabled):not(
+        [aria-disabled='true']
+      ) {
       --_icon: var(--ui-color-brand-primary);
 
       color: var(--ui-color-brand-primary);
@@ -261,7 +264,7 @@ const onClick = (event: MouseEvent) => {
     }
 
     &--nested {
-      block-size: 22px;
+      block-size: px-to-rem(22);
       gap: var(--ui-space-7);
       padding-block: var(--ui-space-2);
       padding-inline: 0;
@@ -309,12 +312,15 @@ const onClick = (event: MouseEvent) => {
     &--collapsed {
       // Keep the row's leading edge and padding identical to the expanded rail.
       // Centering a 28px row during collapse makes its icon travel across the rail.
-      inline-size: 100%;
       block-size: var(--ui-layout-sidebar-row-height);
       align-self: stretch;
       justify-content: flex-start;
       gap: var(--ui-space-6);
       padding: var(--ui-space-4);
+      transition:
+        inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out),
+        background-color var(--ui-motion-duration-fast) ease,
+        color var(--ui-motion-duration-fast) ease;
 
       .ui-sidebar-item__label {
         max-inline-size: 0;
@@ -324,34 +330,22 @@ const onClick = (event: MouseEvent) => {
           max-inline-size 300ms var(--ui-motion-ease-out) 35ms,
           opacity 100ms ease-out;
       }
-
-      transition:
-        inline-size var(--ui-motion-duration-collapse) var(--ui-motion-ease-out),
-        background-color var(--ui-motion-duration-fast) ease,
-        color var(--ui-motion-duration-fast) ease;
     }
 
     // List rows have their own padding; their leading icons keep the expanded-state x position.
     &--collapsed.ui-sidebar-item--list {
-      inline-size: 100%;
-      block-size: 24px;
-      align-self: stretch;
-      justify-content: flex-start;
+      block-size: px-to-rem(24);
       gap: var(--ui-space-7);
       padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) var(--ui-space-7);
     }
 
     &--collapsed.ui-sidebar-item--account {
-      display: flex;
-      inline-size: 32px;
-      block-size: 32px;
-      box-sizing: border-box;
+      inline-size: px-to-rem(32);
+      block-size: px-to-rem(32);
       align-self: center;
-      align-items: center;
       justify-content: center;
-      gap: var(--ui-space-6);
       padding: var(--ui-space-6);
-      border: 1px solid var(--ui-color-stroke-soft);
+      border: var(--ui-stroke-sm) solid var(--ui-color-stroke-soft);
       background: transparent;
 
       &:hover,
@@ -369,7 +363,7 @@ const onClick = (event: MouseEvent) => {
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-item,
     .ui-sidebar-item__label {
-      transition-duration: 0.01ms;
+      transition-duration: var(--ui-motion-duration-reduced);
       transition-delay: 0ms;
     }
   }
