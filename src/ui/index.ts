@@ -15,6 +15,8 @@ export { UiSectionHeader } from './components/UiSectionHeader'
 export { UiSegmentedControl } from './components/UiSegmentedControl'
 export { UiStatusDot } from './components/UiStatusDot'
 export type { UiStatusDotType } from './components/UiStatusDot'
+export { useLayoutSettle } from './composables/useLayoutSettle'
+export type { LayoutSettleOptions } from './composables/useLayoutSettle'
 // A family of parts: its own index is the single list of what is public.
 export * from './components/UiSidebar'
 export {

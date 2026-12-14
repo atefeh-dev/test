@@ -61,6 +61,9 @@ $light: (
   'color-banner-information': var(--ui-color-information-base),
   'color-banner-faded': var(--ui-color-faded-base),
   // Brand and interaction: Brand/Doclast/Primary
+  // The dot that says a row wants attention in the collapsed rail. Blue like the "New" badge, and
+  // not the brand violet, which is the current page and the focus ring.
+  'color-indicator': var(--ui-color-information-base),
   'color-brand-primary': var(--ui-color-violet-600),
   'color-focus-ring': var(--ui-color-violet-600),
   // Elevation of the small raised action buttons.

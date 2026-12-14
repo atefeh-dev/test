@@ -42,6 +42,7 @@ const EMOJI = 20
 
   &__heading {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ui-space-4);
     margin: 0;
@@ -53,9 +54,10 @@ const EMOJI = 20
     white-space: nowrap;
   }
 
+  // A long name wraps to its own line rather than running off a narrow screen.
   &__name {
     color: var(--ui-color-text-strong);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   &__emoji {

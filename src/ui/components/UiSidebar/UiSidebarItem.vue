@@ -1,78 +1,105 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, watch, type Component } from 'vue'
-import { UiIcon, type IconName } from '../UiIcon'
-import { useCollapsed, useExpandSidebar } from './context'
-import type { UiSidebarItemVariant } from './types'
-import UiSidebarTooltip from './UiSidebarTooltip.vue'
-import { useRailTooltip } from './useRailTooltip'
+import { computed, ref, useAttrs, watch, type Component } from "vue";
+import { UiIcon, type IconName } from "../UiIcon";
+import { useCollapsed, useExpandSidebar } from "./context";
+import type { UiSidebarItemVariant } from "./types";
+import UiSidebarTooltip from "./UiSidebarTooltip.vue";
+import { useRailTooltip } from "./useRailTooltip";
 
 const props = withDefaults(
   defineProps<{
     /** Element or component to render, for example a router link. Defaults to `a` with an `href`, else `button`. */
-    as?: string | Component
-    variant?: UiSidebarItemVariant
-    tone?: 'default' | 'brand'
+    as?: string | Component;
+    variant?: UiSidebarItemVariant;
+    tone?: "default" | "brand";
     /** Visual state for a selected row. */
-    active?: boolean
-    disabled?: boolean
-    icon?: IconName
+    active?: boolean;
+    disabled?: boolean;
+    icon?: IconName;
     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
-    spread?: boolean
+    spread?: boolean;
     /**
      * Change this number to drop a small arrow into the icon, once per change, for example when a
      * new task lands in the tray of "Assigned to me". The icon itself stays still. Meant for a
      * row whose icon is a `UiIcon` with a gap in it, like the tray.
      */
-    nudge?: number
+    nudge?: number;
+    /**
+     * Something in this row wants attention (a badge, a dot). The expanded rail shows that in the
+     * row's trailing content, which the collapsed rail has no room for, so there it becomes a small
+     * dot on the corner of the icon. Outside the collapsed rail this does nothing.
+     */
+    indicator?: boolean;
   }>(),
-  { variant: 'product', tone: 'default', spread: false, active: false, disabled: false, nudge: 0 },
-)
+  {
+    variant: "product",
+    tone: "default",
+    spread: false,
+    active: false,
+    disabled: false,
+    nudge: 0,
+    indicator: false,
+  },
+);
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
 // Rows whose label already says everything, or that have their own collapsed form, show no pill.
-const WITHOUT_TOOLTIP: UiSidebarItemVariant[] = ['profile', 'account']
+const WITHOUT_TOOLTIP: UiSidebarItemVariant[] = ["profile", "account"];
 
-const attrs = useAttrs()
-const collapsed = useCollapsed()
-const expandSidebar = useExpandSidebar()
-const { hovered, target, onEnter, onLeave } = useRailTooltip()
-const label = ref<HTMLElement>()
+const attrs = useAttrs();
+const collapsed = useCollapsed();
+const expandSidebar = useExpandSidebar();
+const { hovered, target, onEnter, onLeave } = useRailTooltip();
+const label = ref<HTMLElement>();
 
 // Every nudge mounts a fresh arrow, which is what restarts the animation, even while a previous
 // one is still playing. The arrow removes itself when it has finished.
-const arrival = ref(0)
-const arriving = ref(false)
+const arrival = ref(0);
+const arriving = ref(false);
 watch(
   () => props.nudge,
   () => {
-    arrival.value += 1
-    arriving.value = true
+    arrival.value += 1;
+    arriving.value = true;
   },
-)
+);
 
 // `attrs` is not reactive, so this is a function (re-read on every render), not a computed.
-const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
-const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
-const arrowSize = computed(() => Math.round(iconSize.value * 0.4))
+const tag = () => props.as ?? (attrs.href ? "a" : "button");
+const iconSize = computed(() =>
+  props.variant === "list" || props.variant === "nested" ? 18 : 20,
+);
+const arrowSize = computed(() => Math.round(iconSize.value * 0.4));
 const iconWeight = computed(() =>
-  props.active || ((props.variant === 'nested' || props.variant === 'account') && hovered.value)
-    ? 'duotone'
-    : 'regular',
-)
+  props.active ||
+  ((props.variant === "nested" || props.variant === "account") && hovered.value)
+    ? "duotone"
+    : "regular",
+);
+// Rows with their own collapsed form (the profile and the account) have no corner to put it on.
+const showsIndicator = computed(
+  () =>
+    props.indicator &&
+    collapsed.value &&
+    !WITHOUT_TOOLTIP.includes(props.variant),
+);
 const showsTooltip = computed(
   () =>
-    collapsed.value && hovered.value && !props.disabled && !WITHOUT_TOOLTIP.includes(props.variant),
-)
+    collapsed.value &&
+    hovered.value &&
+    !props.disabled &&
+    !WITHOUT_TOOLTIP.includes(props.variant),
+);
 const onClick = (event: MouseEvent) => {
   if (props.disabled) {
-    event.preventDefault()
-  } else if (props.variant === 'list') {
+    event.preventDefault();
+  } else if (props.variant === "list") {
     // A list row only opens the sidebar: it never navigates, collapsed or not.
-    event.preventDefault()
-    if (collapsed.value) expandSidebar()
+    event.preventDefault();
+    if (collapsed.value) expandSidebar();
   }
-}
+};
 </script>
 
 <template>
@@ -113,10 +140,23 @@ const onClick = (event: MouseEvent) => {
     >
       <UiIcon name="arrow-down" :size="arrowSize" weight="bold" />
     </span>
+    <Transition name="ui-sidebar-item-dot">
+      <span
+        v-if="showsIndicator"
+        class="ui-sidebar-item__indicator"
+        :style="{ '--_indicator-icon': `${iconSize}px` }"
+        aria-hidden="true"
+      />
+    </Transition>
     <span ref="label" class="ui-sidebar-item__label"><slot /></span>
-    <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
-      <slot name="trailing" />
-    </span>
+    <Transition name="ui-sidebar-item-trailing">
+      <span
+        v-if="$slots.trailing && !collapsed"
+        class="ui-sidebar-item__trailing"
+      >
+        <slot name="trailing" />
+      </span>
+    </Transition>
     <UiIcon
       v-if="variant === 'nested' && !collapsed"
       class="ui-sidebar-item__hover-caret"
@@ -133,9 +173,9 @@ const onClick = (event: MouseEvent) => {
 </template>
 
 <style lang="scss">
-@use '../../styles/functions' as *;
-@use '../../styles/mixins';
-@use '../../styles/typography';
+@use "../../styles/functions" as *;
+@use "../../styles/mixins";
+@use "../../styles/typography";
 
 @layer ui.components {
   .ui-sidebar-item {
@@ -155,18 +195,19 @@ const onClick = (event: MouseEvent) => {
     background: none;
     color: var(--ui-color-text-sub);
     transition:
-      inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard),
+      inline-size var(--ui-motion-duration-expand)
+        var(--ui-motion-ease-standard),
       background-color var(--ui-motion-duration-fast) ease,
       color var(--ui-motion-duration-fast) ease;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    @include typography.text('label-compact');
+    @include typography.text("label-compact");
 
     @include mixins.focus-ring(-2px);
 
     // The other variants define their own hover below.
-    &--product:hover:not(:disabled):not([aria-disabled='true']) {
+    &--product:hover:not(:disabled):not([aria-disabled="true"]) {
       --_icon: var(--ui-color-icon-sub);
 
       background: var(--ui-color-bg-soft);
@@ -174,29 +215,29 @@ const onClick = (event: MouseEvent) => {
     }
 
     // Start Here: the handshake icon follows the label to purple on hover.
-    &--brand.ui-sidebar-item--product:not(.ui-sidebar-item--collapsed):hover:not(:disabled):not(
-        [aria-disabled='true']
-      ) {
+    &--brand.ui-sidebar-item--product:not(
+        .ui-sidebar-item--collapsed
+      ):hover:not(:disabled):not([aria-disabled="true"]) {
       --_icon: var(--ui-color-brand-primary);
 
       color: var(--ui-color-brand-primary);
     }
 
-    &--list:hover:not(:disabled):not([aria-disabled='true']) {
+    &--list:hover:not(:disabled):not([aria-disabled="true"]) {
       --_icon: var(--ui-color-icon-sub);
 
       background: transparent;
       color: var(--ui-color-text-sub);
     }
 
-    &--nested:hover:not(:disabled):not([aria-disabled='true']) {
+    &--nested:hover:not(:disabled):not([aria-disabled="true"]) {
       --_icon: var(--ui-color-icon-strong);
 
       background: transparent;
       color: var(--ui-color-text-strong);
 
       .ui-sidebar-item__label {
-        @include typography.text('label-x-small-emphasized');
+        @include typography.text("label-x-small-emphasized");
       }
 
       .ui-sidebar-item__hover-caret {
@@ -210,7 +251,7 @@ const onClick = (event: MouseEvent) => {
       }
     }
 
-    &[aria-current='page'] {
+    &[aria-current="page"] {
       --_icon: var(--ui-color-icon-sub);
 
       background: var(--ui-color-bg-soft);
@@ -219,7 +260,7 @@ const onClick = (event: MouseEvent) => {
 
     // A selected sub-list row (a record under Records): strong text and icon, no fill, and the
     // caret that hover shows stays visible.
-    &--nested[aria-current='page'] {
+    &--nested[aria-current="page"] {
       --_icon: var(--ui-color-text-strong);
 
       background: none;
@@ -231,7 +272,7 @@ const onClick = (event: MouseEvent) => {
 
     &--disabled,
     &:disabled,
-    &[aria-disabled='true'] {
+    &[aria-disabled="true"] {
       color: var(--ui-color-text-disabled);
       cursor: not-allowed;
     }
@@ -248,7 +289,8 @@ const onClick = (event: MouseEvent) => {
       white-space: nowrap;
       opacity: 1;
       transition:
-        max-inline-size var(--ui-motion-duration-expand) var(--ui-motion-ease-standard),
+        max-inline-size var(--ui-motion-duration-expand)
+          var(--ui-motion-ease-standard),
         opacity var(--ui-motion-duration-fast) ease 70ms;
     }
 
@@ -282,6 +324,25 @@ const onClick = (event: MouseEvent) => {
       animation: ui-sidebar-item-arrive 600ms var(--ui-motion-ease-out) 1 both;
     }
 
+    // The dot of a row that wants attention in the collapsed rail: 6px, on the icon's top-right
+    // corner, out of the row's layout so the icon never moves. Its ring is the rail's color, so it
+    // reads as a cut-out; the icon starts where the arrival arrow does, so they share the inset.
+    &__indicator {
+      position: absolute;
+      inset-block-start: var(--ui-space-2);
+      inset-inline-start: calc(
+        var(--_arrival-inset, var(--ui-space-4)) + var(--_indicator-icon) -
+          #{px-to-rem(5)}
+      );
+      box-sizing: content-box;
+      inline-size: var(--ui-space-6);
+      block-size: var(--ui-space-6);
+      border: 1.5px solid var(--ui-color-border-inverted);
+      border-radius: 50%;
+      background: var(--ui-color-indicator);
+      pointer-events: none;
+    }
+
     &--spread &__trailing {
       margin-inline-start: auto;
     }
@@ -308,7 +369,7 @@ const onClick = (event: MouseEvent) => {
       padding-block: var(--ui-space-4);
       padding-inline: var(--ui-space-7) var(--ui-space-6);
       color: var(--ui-color-text-soft);
-      @include typography.text('label-x-small');
+      @include typography.text("label-x-small");
     }
 
     &--nested {
@@ -318,7 +379,7 @@ const onClick = (event: MouseEvent) => {
       gap: var(--ui-space-7);
       padding-block: var(--ui-space-2);
       padding-inline: 0;
-      @include typography.text('label-x-small');
+      @include typography.text("label-x-small");
 
       .ui-sidebar-item__label {
         flex: 0 1 auto;
@@ -327,7 +388,7 @@ const onClick = (event: MouseEvent) => {
 
     &--profile {
       padding-block: var(--ui-space-6);
-      @include typography.text('label-x-small');
+      @include typography.text("label-x-small");
 
       .ui-sidebar-item__label {
         flex: 1;
@@ -343,16 +404,16 @@ const onClick = (event: MouseEvent) => {
 
       padding: var(--ui-space-6);
       color: var(--ui-color-text-sub);
-      @include typography.text('label-compact');
+      @include typography.text("label-compact");
 
-      &:hover:not(:disabled):not([aria-disabled='true']) {
+      &:hover:not(:disabled):not([aria-disabled="true"]) {
         --_icon: var(--ui-color-icon-strong);
 
         background: transparent;
         color: var(--ui-color-text-strong);
       }
 
-      &[aria-current='page'] {
+      &[aria-current="page"] {
         --_icon: var(--ui-color-icon-strong);
 
         background: transparent;
@@ -388,7 +449,8 @@ const onClick = (event: MouseEvent) => {
     &--collapsed.ui-sidebar-item--list {
       block-size: px-to-rem(24);
       gap: var(--ui-space-7);
-      padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4) var(--ui-space-7);
+      padding: var(--ui-space-4) var(--ui-space-6) var(--ui-space-4)
+        var(--ui-space-7);
     }
 
     &--collapsed.ui-sidebar-item--account {
@@ -410,6 +472,38 @@ const onClick = (event: MouseEvent) => {
         display: none;
       }
     }
+  }
+
+  // What the expanded rail shows at the end of a row (a badge) and what the collapsed rail shows
+  // in its place (a dot) are swapped by `v-if`, so each gets a transition: without one they would
+  // vanish and appear in the first frame of the rail's own 300ms of motion.
+  //
+  // The badge fades as the row narrows around it, and comes back once there is room for it. The dot
+  // waits for the rail to be narrow, then fades in. Opacity only: nothing moves.
+  .ui-sidebar-item-trailing-enter-active {
+    transition: opacity var(--ui-motion-duration-fast) ease 120ms;
+  }
+
+  .ui-sidebar-item-trailing-leave-active {
+    transition: opacity var(--ui-motion-duration-fast) ease;
+  }
+
+  .ui-sidebar-item-trailing-enter-from,
+  .ui-sidebar-item-trailing-leave-to {
+    opacity: 0;
+  }
+
+  .ui-sidebar-item-dot-enter-active {
+    transition: opacity var(--ui-motion-duration-fast) ease 160ms;
+  }
+
+  .ui-sidebar-item-dot-leave-active {
+    transition: opacity 90ms ease;
+  }
+
+  .ui-sidebar-item-dot-enter-from,
+  .ui-sidebar-item-dot-leave-to {
+    opacity: 0;
   }
 
   // A new item lands in the tray: the arrow fades in above the gap, moves down into it and fades
@@ -434,7 +528,11 @@ const onClick = (event: MouseEvent) => {
 
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-item,
-    .ui-sidebar-item__label {
+    .ui-sidebar-item__label,
+    .ui-sidebar-item-trailing-enter-active,
+    .ui-sidebar-item-trailing-leave-active,
+    .ui-sidebar-item-dot-enter-active,
+    .ui-sidebar-item-dot-leave-active {
       transition-duration: var(--ui-motion-duration-reduced);
       transition-delay: 0ms;
     }

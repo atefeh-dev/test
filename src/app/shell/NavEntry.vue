@@ -22,6 +22,8 @@ const variant = computed<UiSidebarItemVariant>(() =>
 const link = computed(() => !props.item.list && props.item.to)
 // A badge goes to the end of the row, unless it says it belongs right after the label.
 const spread = computed(() => props.item.badge !== undefined && !props.item.badge.inline)
+// What the collapsed rail shows in place of the trailing content: a dot on the icon.
+const indicator = computed(() => props.item.badge !== undefined || props.item.dot === true)
 const hasTrailing = computed(
   () => props.item.badge !== undefined || props.item.list === true || props.item.dot === true,
 )
@@ -36,6 +38,7 @@ const hasTrailing = computed(
     :tone="item.tone"
     :active="active"
     :spread="spread"
+    :indicator="indicator"
     @click="link ? undefined : item.action?.({ router })"
   >
     {{ navCaption(item, t) }}
