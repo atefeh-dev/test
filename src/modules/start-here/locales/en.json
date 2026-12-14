@@ -1,0 +1,54 @@
+{
+  "start_here": {
+    "nav": "Start Here",
+    "welcome": {
+      "greeting": "Welcome,",
+      "anonymous": "Welcome",
+      "lead": "We’re really glad you’re here. We hope {product} makes your everyday work a little easier and gives you more time for the things that matter."
+    },
+    "actions": {
+      "title": "Where would you like to start?",
+      "description": "Here are a few things you can do in your workspace.",
+      "templates": {
+        "title": "Explore templates",
+        "description": "Find ready to use templates for your work.",
+        "cta": "Browse"
+      },
+      "document": {
+        "title": "Create a document",
+        "description": "Create your first document using a template.",
+        "cta": "Create"
+      },
+      "individual": {
+        "title": "Add an individual",
+        "description": "Add someone you work with to your contacts.",
+        "cta": "Add"
+      },
+      "organization": {
+        "title": "Add an organization",
+        "description": "Add a company or organization to your contacts.",
+        "cta": "Add"
+      },
+      "invoice": {
+        "title": "Create an invoice",
+        "description": "Prepare an invoice for your products or services.",
+        "cta": "Create"
+      }
+    },
+    "how_to": {
+      "title": "See what you can do here",
+      "description": "We create {product} to simplify the document management workflow.",
+      "eyebrow": "How to videos"
+    },
+    "videos": {
+      "new_document": {
+        "title": "How to create a new document",
+        "description": "Here we’ll show how to choose a template and create a document based on it."
+      },
+      "document": {
+        "title": "How to create a document",
+        "description": "Here you can see how to create a document from templates."
+      }
+    }
+  }
+}

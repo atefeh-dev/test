@@ -12,6 +12,9 @@ import product from '@product/product'
 // only the backend faked.
 const user = {
   id: 'u1',
+  first_name: 'Ali',
+  last_name: 'Hariri',
+  full_name: 'Ali Hariri',
   is_master: false,
   selected_workspace_id: 'w1',
   profile_completed_at: '2024-01-01',
@@ -95,8 +98,9 @@ describe('the sidebar for a regular user in Doclast', () => {
   it('lists exactly what a regular user may open, in order, each with an icon', () => {
     const main = texts('.ui-sidebar__menu nav a')
 
-    expect(main).toHaveLength(3)
-    expect(main[2]).toBe('People')
+    expect(main).toHaveLength(4)
+    expect(main[0]).toBe('Start Here')
+    expect(main[3]).toBe('People')
     expect(main.every((text) => text && !text.includes('.'))).toBe(true)
     expect(
       [...document.querySelectorAll('.ui-sidebar__menu nav a')].every((a) =>
@@ -105,12 +109,10 @@ describe('the sidebar for a regular user in Doclast', () => {
     ).toBe(true)
   })
 
-  it('shows the account entries and nothing reserved for master users', () => {
-    expect(texts('.ui-sidebar__footer nav a, .ui-sidebar__footer nav button')).toEqual([
-      en.nav.profile,
-      en.nav.sign_out,
-    ])
-    expect(link(en.nav.management)).toBeUndefined()
+  it('shows the user and the exit in the footer, and nothing reserved for master users', () => {
+    expect(texts('.ui-sidebar__footer a .ui-sidebar-profile__name')).toEqual(['Ali Hariri'])
+    expect(button(en.nav.sign_out)).not.toBeNull()
+    expect(button(en.nav.management)).toBeNull()
     expect(link('Master Dynamic Lists')).toBeUndefined()
     expect(texts('.ui-sidebar__menu nav a')).not.toContain('Templates')
   })
@@ -118,14 +120,15 @@ describe('the sidebar for a regular user in Doclast', () => {
   it('marks the current page and follows navigation', async () => {
     const current = () => texts('nav a[aria-current="page"]')
 
-    expect(current()).toEqual([texts('.ui-sidebar__menu nav a')[0]])
+    // Start Here comes first; the app still lands on the dashboard, the entry after it.
+    expect(current()).toEqual([texts('.ui-sidebar__menu nav a')[1]])
 
-    await link(texts('.ui-sidebar__menu nav a')[1]!)!.dispatchEvent(
+    await link(texts('.ui-sidebar__menu nav a')[2]!)!.dispatchEvent(
       new MouseEvent('click', { bubbles: true, cancelable: true }),
     )
     await until(() => window.location.hash === '#/workspace/one/documents')
 
-    expect(current()).toEqual([texts('.ui-sidebar__menu nav a')[1]])
+    expect(current()).toEqual([texts('.ui-sidebar__menu nav a')[2]])
   })
 
   it('keeps master-only pages out of reach even by address', async () => {
@@ -142,8 +145,12 @@ describe('the sidebar for a regular user in Doclast', () => {
     button(en.nav.collapse_sidebar)!.click()
     await until(() => document.querySelector('.ui-sidebar--collapsed'))
 
-    expect(texts('.ui-sidebar__menu nav a')).toEqual(names)
-    expect(document.querySelector('.ui-sidebar__menu nav a.ui-sidebar-item--collapsed')).not.toBeNull()
+    // A group of records folds into its icon in the narrow rail, so its lists are not in it.
+    expect(document.querySelector('.ui-sidebar-group--collapsed')).not.toBeNull()
+    expect(texts('.ui-sidebar__menu nav a')).toEqual(names.filter((name) => name !== 'People'))
+    expect(
+      document.querySelector('.ui-sidebar__menu nav a.ui-sidebar-item--collapsed'),
+    ).not.toBeNull()
     expect(button(en.nav.collapse_sidebar)).toBeNull()
     expect(JSON.parse(localStorage.getItem('app.settings')!).sidebarCollapsed).toBe(true)
 
@@ -155,7 +162,7 @@ describe('the sidebar for a regular user in Doclast', () => {
   })
 
   it('signs out from the sidebar', async () => {
-    document.querySelector<HTMLButtonElement>('.ui-sidebar__footer nav button')!.click()
+    button(en.nav.sign_out)!.click()
     await until(() => window.location.hash.includes('/auth'))
 
     expect(document.querySelector('.ui-sidebar')).toBeNull()

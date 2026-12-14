@@ -10,9 +10,10 @@ import SidebarRail from './SidebarRail.vue'
 import type { Mode } from './data'
 import tile from './workspace-tile.svg'
 
-const props = withDefaults(defineProps<{ mode: Mode; collapsed?: boolean }>(), {
-  collapsed: false,
-})
+const props = withDefaults(
+  defineProps<{ mode: Mode; collapsed?: boolean; tasks?: number; taskNudge?: number }>(),
+  { collapsed: false, tasks: 16, taskNudge: 0 },
+)
 
 const collapsed = ref(props.collapsed)
 watch(
@@ -51,7 +52,13 @@ const toggle = () => {
         />
       </template>
       <template #sidebar>
-        <SidebarRail :mode="mode" :collapsed="collapsed" @update:collapsed="collapsed = $event" />
+        <SidebarRail
+          :mode="mode"
+          :collapsed="collapsed"
+          :tasks="tasks"
+          :task-nudge="taskNudge"
+          @update:collapsed="collapsed = $event"
+        />
       </template>
       <div class="sidebar-showcase__page" aria-hidden="true" />
     </UiAppLayout>

@@ -4,7 +4,9 @@ import { configureApi } from '@/core/api'
 import { createAppI18n, mergeMessages } from '@/core/i18n'
 import {
   buildRoutes,
+  createIdentity,
   createNavigation,
+  IDENTITY_KEY,
   NAVIGATION_KEY,
   PRODUCT_NAME_KEY,
   resolveModules,
@@ -44,6 +46,7 @@ export async function bootstrap(product: ProductDefinition) {
   modules.forEach((module) => module.setup?.(context))
 
   app.provide(NAVIGATION_KEY, createNavigation(modules))
+  app.provide(IDENTITY_KEY, createIdentity(modules))
   app.provide(PRODUCT_NAME_KEY, product.name)
   app.use(router)
   app.mount('#app')

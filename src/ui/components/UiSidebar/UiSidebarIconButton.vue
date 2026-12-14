@@ -9,7 +9,9 @@ import { useRailTooltip } from './useRailTooltip'
  * regular-weight glyph in every state, and names itself with the rail's label
  * pill when the sidebar is collapsed. `label` is both its accessible name and the pill's text.
  */
-defineProps<{ icon: IconName; label: string; active?: boolean }>()
+withDefaults(defineProps<{ icon: IconName; label: string; active?: boolean }>(), {
+  active: undefined,
+})
 // The root is the button plus its teleported pill, so attributes and listeners go to the button.
 defineOptions({ inheritAttrs: false })
 

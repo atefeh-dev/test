@@ -90,6 +90,13 @@
     },
     "errors": {
       "password_mismatch": "Passwords do not match"
+    },
+    "account_type": {
+      "free": "Free",
+      "lite": "Lite",
+      "pro": "Pro",
+      "business": "Business",
+      "administrator": "Administrator"
     }
   }
 }

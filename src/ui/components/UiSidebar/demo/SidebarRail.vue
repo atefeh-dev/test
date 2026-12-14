@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { UiAvatar } from '../../UiAvatar'
 import { UiBadge } from '../../UiBadge'
 import { UiIcon } from '../../UiIcon'
 import { UiStatusDot } from '../../UiStatusDot'
@@ -12,15 +11,24 @@ import {
   UiSidebarItem,
   UiSidebarSection,
 } from '..'
-import avatar from './avatar.svg'
 import SidebarProfile from './SidebarProfile.vue'
 import { MODES, PRODUCT_ITEMS, RECORDS, type Mode } from './data'
 
 const props = withDefaults(
-  defineProps<{ mode: Mode; collapsed?: boolean; managementActive?: boolean }>(),
+  defineProps<{
+    mode: Mode
+    collapsed?: boolean
+    managementActive?: boolean
+    /** Number shown next to "Assigned to me". */
+    tasks?: number
+    /** Change it to play the icon's arrival animation. */
+    taskNudge?: number
+  }>(),
   {
     collapsed: false,
     managementActive: false,
+    tasks: 16,
+    taskNudge: 0,
   },
 )
 const emit = defineEmits<{ management: []; 'update:collapsed': [collapsed: boolean] }>()
@@ -43,13 +51,18 @@ const picked = ref<string | null>(null)
   >
     <UiSidebarSection variant="primary">
       <UiSidebarItem href="#start" tone="brand" icon="hand-waving"> Start Here </UiSidebarItem>
-      <UiSidebarItem v-if="mode === 'business' || mode === 'administrator'" href="#assigned" spread>
-        <template #icon><UiAvatar :src="avatar" /></template>
+      <UiSidebarItem
+        v-if="mode === 'business' || mode === 'administrator'"
+        href="#assigned"
+        icon="tray"
+        :nudge="taskNudge"
+        spread
+      >
         Assigned to me
         <template #trailing>
           <UiBadge tone="faded" shape="pill">
             <template #icon><UiIcon name="list-bullets" :size="12" /></template>
-            16
+            {{ tasks }}
           </UiBadge>
         </template>
       </UiSidebarItem>

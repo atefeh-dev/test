@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, type Component } from 'vue'
+import { computed, ref, useAttrs, watch, type Component } from 'vue'
 import { UiIcon, type IconName } from '../UiIcon'
 import { useCollapsed, useExpandSidebar } from './context'
 import type { UiSidebarItemVariant } from './types'
@@ -18,8 +18,14 @@ const props = withDefaults(
     icon?: IconName
     /** Pushes the trailing content to the end of the row instead of placing it after the label. */
     spread?: boolean
+    /**
+     * Change this number to drop a small arrow into the icon, once per change, for example when a
+     * new task lands in the tray of "Assigned to me". The icon itself stays still. Meant for a
+     * row whose icon is a `UiIcon` with a gap in it, like the tray.
+     */
+    nudge?: number
   }>(),
-  { variant: 'product', tone: 'default', spread: false, active: false, disabled: false },
+  { variant: 'product', tone: 'default', spread: false, active: false, disabled: false, nudge: 0 },
 )
 
 defineOptions({ inheritAttrs: false })
@@ -33,9 +39,22 @@ const expandSidebar = useExpandSidebar()
 const { hovered, target, onEnter, onLeave } = useRailTooltip()
 const label = ref<HTMLElement>()
 
+// Every nudge mounts a fresh arrow, which is what restarts the animation, even while a previous
+// one is still playing. The arrow removes itself when it has finished.
+const arrival = ref(0)
+const arriving = ref(false)
+watch(
+  () => props.nudge,
+  () => {
+    arrival.value += 1
+    arriving.value = true
+  },
+)
+
 // `attrs` is not reactive, so this is a function (re-read on every render), not a computed.
 const tag = () => props.as ?? (attrs.href ? 'a' : 'button')
 const iconSize = computed(() => (props.variant === 'list' || props.variant === 'nested' ? 18 : 20))
+const arrowSize = computed(() => Math.round(iconSize.value * 0.4))
 const iconWeight = computed(() =>
   props.active || ((props.variant === 'nested' || props.variant === 'account') && hovered.value)
     ? 'duotone'
@@ -84,6 +103,16 @@ const onClick = (event: MouseEvent) => {
     <slot name="icon"
       ><UiIcon v-if="icon" :name="icon" :size="iconSize" :weight="iconWeight"
     /></slot>
+    <span
+      v-if="arriving"
+      :key="arrival"
+      class="ui-sidebar-item__arrival"
+      :style="{ '--_arrival-size': `${iconSize}px` }"
+      aria-hidden="true"
+      @animationend="arriving = false"
+    >
+      <UiIcon name="arrow-down" :size="arrowSize" weight="bold" />
+    </span>
     <span ref="label" class="ui-sidebar-item__label"><slot /></span>
     <span v-if="$slots.trailing && !collapsed" class="ui-sidebar-item__trailing">
       <slot name="trailing" />
@@ -112,6 +141,7 @@ const onClick = (event: MouseEvent) => {
   .ui-sidebar-item {
     --_icon: var(--ui-sidebar-item-icon, var(--ui-color-icon-sub));
 
+    position: relative;
     display: flex;
     flex: none;
     align-items: center;
@@ -235,6 +265,23 @@ const onClick = (event: MouseEvent) => {
       transition: opacity var(--ui-motion-duration-fast) ease;
     }
 
+    // The arrow of a new item (see `nudge`). It sits over the icon, out of the row's layout, so the
+    // icon never moves; it takes the brand color so it reads as news.
+    &__arrival {
+      --_icon: var(--ui-color-brand-primary);
+
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--_arrival-inset, var(--ui-space-4));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--_arrival-size);
+      opacity: 0;
+      pointer-events: none;
+      animation: ui-sidebar-item-arrive 600ms var(--ui-motion-ease-out) 1 both;
+    }
+
     &--spread &__trailing {
       margin-inline-start: auto;
     }
@@ -255,6 +302,7 @@ const onClick = (event: MouseEvent) => {
 
     &--list {
       --_icon: var(--ui-color-icon-soft);
+      --_arrival-inset: var(--ui-space-7);
 
       gap: var(--ui-space-7);
       padding-block: var(--ui-space-4);
@@ -264,6 +312,8 @@ const onClick = (event: MouseEvent) => {
     }
 
     &--nested {
+      --_arrival-inset: 0px;
+
       block-size: px-to-rem(22);
       gap: var(--ui-space-7);
       padding-block: var(--ui-space-2);
@@ -289,6 +339,8 @@ const onClick = (event: MouseEvent) => {
     }
 
     &--account {
+      --_arrival-inset: var(--ui-space-6);
+
       padding: var(--ui-space-6);
       color: var(--ui-color-text-sub);
       @include typography.text('label-compact');
@@ -360,11 +412,36 @@ const onClick = (event: MouseEvent) => {
     }
   }
 
+  // A new item lands in the tray: the arrow fades in above the gap, moves down into it and fades
+  // out. Distances follow the icon's size (20px: it starts about 4px above the center and ends
+  // level with it, inside the tray).
+  @keyframes ui-sidebar-item-arrive {
+    0% {
+      opacity: 0;
+      transform: translateY(calc(var(--_arrival-size) * -0.22));
+    }
+
+    25%,
+    60% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(calc(var(--_arrival-size) * -0.02));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ui-sidebar-item,
     .ui-sidebar-item__label {
       transition-duration: var(--ui-motion-duration-reduced);
       transition-delay: 0ms;
+    }
+
+    // No motion, no arrow.
+    .ui-sidebar-item__arrival {
+      display: none;
     }
   }
 }

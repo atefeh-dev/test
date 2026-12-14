@@ -109,13 +109,16 @@ describe('dynamic list administration, end to end', () => {
     const link = (text: string) =>
       [...document.querySelectorAll('nav a')].find((a) => a.textContent?.trim() === text)
 
-    await until(() => link('Management'))
-    expect(link('Master Dynamic Lists')).toBeUndefined()
+    await until(() => document.querySelector('button[aria-label="Administrator"]'))
+    // The submenu is beside the rail but closed, and the rail itself does not list the page.
+    expect(document.querySelector('.ui-sidebar-panel--open')).toBeNull()
+    expect(document.querySelector('.ui-sidebar')!.textContent).not.toContain('Master Dynamic Lists')
 
     await router.push({ name: DynamicListAdminRoute.Index })
     await until(() => document.querySelector('tbody tr'))
 
-    // Inside the admin area the submenu lists its pages and marks the current one.
+    // Inside the admin area the submenu is open, lists its pages and marks the current one.
+    expect(document.querySelector('.ui-sidebar-panel--open')).not.toBeNull()
     expect(link('Master Dynamic Lists')?.getAttribute('aria-current')).toBe('page')
 
     const cells = [...document.querySelectorAll('tbody td')].map((td) => td.textContent?.trim())

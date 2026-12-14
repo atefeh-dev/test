@@ -10,6 +10,13 @@ import { useWorkspaceStore } from './store'
 export default function workspace() {
   return defineModule({
     id: 'workspace',
+    identity: () => {
+      const workspace = useWorkspaceStore().selected
+
+      return workspace
+        ? { workspace: { name: workspace.name, logo: workspace.logo_url ?? undefined } }
+        : {}
+    },
     requires: ['auth'],
     areas: { workspace: { parent: 'panel', path: 'workspace/:workspace' } },
     routes: { workspace: workspaceRoutes },

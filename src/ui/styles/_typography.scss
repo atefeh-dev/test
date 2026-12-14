@@ -2,6 +2,9 @@
 @use 'functions' as *;
 
 // Text styles from the Figma library. `@include typography.text('label-compact')` in a component.
+// `label-4` is Label/Label-4 (Geist, like the caption style); `label-medium-bold` is Label/Medium in
+// bold, as the Start Here section title uses it. `title-h5` sets `alternates: false` because Figma
+// turns the stylistic set off for it (calt and liga only), so its glyph shapes differ.
 // Sizes are written in px, as in Figma, and emitted in rem.
 $styles: (
   'label-small': (
@@ -16,6 +19,13 @@ $styles: (
     line: px-to-rem(20),
     tracking: px-to-rem(-0.078),
   ),
+  'label-4': (
+    size: px-to-rem(12),
+    weight: 500,
+    line: px-to-rem(16),
+    tracking: px-to-rem(-0.1),
+    family: caption,
+  ),
   'label-x-small': (
     size: px-to-rem(12),
     weight: 500,
@@ -27,6 +37,31 @@ $styles: (
     weight: 600,
     line: px-to-rem(16),
     tracking: 0,
+  ),
+  'label-medium': (
+    size: px-to-rem(16),
+    weight: 500,
+    line: px-to-rem(24),
+    tracking: px-to-rem(-0.176),
+  ),
+  'label-medium-bold': (
+    size: px-to-rem(16),
+    weight: 700,
+    line: px-to-rem(24),
+    tracking: px-to-rem(-0.176),
+  ),
+  'title-h5': (
+    size: px-to-rem(24),
+    weight: 500,
+    line: px-to-rem(32),
+    tracking: 0,
+    alternates: false,
+  ),
+  'paragraph-large': (
+    size: px-to-rem(18),
+    weight: 400,
+    line: px-to-rem(24),
+    tracking: px-to-rem(-0.27),
   ),
   'paragraph-small': (
     size: px-to-rem(14),
@@ -71,6 +106,11 @@ $styles: (
 
   @if map.get($style, family) == caption {
     font-family: var(--ui-font-family-caption);
+  } @else if map.get($style, alternates) == false {
+    font-family: var(--ui-font-family-sans);
+    font-feature-settings:
+      'calt' 0,
+      'liga' 0;
   } @else {
     font-family: var(--ui-font-family-sans);
     font-feature-settings:

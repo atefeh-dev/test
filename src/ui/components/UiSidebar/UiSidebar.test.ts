@@ -45,6 +45,53 @@ describe('UiSidebarItem', () => {
   })
 })
 
+describe('UiSidebarItem nudge', () => {
+  const row = (nudge?: number) =>
+    mount(UiSidebarItem, {
+      props: { icon: 'tray', nudge },
+      attrs: { href: '#a' },
+      slots: { default: 'Assigned to me' },
+    })
+  const arrow = (wrapper: ReturnType<typeof row>) => wrapper.find('.ui-sidebar-item__arrival')
+
+  it('shows no arrow until the number changes', () => {
+    expect(arrow(row()).exists()).toBe(false)
+    expect(arrow(row(3)).exists()).toBe(false)
+  })
+
+  it('drops an arrow over the icon on a change, and removes it when its animation ends', async () => {
+    const wrapper = row(0)
+
+    await wrapper.setProps({ nudge: 1 })
+    expect(arrow(wrapper).exists()).toBe(true)
+    expect(arrow(wrapper).attributes('aria-hidden')).toBe('true')
+
+    await arrow(wrapper).trigger('animationend')
+    expect(arrow(wrapper).exists()).toBe(false)
+  })
+
+  it('restarts with a new arrow when a second change comes while the first is playing', async () => {
+    const wrapper = row(0)
+
+    await wrapper.setProps({ nudge: 1 })
+    const first = arrow(wrapper).element
+
+    await wrapper.setProps({ nudge: 2 })
+    expect(arrow(wrapper).exists()).toBe(true)
+    expect(arrow(wrapper).element).not.toBe(first)
+  })
+
+  it('leaves the icon and the label untouched', async () => {
+    const wrapper = row(0)
+    const before = wrapper.find('.ui-sidebar-item > .ui-icon').classes()
+
+    await wrapper.setProps({ nudge: 1 })
+
+    expect(wrapper.find('.ui-sidebar-item > .ui-icon').classes()).toEqual(before)
+    expect(wrapper.find('.ui-sidebar-item__label').text()).toBe('Assigned to me')
+  })
+})
+
 describe('UiSidebarGroup', () => {
   const group = (collapsed: boolean, open: boolean) =>
     sidebar(collapsed, () =>

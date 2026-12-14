@@ -2,7 +2,7 @@ import { defineProduct } from '@/core/module'
 import admin from '@/modules/admin'
 import auth from '@/modules/auth'
 import document from '@/modules/document'
-import documentManager from '@/modules/document-manager'
+import documentManager, { DocumentRoute } from '@/modules/document-manager'
 import dynamicList from '@/modules/dynamic-list'
 import dynamicListAdmin from '@/modules/dynamic-list-admin'
 import exportPdfEditor from '@/modules/export-pdf-editor'
@@ -13,7 +13,8 @@ import record from '@/modules/record'
 import template from '@/modules/template'
 import templateExport from '@/modules/template-export'
 import templateExportManager from '@/modules/template-export-manager'
-import templateManager from '@/modules/template-manager'
+import startHere, { inWorkspace } from '@/modules/start-here'
+import templateManager, { TemplateRoute } from '@/modules/template-manager'
 import workspace from '@/modules/workspace'
 
 export default defineProduct({
@@ -37,5 +38,12 @@ export default defineProduct({
     exportPdfEditor(),
     exportPdfTemplateEditor(),
     documentManager({ fileNamePrefix: 'doclast-' }),
+    // Individuals, organizations and invoices have no target yet: see the module's options.
+    startHere({
+      targets: {
+        templates: inWorkspace(TemplateRoute.Index),
+        document: inWorkspace(DocumentRoute.New),
+      },
+    }),
   ],
 })

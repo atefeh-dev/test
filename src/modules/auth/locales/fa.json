@@ -90,6 +90,13 @@
     },
     "errors": {
       "password_mismatch": "رمزهای عبور مطابقت ندارند"
+    },
+    "account_type": {
+      "free": "رایگان",
+      "lite": "لایت",
+      "pro": "پرو",
+      "business": "بیزینس",
+      "administrator": "مدیر سیستم"
     }
   }
 }

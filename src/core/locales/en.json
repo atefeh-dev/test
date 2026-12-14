@@ -50,7 +50,18 @@
     "collapse_sidebar": "Collapse sidebar",
     "expand_sidebar": "Expand sidebar",
     "guide": "Guide",
-    "ask": "Ask"
+    "ask": "Ask",
+    "primary": "Quick access",
+    "lists": "Lists",
+    "administrator": "Administrator",
+    "management_section": "Management section",
+    "section_pages": "{title} pages",
+    "accounts_title": "Accounts Management",
+    "accounts_description": "Manage users, Billings workspaces, and subscriptions.",
+    "product_title": "Product Management",
+    "product_description": "Manage product features, resources, and shared content.",
+    "system_title": "System Management",
+    "system_description": "Manage system-wide settings, security, and services."
   },
   "page": {
     "home": "Home",

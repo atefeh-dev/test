@@ -21,4 +21,19 @@ describe('UiAvatar', () => {
   it('accepts a pixel size for one-off cases', () => {
     expect(sizeOf({ size: 32 })).toContain('32px')
   })
+
+  it('draws the initials of the name when there is no picture, hidden from assistive technology', () => {
+    const wrapper = mount(UiAvatar, { props: { name: 'ali hariri' } })
+
+    expect(wrapper.element.tagName).toBe('SPAN')
+    expect(wrapper.text()).toBe('AH')
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+    expect(wrapper.attributes('style')).toContain('var(--ui-avatar-size-small)')
+  })
+
+  it('names the initials when given an alt text, and copes with one word or none', () => {
+    expect(mount(UiAvatar, { props: { name: 'Ali', alt: 'Ali' } }).attributes('role')).toBe('img')
+    expect(mount(UiAvatar, { props: { name: 'Ali' } }).text()).toBe('A')
+    expect(mount(UiAvatar, { props: {} }).text()).toBe('')
+  })
 })

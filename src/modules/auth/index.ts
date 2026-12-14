@@ -14,6 +14,19 @@ import './meta'
 export default function auth(options: Partial<AuthOptions> = {}) {
   return defineModule({
     id: 'auth',
+    // Who the shell shows in the sidebar's profile and the admin panel's header.
+    identity: () => {
+      const user = useAuthStore().user
+
+      return user
+        ? {
+            user: {
+              name: user.full_name || [user.first_name, user.last_name].filter(Boolean).join(' '),
+              role: user.account_type ? `auth.account_type.${user.account_type}` : undefined,
+            },
+          }
+        : {}
+    },
     areaMeta: { panel: { requiresAuth: true } },
     routes: { public: publicRoutes, panel: panelRoutes },
     navigation: [
@@ -48,7 +61,9 @@ export default function auth(options: Partial<AuthOptions> = {}) {
 
 export { AuthRoute } from './names'
 export { REDIRECT_QUERY } from './redirect'
+export { accountTypeAtLeast } from './accountType'
 export { useAuthStore } from './store'
 export type { AuthOptions } from './config'
-export type { User } from './types'
+export { ACCOUNT_TYPES } from './types'
+export type { AccountType, User } from './types'
 export const onSessionEnded = sessionEnded.on

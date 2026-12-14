@@ -83,11 +83,12 @@ describe('PanelLayout', () => {
   it('builds the page navigation from the item and the group its module gave it', async () => {
     const plain = await mountAt('/w/acme/documents')
 
-    expect(plain.find('.ui-page-navigation').text()).toBe('DoclastHome/Documents')
+    expect(plain.find('.ui-page-navigation__brand').text()).toBe('Doclast')
+    expect(plain.find('.ui-page-navigation__breadcrumbs').text()).toBe('Home/Documents')
 
     const grouped = await mountAt('/w/acme/people')
 
-    expect(grouped.find('.ui-page-navigation').text()).toBe('DoclastHome/Account/People')
+    expect(grouped.find('.ui-page-navigation__breadcrumbs').text()).toBe('Home/Account/People')
   })
 
   it('renders the page inside the grid and runs account actions', async () => {
@@ -95,12 +96,18 @@ describe('PanelLayout', () => {
 
     expect(wrapper.find('.ui-app-layout__content p').text()).toBe('page')
 
-    await wrapper
-      .findAll('nav button')
-      .find((button) => button.text() === 'Sign out')!
-      .trigger('click')
+    await wrapper.get('button[aria-label="Sign out"]').trigger('click')
 
     expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('offers the guide and the ask action on every page, not only in administration', async () => {
+    const wrapper = await mountAt('/w/acme/documents')
+
+    expect(wrapper.findAll('.ui-page-navigation__actions button').map((b) => b.text())).toEqual([
+      'Guide',
+      'Ask',
+    ])
   })
 
   it('collapses and expands the sidebar and remembers the choice', async () => {
@@ -118,17 +125,18 @@ describe('PanelLayout', () => {
     expect(wrapper.find('.ui-sidebar--collapsed').exists()).toBe(false)
   })
 
-  it('offers Management in the sidebar, and lists the admin pages in a submenu once inside', async () => {
+  it('offers Administrator in the sidebar, and keeps the submenu beside the rail', async () => {
     const outside = await mountAt('/w/acme')
 
-    expect(named(outside, 'Management')).toBeDefined()
-    expect(named(outside, 'Master Lists')).toBeUndefined()
-    expect(outside.find('.ui-sidebar-layout').exists()).toBe(false)
+    expect(outside.find('button[aria-label="Administrator"]').exists()).toBe(true)
+    expect(outside.find('.ui-sidebar-layout .ui-sidebar').exists()).toBe(true)
+    expect(outside.get('.ui-sidebar-panel').classes()).not.toContain('ui-sidebar-panel--open')
 
     const inside = await mountAt('/admin/lists')
 
-    expect(inside.find('.ui-sidebar-layout .ui-sidebar--collapsed').exists()).toBe(true)
-    expect(inside.find('button[aria-label="Expand sidebar"]').exists()).toBe(false)
+    expect(inside.get('.ui-sidebar-panel').classes()).toContain('ui-sidebar-panel--open')
+    expect(inside.find('.ui-sidebar--collapsed').exists()).toBe(false)
+    expect(inside.find('button[aria-label="Collapse sidebar"]').exists()).toBe(true)
     expect(inside.find('.ui-sidebar-panel').text()).toContain('Master Lists')
     expect(named(inside, 'Master Lists')?.attributes('aria-current')).toBe('page')
   })

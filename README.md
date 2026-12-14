@@ -5,6 +5,8 @@ One codebase, several products. Each product is a build that includes only the m
 ```bash
 npm install
 npm run dev                 # Doclast; UI playground at /_dev/ui
+npm run dev:mock            # Doclast with a mocked API: no backend, no .env, signed in as Ali Hariri
+                            # (an administrator; add ?plan=free|lite|pro|business to the address)
 npx vite --mode <id>        # any other product under src/products
 npm run build               # type-check, then build every product into dist/<id>
 npm test                    # unit, architecture, bundle-content and docs tests

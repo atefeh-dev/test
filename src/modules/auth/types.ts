@@ -1,3 +1,7 @@
+/** What the user has bought, from the smallest plan up. `administrator` is the staff account. */
+export const ACCOUNT_TYPES = ['free', 'lite', 'pro', 'business', 'administrator'] as const
+export type AccountType = (typeof ACCOUNT_TYPES)[number]
+
 export interface User {
   id: string
   first_name: string
@@ -8,6 +12,8 @@ export interface User {
   email_verified_at: string | null
   profile_completed_at: string | null
   selected_workspace_id?: string
+  /** Assumed backend field: the plan this account is on. Missing means unknown, which gates nothing in. */
+  account_type?: AccountType
   is_master: boolean
   created_at: string
   updated_at: string

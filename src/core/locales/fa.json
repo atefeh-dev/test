@@ -50,7 +50,18 @@
     "collapse_sidebar": "بستن نوار کناری",
     "expand_sidebar": "باز کردن نوار کناری",
     "guide": "راهنما",
-    "ask": "پرسش"
+    "ask": "پرسش",
+    "primary": "دسترسی سریع",
+    "lists": "فهرست‌ها",
+    "administrator": "مدیر سیستم",
+    "management_section": "بخش مدیریت",
+    "section_pages": "صفحه‌های {title}",
+    "accounts_title": "مدیریت حساب‌ها",
+    "accounts_description": "مدیریت کاربران، فضاهای کاری، صورت‌حساب‌ها و اشتراک‌ها.",
+    "product_title": "مدیریت محصول",
+    "product_description": "مدیریت قابلیت‌ها، منابع و محتوای مشترک محصول.",
+    "system_title": "مدیریت سیستم",
+    "system_description": "مدیریت تنظیمات، امنیت و سرویس‌های کل سیستم."
   },
   "page": {
     "home": "صفحه اصلی",

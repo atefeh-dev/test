@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { accountTypeAtLeast } from './accountType'
 import { authApi } from './api'
 import { sessionEnded } from './events'
 import { pendingStorage, tokenStorage } from './storage'
-import type { PendingProfile, User } from './types'
+import type { AccountType, PendingProfile, User } from './types'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(tokenStorage.get())
@@ -12,6 +13,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => token.value !== null)
   const isMaster = computed(() => user.value?.is_master === true)
+  const accountType = computed<AccountType | null>(() => user.value?.account_type ?? null)
+
+  const isAtLeast = (minimum: AccountType) => accountTypeAtLeast(accountType.value, minimum)
 
   function clearPending() {
     pending.value = null
@@ -52,6 +56,8 @@ export const useAuthStore = defineStore('auth', () => {
     pending,
     isAuthenticated,
     isMaster,
+    accountType,
+    isAtLeast,
     startProfileCompletion,
     clearPending,
     signIn,

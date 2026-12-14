@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite --mode doclast",
+    "dev:mock": "node scripts/dev-mock.mjs",
     "build": "npm run typecheck && node scripts/build-products.mjs",
     "build:doclast": "vite build --mode doclast",
     "preview": "vite preview --mode doclast",

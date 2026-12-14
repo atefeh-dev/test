@@ -17,6 +17,23 @@ export interface AreaDefinition {
 
 export type NavPlacement = 'main' | 'admin' | 'account'
 
+/**
+ * Where a main item sits in the sidebar, top to bottom: the entry points (Start Here, Notifications),
+ * the product's pages, the pinned row, and the lists (a section of records, binders, ...).
+ */
+export type NavSection = 'primary' | 'product' | 'pinned' | 'lists'
+
+export type NavBadgeTone = 'neutral' | 'info' | 'faded' | 'limited'
+
+/** A small label beside an item: a count, "New", "Limited". Its caption is `text` or a `label`. */
+export type NavBadge = NavText & {
+  tone?: NavBadgeTone
+  shape?: 'rounded' | 'pill'
+  icon?: IconName
+  /** Sits right after the item's label. Otherwise it is pushed to the end of the row. */
+  inline?: boolean
+}
+
 interface NavItemBase {
   id: string
   placement: NavPlacement
@@ -25,6 +42,16 @@ interface NavItemBase {
   /** The section the page belongs to; the page navigation shows it between the product and the page. */
   group?: { label: string; icon: IconName }
   order?: number
+  /** Defaults to `product`. Only items placed in `main` have a section. */
+  section?: NavSection
+  /** The brand color, for the entry point the product wants noticed. */
+  tone?: 'brand'
+  /** A row that only opens the sidebar (it has no page of its own), drawn with a caret. */
+  list?: boolean
+  /** A dot beside the row, for something new in it. */
+  dot?: () => boolean
+  /** Evaluated on every render, so a count follows its data. `null` shows none. */
+  badge?: () => NavBadge | null
   to?: () => RouteLocationRaw | null
   action?: (context: { router: Router }) => void
   visible?: () => boolean
@@ -36,6 +63,12 @@ export type NavText = { label: string; text?: never } | { text: string; label?: 
 export type NavItem = NavItemBase & NavText
 
 export type NavSource = NavItem | (() => NavItem[])
+
+/** What the shell shows about the session. A caption that is a `role` is a translation key. */
+export interface Identity {
+  user?: { name: string; avatar?: string; role?: string }
+  workspace?: { name: string; logo?: string }
+}
 
 export interface ProductInfo {
   id: string
@@ -54,6 +87,8 @@ export interface ModuleDefinition {
   areaMeta?: Record<string, RouteMeta>
   routes?: Record<string, RouteRecordRaw[]>
   navigation?: NavSource[]
+  /** Who is signed in and in which workspace, for the shell's profile and page navigation. */
+  identity?: () => Identity
   locales?: LocaleMessages
   setup?: (context: ModuleContext) => void
 }

@@ -286,8 +286,10 @@ const isCurrent = (item: UiPageNavigationCrumb, index: number) =>
       cursor: pointer;
       @include typography.text('label-compact');
 
+      // The hover of every raised action button (`UiButton`).
       &:hover {
-        background: var(--ui-color-bg-soft);
+        background: var(--ui-color-bg-hover);
+        box-shadow: var(--ui-shadow-action-hover);
       }
 
       @include mixins.focus-ring;

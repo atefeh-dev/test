@@ -9,6 +9,8 @@ $light: (
   'color-bg-weak': var(--ui-color-neutral-25),
   // bg/white-0, bg/primary-alt
   'color-bg-white': var(--ui-color-neutral-0),
+  // bg/primary-hover
+  'color-bg-hover': var(--ui-color-neutral-50),
   // bg/soft-200
   'color-bg-soft': var(--ui-color-neutral-200),
   // bg/quaternary
@@ -28,7 +30,7 @@ $light: (
   'color-border-secondary': var(--ui-color-neutral-275),
   // border/inverted
   'color-border-inverted': var(--ui-color-neutral-0),
-  // Page navigation action button, Figma #e5e5e5
+  // border/primary: the small raised action buttons (`UiButton`, the page navigation actions)
   'color-border-action': var(--ui-color-neutral-250),
   // Text
   // text/strong-950
@@ -63,6 +65,8 @@ $light: (
   'color-focus-ring': var(--ui-color-violet-600),
   // Elevation of the small raised action buttons.
   'shadow-action': (0 1px 1px rgb(0 0 0 / 5%), 0 3px 6px -2px rgb(0 0 0 / 2%)),
+  // elevation/normal/xs: the same buttons while hovered.
+  'shadow-action-hover': (0 0.5px 0.5px rgb(0 0 0 / 5%), 0 2px 4px -1px rgb(0 0 0 / 5%)),
   // Avatar sizes from the design system.
   'avatar-size-small': var(--ui-space-20),
   'avatar-size-compact': var(--ui-space-24),

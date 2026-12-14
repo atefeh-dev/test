@@ -4,6 +4,8 @@ export interface Workspace {
   id: string
   name: string
   slug: string
+  /** Assumed backend field: the workspace's logo, shown beside its name in the page navigation. */
+  logo_url?: string | null
   created_at: string
   updated_at: string
 }

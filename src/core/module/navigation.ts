@@ -1,11 +1,24 @@
 import { computed, inject, type ComputedRef, type InjectionKey } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { ModuleGraphError } from './errors'
-import type { ModuleDefinition, NavItem, NavPlacement, NavText } from './types'
+import type {
+  ModuleDefinition,
+  NavBadge,
+  NavItem,
+  NavPlacement,
+  NavSection,
+  NavText,
+} from './types'
 
 /** A contributed item as the shell receives it: its route is resolved, and it keeps its caption. */
-export type ResolvedNavItem = Pick<NavItem, 'id' | 'icon' | 'group' | 'action'> & {
+export type ResolvedNavItem = Pick<
+  NavItem,
+  'id' | 'icon' | 'group' | 'action' | 'tone' | 'list'
+> & {
   to?: RouteLocationRaw
+  section: NavSection
+  dot?: boolean
+  badge?: NavBadge
 } & NavText
 
 /** What an item says: its literal text, or its label translated by `t`. */
@@ -48,6 +61,11 @@ export function createNavigation(modules: readonly ModuleDefinition[]): Navigati
               id: item.id,
               icon: item.icon,
               group: item.group,
+              section: item.section ?? 'product',
+              tone: item.tone,
+              list: item.list,
+              dot: item.dot?.(),
+              badge: item.badge?.() ?? undefined,
               to: to ?? undefined,
               action: item.action,
               ...caption,

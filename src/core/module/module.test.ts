@@ -1,5 +1,7 @@
+import { ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { ModuleGraphError } from './errors'
+import { createIdentity } from './identity'
 import { createNavigation } from './navigation'
 import { resolveModules } from './resolve'
 import { buildRoutes } from './routes'
@@ -167,5 +169,79 @@ describe('createNavigation', () => {
     expect(navigation.items('admin')).toEqual([])
     allowed = true
     expect(navigation.items('admin').map((item) => item.id)).toEqual(['gated'])
+  })
+})
+
+describe('navigation states', () => {
+  const nav = (items: Parameters<typeof createNavigation>[0][number]['navigation']) =>
+    createNavigation([mod('m', { navigation: items })])
+
+  it('puts an item in the product section unless it says otherwise, and keeps what it says', () => {
+    const [plain, start] = nav([
+      { id: 'a', text: 'A', placement: 'main', icon: 'gear', order: 2 },
+      {
+        id: 'b',
+        text: 'B',
+        placement: 'main',
+        icon: 'gear',
+        order: 1,
+        section: 'primary',
+        tone: 'brand',
+      },
+    ]).items('main')
+
+    expect(start).toMatchObject({ id: 'a', section: 'product' })
+    expect(plain).toMatchObject({ id: 'b', section: 'primary', tone: 'brand' })
+  })
+
+  it('reads a badge and a dot on every call, so a count follows its data', () => {
+    let tasks = 3
+    const navigation = nav([
+      {
+        id: 'assigned',
+        text: 'Assigned',
+        placement: 'main',
+        icon: 'tray',
+        badge: () => (tasks > 0 ? { text: String(tasks), tone: 'faded' } : null),
+        dot: () => tasks > 5,
+      },
+    ])
+
+    expect(navigation.items('main')[0]).toMatchObject({
+      badge: { text: '3', tone: 'faded' },
+      dot: false,
+    })
+
+    tasks = 9
+    expect(navigation.items('main')[0]).toMatchObject({ badge: { text: '9' }, dot: true })
+
+    tasks = 0
+    expect(navigation.items('main')[0]!.badge).toBeUndefined()
+  })
+
+  it('keeps a list row that has no page, and drops an item whose page is not available', () => {
+    const ids = nav([
+      { id: 'pinned', text: 'Pinned', placement: 'main', icon: 'push-pin', list: true },
+      { id: 'gone', text: 'Gone', placement: 'main', icon: 'gear', to: () => null },
+    ])
+      .items('main')
+      .map((item) => item.id)
+
+    expect(ids).toEqual(['pinned'])
+  })
+})
+
+describe('createIdentity', () => {
+  it('merges what each module says, and follows it', () => {
+    const name = ref('Ali')
+    const identity = createIdentity([
+      mod('auth', { identity: () => ({ user: { name: name.value } }) }),
+      mod('workspace', { identity: () => ({ workspace: { name: 'Adobe' } }) }),
+      mod('other'),
+    ])
+
+    expect(identity.value).toEqual({ user: { name: 'Ali' }, workspace: { name: 'Adobe' } })
+    name.value = 'Sara'
+    expect(identity.value.user?.name).toBe('Sara')
   })
 })
