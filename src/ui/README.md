@@ -23,7 +23,7 @@ The design system lives here until it is extracted into its own package. It is w
 
 ## Playground
 
-`npm run dev`, then open `/_dev/ui`. Each `*.demo.vue` file is discovered automatically and shown in four frames: fa/RTL and en/LTR, light and dark. A component is not done until it looks right in all four.
+`npm run dev`, then open `/_dev/ui`. Each `*.demo.vue` file is discovered automatically and shown in four frames: fa/RTL and en/LTR, light and dark. A component is not done until it looks right in all four. The fa frames are translated by `src/dev/persianDemoText.ts`; a demo itself only has plain strings.
 
 ## Extracting
 

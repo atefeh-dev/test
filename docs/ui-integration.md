@@ -105,7 +105,7 @@ Interaction logic that several components share (open/close state, focus handlin
 
 ## Done means done in four frames
 
-Every component has a `*.demo.vue` next to it. The playground shows it in four frames at once: fa/RTL and en/LTR, each in light and dark. A component is not finished until it looks and behaves correctly in all four.
+Every component has a `*.demo.vue` next to it. The playground shows it in four frames at once: fa/RTL and en/LTR, each in light and dark. A component is not finished until it looks and behaves correctly in all four. The demos hold plain English strings, because `ui` has no i18n; the fa frames show them in Persian (and in Vazirmatn, the Persian typeface) through one dev-only table, `src/dev/persianDemoText.ts`, which the playground applies to what each fa frame renders. A demo that mirrors a page keeps the table in step with the page's own locale file by hand.
 
 ## Extraction
 

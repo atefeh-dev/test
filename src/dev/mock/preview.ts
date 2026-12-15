@@ -14,16 +14,18 @@ export const PREVIEW_ROUTE = 'dev.preview'
 const gate = (from: MockAccountType) => () => atLeast(from)
 const administrator = () => atLeast('administrator')
 
+// `key` names the caption (`sidebar.<key>` in the core locale) and, unless a page says otherwise,
+// the page: its placeholder takes its title from the same key.
 const entry = (
-  slug: string,
-  text: string,
+  key: string,
   icon: NavItem['icon'],
   from: MockAccountType,
   rest: Partial<NavItem>,
+  slug = key,
 ): NavItem =>
   ({
     id: `preview.${slug}`,
-    text,
+    label: `sidebar.${key}`,
     placement: 'main',
     icon,
     visible: gate(from),
@@ -32,43 +34,43 @@ const entry = (
   }) as NavItem
 
 const navigation: NavItem[] = [
-  entry('assigned', 'Assigned to me', 'tray', 'business', {
+  entry('assigned_to_me', 'tray', 'business', {
     section: 'primary',
     order: 6,
     badge: () => ({ text: String(TASKS), tone: 'faded', shape: 'pill', icon: 'list-bullets' }),
   }),
-  entry('notifications', 'Notifications', 'bell', 'lite', { section: 'primary', order: 7 }),
-  entry('forms', 'Forms', 'clipboard-text', 'pro', {
+  entry('notifications', 'bell', 'lite', { section: 'primary', order: 7 }),
+  entry('forms', 'clipboard-text', 'pro', {
     order: 35,
     badge: () => (administrator() ? { text: '6 New', tone: 'info' } : null),
   }),
-  entry('automation', 'Automation', 'queue', 'lite', {
+  entry('automation', 'queue', 'lite', {
     order: 45,
     badge: () => {
       if (administrator()) return { text: '12 New' }
       return atLeast('lite') && !atLeast('pro')
-        ? { text: 'Limited', tone: 'limited', shape: 'pill', inline: true }
+        ? { label: 'sidebar.limited', tone: 'limited', shape: 'pill', inline: true }
         : null
     },
   }),
-  entry('workflows', 'Workflows', 'shuffle', 'business', { order: 46 }),
-  entry('insights', 'Insights', 'chart-line-up', 'pro', { order: 47 }),
-  entry('settings', 'Settings', 'sliders-horizontal', 'free', { order: 48 }),
+  entry('workflows', 'shuffle', 'business', { order: 46 }),
+  entry('insights', 'chart-line-up', 'pro', { order: 47 }),
+  entry('settings', 'sliders-horizontal', 'free', { order: 48 }),
   // Rows that only open the sidebar, with no page of their own.
-  entry('pinned', 'Pinned', 'push-pin', 'free', {
+  entry('pinned', 'push-pin', 'free', {
     section: 'pinned',
     list: true,
     to: undefined,
     order: 1,
   }),
-  entry('binders', 'Binders', 'books', 'free', {
+  entry('binders', 'books', 'free', {
     section: 'lists',
     list: true,
     to: undefined,
     dot: () => true,
     order: 60,
   }),
-  entry('financials', 'Financials Documents', 'invoice', 'free', {
+  entry('financial_documents', 'invoice', 'free', {
     section: 'lists',
     list: true,
     to: undefined,
@@ -84,45 +86,45 @@ const SECTIONS = {
   system: { label: 'nav.system', icon: 'gear' },
 } as const
 
-const ADMIN_PAGES: Record<keyof typeof SECTIONS, [text: string, icon: NavItem['icon']][]> = {
+const ADMIN_PAGES: Record<keyof typeof SECTIONS, [key: string, icon: NavItem['icon']][]> = {
   accounts: [
-    ['Users', 'user-square'],
-    ['Workspaces', 'building-office'],
-    ['Plans', 'squares-four'],
-    ['Subscriptions', 'repeat'],
-    ['Billing', 'credit-card'],
-    ['Support', 'headphones'],
+    ['users', 'user-square'],
+    ['workspaces', 'building-office'],
+    ['plans', 'squares-four'],
+    ['subscriptions', 'repeat'],
+    ['billing', 'credit-card'],
+    ['support', 'headphones'],
   ],
   product: [
-    ['Forms', 'clipboard'],
-    ['Templates', 'stack'],
-    ['Records', 'database'],
-    ['Insights', 'chart-line'],
-    ['Automation', 'queue'],
-    ['Workflows', 'shuffle'],
-    ['Features', 'toggle-left'],
+    ['forms', 'clipboard'],
+    ['templates', 'stack'],
+    ['records', 'database'],
+    ['insights', 'chart-line'],
+    ['automation', 'queue'],
+    ['workflows', 'shuffle'],
+    ['features', 'toggle-left'],
   ],
   system: [
-    ['General', 'gear'],
-    ['Access Control', 'shield-check'],
-    ['Localization', 'translate'],
-    ['Communications', 'envelope-simple'],
-    ['Integrations', 'puzzle-piece'],
-    ['System Health', 'pulse'],
-    ['Audit Logs', 'scroll'],
+    ['general', 'gear'],
+    ['access_control', 'shield-check'],
+    ['localization', 'translate'],
+    ['communications', 'envelope-simple'],
+    ['integrations', 'puzzle-piece'],
+    ['system_health', 'pulse'],
+    ['audit_logs', 'scroll'],
   ],
 }
 
 const adminNavigation: NavItem[] = (
   Object.keys(ADMIN_PAGES) as (keyof typeof ADMIN_PAGES)[]
 ).flatMap((section, block) =>
-  ADMIN_PAGES[section].map(([text, icon], index) =>
+  ADMIN_PAGES[section].map(([key, icon], index) =>
     entry(
-      `admin.${section}.${text.toLowerCase().replace(/\s+/g, '-')}`,
-      text,
+      key,
       icon,
       'administrator',
       { placement: 'admin', group: SECTIONS[section], order: 20 + block * 10 + index },
+      `admin.${section}.${key}`,
     ),
   ),
 )

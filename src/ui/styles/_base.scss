@@ -1,4 +1,8 @@
 @layer ui.base {
+  :lang(fa) {
+    --ui-font-family-current: var(--ui-font-family-persian);
+  }
+
   *,
   *::before,
   *::after {
@@ -9,6 +13,6 @@
     margin: 0;
     background: var(--ui-color-bg-white);
     color: var(--ui-color-text-strong);
-    font-family: var(--ui-font-family-sans);
+    font-family: var(--ui-font-family-current, var(--ui-font-family-sans));
   }
 }

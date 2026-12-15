@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, type Component } from 'vue'
+import { vLocalizeFa } from './persianDemoText'
 
 const demos = import.meta.glob<{ default: Component }>('/src/ui/**/*.demo.vue')
 const entries = Object.keys(demos)
@@ -58,7 +59,7 @@ const current = computed(() => {
             <span class="playground__theme-dot"></span>{{ frame.theme }}
           </span>
         </header>
-        <div class="playground__stage">
+        <div v-localize-fa="frame.lang" class="playground__stage">
           <component :is="current" />
         </div>
       </section>

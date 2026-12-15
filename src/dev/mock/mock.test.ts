@@ -140,21 +140,26 @@ describe('mock API', () => {
 
         return createNavigation([previewModule])
           .items('main')
-          .map((item) => ({ id: item.id.replace('preview.', ''), badge: item.badge?.text }))
+          .map((item) => ({
+            id: item.id.replace('preview.', ''),
+            badge: item.badge?.text ?? item.badge?.label,
+          }))
       }
       const ids = (plan: string) => entries(plan).map((entry) => entry.id)
 
-      expect(ids('free')).toEqual(['pinned', 'settings', 'binders', 'financials'])
+      expect(ids('free')).toEqual(['pinned', 'settings', 'binders', 'financial_documents'])
       expect(ids('lite')).toContain('notifications')
       expect(ids('lite')).toContain('automation')
-      expect(ids('lite')).not.toContain('assigned')
+      expect(ids('lite')).not.toContain('assigned_to_me')
       expect(ids('pro')).toEqual(expect.arrayContaining(['forms', 'insights']))
       expect(ids('pro')).not.toContain('workflows')
-      expect(ids('business')).toEqual(expect.arrayContaining(['assigned', 'workflows']))
+      expect(ids('business')).toEqual(expect.arrayContaining(['assigned_to_me', 'workflows']))
 
-      expect(entries('lite').find((entry) => entry.id === 'automation')?.badge).toBe('Limited')
+      expect(entries('lite').find((entry) => entry.id === 'automation')?.badge).toBe(
+        'sidebar.limited',
+      )
       expect(entries('pro').find((entry) => entry.id === 'automation')?.badge).toBeUndefined()
-      expect(entries('business').find((entry) => entry.id === 'assigned')?.badge).toBe('16')
+      expect(entries('business').find((entry) => entry.id === 'assigned_to_me')?.badge).toBe('16')
       expect(entries('administrator').find((entry) => entry.id === 'forms')?.badge).toBe('6 New')
       expect(entries('administrator').find((entry) => entry.id === 'automation')?.badge).toBe(
         '12 New',

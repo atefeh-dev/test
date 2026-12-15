@@ -3,3 +3,5 @@
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource-variable/geist'
+import '@fontsource/vazirmatn/400.css'
+import '@fontsource/vazirmatn/500.css'

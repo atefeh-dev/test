@@ -1,19 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { UiSectionHeader } from '@/ui'
 
 const route = useRoute()
-// `access-control` and `admin.system.access-control` both read "Access Control".
-const title = computed(() =>
-  String(route.params.slug)
-    .split('.')
-    .pop()!
-    .replace(
-      /(^|-)(.)/g,
-      (_, gap: string, letter: string) => `${gap && ' '}${letter.toUpperCase()}`,
-    ),
-)
+const { t } = useI18n()
+
+// `assigned_to_me` and `admin.accounts.users` are the keys of `sidebar.assigned_to_me` and
+// `sidebar.users`: the entry and its page share one caption.
+const title = computed(() => t(`sidebar.${String(route.params.slug).split('.').pop()}`))
 </script>
 
 <template>

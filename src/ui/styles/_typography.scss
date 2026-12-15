@@ -105,14 +105,14 @@ $styles: (
   }
 
   @if map.get($style, family) == caption {
-    font-family: var(--ui-font-family-caption);
+    font-family: var(--ui-font-family-current, var(--ui-font-family-caption));
   } @else if map.get($style, alternates) == false {
-    font-family: var(--ui-font-family-sans);
+    font-family: var(--ui-font-family-current, var(--ui-font-family-sans));
     font-feature-settings:
       'calt' 0,
       'liga' 0;
   } @else {
-    font-family: var(--ui-font-family-sans);
+    font-family: var(--ui-font-family-current, var(--ui-font-family-sans));
     font-feature-settings:
       'ss11' 1,
       'calt' 0,
